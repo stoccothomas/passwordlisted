@@ -1,0 +1,108 @@
+// Passwordlisted - offline password leak checker
+// Original project by Stocco Thomas, TECH.TEAM Informatica
+// SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
+
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Passwordlisted.App.Services;
+using Passwordlisted.Core;
+
+namespace Passwordlisted.App.ViewModels;
+
+public enum CheckState { Idle, Found, NotFound, NotCovered }
+
+public partial class CheckViewModel : ViewModelBase
+{
+    private readonly ShellViewModel _shell;
+
+    public CheckViewModel(ShellViewModel shell)
+    {
+        _shell = shell;
+        shell.Db.PropertyChanged += OnDbChanged;
+        Loc.Instance.LanguageChanged += () => OnPropertyChanged(string.Empty);
+    }
+
+    private void OnDbChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(DatabaseText));
+        OnPropertyChanged(nameof(IsUpdating));
+        OnPropertyChanged(nameof(UpdatingText));
+        CheckCommand.NotifyCanExecuteChanged();
+    }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckCommand))]
+    public partial string Password { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered))]
+    public partial CheckState State { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RevealLabel))]
+    public partial bool Reveal { get; set; }
+
+    public bool ClearClipboardAfterPaste => _shell.Settings.ClearClipboardAfterPaste;
+
+    public bool IsIdle => State == CheckState.Idle;
+    public bool IsFound => State == CheckState.Found;
+    public bool IsNotFound => State == CheckState.NotFound;
+    public bool IsNotCovered => State == CheckState.NotCovered;
+
+    public string RevealLabel => Reveal ? Loc.Instance["Check_Hide"] : Loc.Instance["Check_Show"];
+
+    partial void OnPasswordChanged(string value) => State = CheckState.Idle;
+
+    private bool CanCheck() => Password.Length > 0 && _shell.Db.Database is not null;
+
+    [RelayCommand(CanExecute = nameof(CanCheck))]
+    private void Check()
+    {
+        var db = _shell.Db.Database;
+        if (db is null || Password.Length == 0) return;
+        State = db.Check(Password) switch
+        {
+            LookupResult.Found => CheckState.Found,
+            LookupResult.NotFound => CheckState.NotFound,
+            _ => CheckState.NotCovered,
+        };
+    }
+
+    [RelayCommand]
+    private void ToggleReveal() => Reveal = !Reveal;
+
+    [RelayCommand]
+    private void OpenSettings() => _shell.ShowSettings();
+
+    [RelayCommand]
+    private void OpenUpdate()
+    {
+        if (_shell.Db.State is BuildState.Running or BuildState.Paused) _shell.ShowDownload();
+        else _shell.OpenUpdateDialog();
+    }
+
+    public void ClearPassword()
+    {
+        Password = "";
+        Reveal = false;
+        State = CheckState.Idle;
+    }
+
+    public string DatabaseText
+    {
+        get
+        {
+            if (_shell.Db.Database is not { } db) return "";
+            var edition = db.Header.MinOccurrences > 1
+                ? Loc.Instance.Format("Edition_Essential_Short", db.Header.MinOccurrences)
+                : Loc.Instance["Edition_Full_Short"];
+            var date = db.Header.CreatedUtc.ToLocalTime().ToString("d", Loc.Instance.Culture);
+            return Loc.Instance.Format("Check_DatabaseInfo", date, edition);
+        }
+    }
+
+    public bool IsUpdating => _shell.Db.State is BuildState.Running or BuildState.Paused && _shell.Db.IsUpdate;
+
+    public string UpdatingText => Loc.Instance.Format("Check_Updating", (int)((_shell.Db.Progress?.Fraction ?? 0) * 100));
+}

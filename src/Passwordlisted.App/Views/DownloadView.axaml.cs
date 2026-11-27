@@ -1,0 +1,12 @@
+// Passwordlisted - offline password leak checker
+// Original project by Stocco Thomas, TECH.TEAM Informatica
+// SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
+
+using Avalonia.Controls;
+
+namespace Passwordlisted.App.Views;
+
+public partial class DownloadView : UserControl
+{
+    public DownloadView() => InitializeComponent();
+}

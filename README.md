@@ -1,0 +1,80 @@
+# Passwordlisted
+
+**Offline password leak checker.** Find out whether a password is in the lists of stolen passwords,
+without sending it to anyone.
+
+Passwordlisted downloads the [Pwned Passwords](https://haveibeenpwned.com/Passwords) database by
+Have I Been Pwned once, compresses it on your computer, and from then on checks passwords
+**entirely offline**. Unplug the network and it still works: that is the whole point.
+
+*Original project by Stocco Thomas, TECH.TEAM Informatica.*
+
+## Why
+
+Typing a password into a website to "check" it is a bad habit, and even the privacy-preserving
+online checks depend on trusting a client you cannot inspect. Passwordlisted is free software:
+read the code, build it yourself, run it without a network.
+
+## Features
+
+- Desktop app for Windows, macOS and Linux ([Avalonia](https://avaloniaui.net/), .NET 10).
+- Command line for scripts (`passwordlisted check`), sharing the same database.
+- Two editions of the database:
+  - **Complete**: every leaked password, about 2 billion, about **5.9 GB** on disk;
+  - **Essential**: passwords seen at least 10 times, about **1.5 GB**.
+  Both need about **43 GB** of download, once.
+- Resumable download: pause, close, continue later.
+- Updates only when you ask. "Check for updates at startup" is off by default.
+- Export the database to a USB drive and import it on a computer that never goes online.
+- No password, hash or history is ever stored. The password field is wiped when the window is
+  minimized, and a pasted password is removed from the clipboard after 30 seconds.
+- Interface in English and Italian; more languages are one JSON file each (`src/Passwordlisted.App/Lang`).
+
+## Command line
+
+```sh
+echo 'Rovigo2024!' | passwordlisted check          # prints "leaked" or "not-found"
+passwordlisted check --json < passwords.txt        # one JSON object per line
+read -rs PW; printf '%s\n' "$PW" | passwordlisted check --quiet && echo "not leaked"
+passwordlisted status
+passwordlisted download [--essential]
+passwordlisted update-check
+```
+
+Passwords are read from standard input, never from arguments (arguments end up in shell history).
+Exit codes: `0` none leaked, `1` at least one leaked, `2` error, `3` not covered by a partial database.
+
+## How it works
+
+1. **Download.** The 2^20 hash ranges of the Pwned Passwords API are downloaded in parallel. Only
+   5-character hash prefixes are ever sent, never a password or a full hash.
+2. **Compress.** For each SHA-1 the first 20 bits select a bucket, the next 32 bits are kept as a
+   fingerprint. Each bucket's sorted fingerprints are stored as Rice-coded gaps: about 22.5 bits per
+   password instead of 160, with no loss compared to the 32-bit fingerprints.
+3. **Check.** The password is hashed locally, one bucket (about 5 KB) is read and decoded.
+   The chance that a password not in the lists is reported as leaked is about 1 in 2 million.
+4. **Update.** Pwned Passwords has no version number: Passwordlisted compares a random sample of
+   buckets with the online data and offers a new download if they differ.
+
+The file format is documented in `src/Passwordlisted.Core/DatabaseFormat.cs`.
+
+## Build
+
+```sh
+dotnet test                                   # engine tests, no network
+dotnet run --project src/Passwordlisted.App   # desktop app
+dotnet run --project src/Passwordlisted.Cli -- --help
+```
+
+For development, `PASSWORDLISTED_DEV_BUCKETS=8192` downloads only the first 8 192 buckets (about
+50 MB) and `PASSWORDLISTED_DATA=/some/folder` keeps the data away from your real database.
+`tools/Passwordlisted.Screenshots` renders every screen to PNG without opening a window.
+
+## Licence
+
+GNU GPL v3 or later, with an additional attribution term (section 7b): see `LICENSE` and
+`LICENSE-ADDITIONAL-TERMS.md`. In short: use it, study it, change it, share it, as long as the code
+stays open and *"Original project by Stocco Thomas, TECH.TEAM Informatica"* stays visible.
+
+Password data: [Pwned Passwords](https://haveibeenpwned.com/Passwords) by Have I Been Pwned,
+licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -1,0 +1,240 @@
+<!--
+  Passwordlisted - offline password leak checker
+  Original project by Stocco Thomas, TECH.TEAM Informatica
+  SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
+
+  Dark theme with one accent. Result colours: orange (leaked) and blue (not found), never
+  red/green, so people who cannot tell red from green still read the result.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <Color x:Key="AccentColor">#7FA6FF</Color>
+      <SolidColorBrush x:Key="Bg" Color="#0F1218"/>
+      <SolidColorBrush x:Key="Surface" Color="#151A23"/>
+      <SolidColorBrush x:Key="SurfaceSunken" Color="#10141B"/>
+      <SolidColorBrush x:Key="SurfaceRaised" Color="#182033"/>
+      <SolidColorBrush x:Key="Line" Color="#1E2430"/>
+      <SolidColorBrush x:Key="Border1" Color="#222A38"/>
+      <SolidColorBrush x:Key="Border2" Color="#2A3242"/>
+      <SolidColorBrush x:Key="Text1" Color="#E8EBF2"/>
+      <SolidColorBrush x:Key="Text2" Color="#C3CAD7"/>
+      <SolidColorBrush x:Key="Muted" Color="#A3ACBD"/>
+      <SolidColorBrush x:Key="Muted2" Color="#8A93A6"/>
+      <SolidColorBrush x:Key="Accent" Color="#7FA6FF"/>
+      <SolidColorBrush x:Key="AccentSoft" Color="#CFE0FF"/>
+      <SolidColorBrush x:Key="OnAccent" Color="#0B0E13"/>
+
+      <SolidColorBrush x:Key="FoundBg" Color="#2A1A0C"/>
+      <SolidColorBrush x:Key="FoundBorder" Color="#6B4214"/>
+      <SolidColorBrush x:Key="FoundIconBg" Color="#4A2C0E"/>
+      <SolidColorBrush x:Key="FoundIcon" Color="#FFB65C"/>
+      <SolidColorBrush x:Key="FoundTitle" Color="#FFD3A0"/>
+      <SolidColorBrush x:Key="FoundText" Color="#E9C9A6"/>
+
+      <SolidColorBrush x:Key="CleanBg" Color="#0F1D2E"/>
+      <SolidColorBrush x:Key="CleanBorder" Color="#234A78"/>
+      <SolidColorBrush x:Key="CleanIconBg" Color="#16304F"/>
+      <SolidColorBrush x:Key="CleanIcon" Color="#8FC1FF"/>
+      <SolidColorBrush x:Key="CleanTitle" Color="#CFE3FF"/>
+      <SolidColorBrush x:Key="CleanText" Color="#B4C8E2"/>
+
+      <SolidColorBrush x:Key="OfflineBg" Color="#12241C"/>
+      <SolidColorBrush x:Key="OfflineBorder" Color="#1F4A36"/>
+      <SolidColorBrush x:Key="OfflineText" Color="#9BE3BE"/>
+
+      <RadialGradientBrush x:Key="Glow" Center="50%,0%" GradientOrigin="50%,0%" RadiusX="55%" RadiusY="60%">
+        <GradientStop Color="#2A7FA6FF" Offset="0"/>
+        <GradientStop Color="#007FA6FF" Offset="1"/>
+      </RadialGradientBrush>
+
+      <FontFamily x:Key="DisplayFont">fonts:Inter#Inter, $Default</FontFamily>
+
+      <ControlTheme x:Key="PlainButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="MinHeight" Value="44"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="PART_Border"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+          <Setter Property="Background" Value="#1A2130"/>
+        </Style>
+        <Style Selector="^:pressed">
+          <Setter Property="RenderTransform" Value="scale(0.98)"/>
+        </Style>
+        <Style Selector="^:disabled">
+          <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Border">
+          <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PlainButton}">
+        <Setter Property="BorderBrush" Value="{StaticResource Border2}"/>
+      </ControlTheme>
+
+      <ControlTheme x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource PlainButton}">
+        <Setter Property="Background" Value="{StaticResource Accent}"/>
+        <Setter Property="Foreground" Value="{StaticResource OnAccent}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="24,0"/>
+        <Setter Property="MinHeight" Value="48"/>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+          <Setter Property="Background" Value="#97B7FF"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Border">
+          <Setter Property="BorderBrush" Value="#FFFFFF"/>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource PlainButton}">
+        <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+        <Setter Property="Padding" Value="4,0"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+          <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="^:pointerover">
+          <Setter Property="Foreground" Value="#B9CEFF"/>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="ChoiceCard" TargetType="RadioButton">
+        <Setter Property="Background" Value="{StaticResource Surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="18,16"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="PART_Border"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="Stretch"/>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+          <Setter Property="BorderBrush" Value="{StaticResource Border2}"/>
+        </Style>
+        <Style Selector="^:checked /template/ Border#PART_Border">
+          <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+          <Setter Property="Background" Value="#161F31"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Border">
+          <Setter Property="BorderBrush" Value="#FFFFFF"/>
+        </Style>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="40"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="LetterSpacing" Value="-0.8"/>
+    <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="22"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style Selector="TextBlock.lead">
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="LineHeight" Value="25"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="LineHeight" Value="21"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style Selector="TextBlock.small">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted2}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="LetterSpacing" Value="0.8"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted2}"/>
+  </Style>
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource Surface}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Padding" Value="22"/>
+  </Style>
+  <!-- Password field: the surrounding Border draws the box, the TextBox itself stays bare. -->
+  <Style Selector="TextBox.bare /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style Selector="TextBox.bare:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+  <Style Selector="TextBox.bare:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style Selector="TextBox.bare">
+    <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+    <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+  </Style>
+  <Style Selector="Border.field:focus-within">
+    <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+  </Style>
+
+  <Style Selector="ProgressBar">
+    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+    <Setter Property="Background" Value="{StaticResource Border1}"/>
+    <Setter Property="Height" Value="10"/>
+    <Setter Property="MinHeight" Value="10"/>
+    <Setter Property="CornerRadius" Value="5"/>
+  </Style>
+</Styles>

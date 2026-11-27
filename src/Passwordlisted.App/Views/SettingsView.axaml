@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Passwordlisted.App.ViewModels"
+             xmlns:l="using:Passwordlisted.App.Services"
+             xmlns:c="using:Passwordlisted.App.Controls"
+             x:Class="Passwordlisted.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="32,16">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Button Theme="{StaticResource SecondaryButton}" Width="44" Height="44" Padding="0" Command="{Binding BackCommand}"
+                AutomationProperties.Name="{l:T Settings_Back}" ToolTip.Tip="{l:T Settings_Back}">
+          <c:StrokeIcon Data="{x:Static c:Icons.Back}" Stroke="{StaticResource Text2}" Width="18" Height="18" StrokeThickness="2.2"/>
+        </Button>
+        <TextBlock Text="{l:T Settings_Title}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="24" Margin="32,28" MaxWidth="1100">
+        <StackPanel Spacing="24">
+          <!-- General -->
+          <Border Classes="card" Padding="20,8">
+            <StackPanel>
+              <TextBlock Text="{l:T Settings_General}" Classes="label" Margin="0,12,0,6"/>
+              <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                <TextBlock Text="{l:T Settings_Language}" FontSize="15" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="1" MinWidth="180" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                          AutomationProperties.Name="{l:T Settings_Language}"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource Border1}"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,12">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{l:T Settings_Clipboard}" FontSize="15" Foreground="{StaticResource Text1}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{l:T Settings_Clipboard_Help}" Classes="small"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ClearClipboard}" OnContent="" OffContent="" VerticalAlignment="Center"
+                              AutomationProperties.Name="{l:T Settings_Clipboard}"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource Border1}"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,12">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{l:T Settings_StartupCheck}" FontSize="15" Foreground="{StaticResource Text1}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{l:T Settings_StartupCheck_Help}" Classes="small"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckAtStartup}" OnContent="" OffContent="" VerticalAlignment="Center"
+                              AutomationProperties.Name="{l:T Settings_StartupCheck}"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource Border1}"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,12">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{l:T Settings_Essential}" FontSize="15" Foreground="{StaticResource Text1}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{l:T Settings_Essential_Help}" Classes="small"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EssentialEdition}" OnContent="" OffContent="" VerticalAlignment="Center"
+                              AutomationProperties.Name="{l:T Settings_Essential}"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Database -->
+          <Border Classes="card" Padding="20">
+            <StackPanel Spacing="14">
+              <TextBlock Text="{l:T Settings_Database}" Classes="label"/>
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding DatabaseText}" FontSize="14" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                <SelectableTextBlock Text="{Binding DatabasePath}" FontFamily="Menlo, Consolas, monospace" FontSize="12" Foreground="{StaticResource Muted2}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <WrapPanel ItemSpacing="10" LineSpacing="10">
+                <Button Theme="{StaticResource PrimaryButton}" MinHeight="44" FontSize="14" Padding="16,0" Command="{Binding CheckUpdatesCommand}"
+                        Content="{l:T Settings_CheckUpdates}" IsVisible="{Binding HasDatabase}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding RedownloadCommand}" Content="{l:T Settings_Redownload}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ImportCommand}" Content="{l:T Settings_Import}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}" Content="{l:T Settings_Export}" IsVisible="{Binding HasDatabase}"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         FontSize="13" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- About -->
+        <Border Grid.Column="1" Classes="card" Padding="24" VerticalAlignment="Top">
+          <StackPanel Spacing="18">
+            <TextBlock Text="{l:T Settings_About}" Classes="label"/>
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Border Width="52" Height="52" CornerRadius="14" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1">
+                <c:StrokeIcon Data="{x:Static c:Icons.Shield}" Stroke="{StaticResource Accent}" Width="26" Height="26" StrokeThickness="1.9"/>
+              </Border>
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Passwordlisted" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text1}"/>
+                <TextBlock Text="{Binding VersionText}" Classes="small"/>
+              </StackPanel>
+            </StackPanel>
+            <TextBlock Text="{l:T Attribution}" FontSize="15" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+            <TextBlock Text="{l:T Settings_LicenseText}" Classes="body"/>
+            <TextBlock Text="{l:T Settings_DataText}" Classes="body"/>
+            <WrapPanel ItemSpacing="8" LineSpacing="4">
+              <Button Theme="{StaticResource LinkButton}" Content="{l:T Settings_SourceLink}" Command="{Binding OpenSourceCommand}"/>
+              <Button Theme="{StaticResource LinkButton}" Content="techteam.it" Command="{Binding OpenTechTeamCommand}"/>
+              <Button Theme="{StaticResource LinkButton}" Content="{l:T Settings_LicenseLink}" Command="{Binding OpenLicenseCommand}"/>
+              <Button Theme="{StaticResource LinkButton}" Content="Have I Been Pwned" Command="{Binding OpenHibpCommand}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Passwordlisted.App.ViewModels"
+             xmlns:l="using:Passwordlisted.App.Services"
+             xmlns:c="using:Passwordlisted.App.Controls"
+             x:Class="Passwordlisted.App.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="32,16">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{l:T Attribution}" Classes="small"/>
+        <TextBlock Grid.Column="1" Text="{l:T Footer_License}" Classes="small"/>
+      </Grid>
+    </Border>
+
+    <ScrollViewer>
+      <StackPanel Width="720" Spacing="28" Margin="32,36" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border Width="72" Height="72" CornerRadius="20" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1" HorizontalAlignment="Center">
+          <c:StrokeIcon Data="{x:Static c:Icons.Shield}" Stroke="{StaticResource Accent}" Width="36" Height="36" StrokeThickness="1.8"/>
+        </Border>
+
+        <StackPanel Spacing="12">
+          <TextBlock Text="{l:T Welcome_Title}" Classes="h1" FontSize="44" TextAlignment="Center"/>
+          <TextBlock Text="{l:T Welcome_Subtitle}" Classes="lead" TextAlignment="Center"/>
+        </StackPanel>
+
+        <UniformGrid Columns="3" ColumnSpacing="14">
+          <Border Classes="card" Padding="18">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{l:T Welcome_Step1_Title}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Step1Text}" Classes="body"/>
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Padding="18">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{l:T Welcome_Step2_Title}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
+              <TextBlock Text="{l:T Welcome_Step2_Text}" Classes="body"/>
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Padding="18">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{l:T Welcome_Step3_Title}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
+              <TextBlock Text="{l:T Welcome_Step3_Text}" Classes="body"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+
+        <StackPanel Spacing="10">
+          <TextBlock Text="{l:T Edition_Label}" Classes="label"/>
+          <UniformGrid Columns="2" ColumnSpacing="14">
+            <RadioButton Theme="{StaticResource ChoiceCard}" GroupName="edition" IsChecked="{Binding IsFull}">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:T Edition_Full_Title}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding FullSize}" FontSize="13" Foreground="{StaticResource AccentSoft}"/>
+                </Grid>
+                <TextBlock Text="{l:T Edition_Full_Text}" Classes="body"/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Theme="{StaticResource ChoiceCard}" GroupName="edition" IsChecked="{Binding IsEssential}">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:T Edition_Essential_Title}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding EssentialSize}" FontSize="13" Foreground="{StaticResource AccentSoft}"/>
+                </Grid>
+                <TextBlock Text="{l:T Edition_Essential_Text}" Classes="body"/>
+              </StackPanel>
+            </RadioButton>
+          </UniformGrid>
+        </StackPanel>
+
+        <StackPanel Spacing="12" HorizontalAlignment="Center">
+          <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="14" Padding="32,0" FontSize="16" HorizontalAlignment="Center"
+                  Command="{Binding DownloadCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:StrokeIcon Data="{x:Static c:Icons.Download}" Stroke="{StaticResource OnAccent}" Width="18" Height="18" StrokeThickness="2.2" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding DownloadButtonText}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+            <TextBlock Text="{l:T Welcome_ImportQuestion}" Classes="small" VerticalAlignment="Center"/>
+            <Button Theme="{StaticResource LinkButton}" Content="{l:T Welcome_ImportLink}" Command="{Binding ImportCommand}" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                     Foreground="{StaticResource FoundIcon}" FontSize="13" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

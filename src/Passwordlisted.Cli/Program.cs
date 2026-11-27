@@ -1,0 +1,245 @@
+// Passwordlisted - offline password leak checker
+// Original project by Stocco Thomas, TECH.TEAM Informatica
+// SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
+//
+// Command line for scripts. Passwords are read from standard input (one per line) or typed at a
+// hidden prompt, never from the command line: arguments end up in shell history and process lists.
+
+using System.Text;
+using System.Text.Json;
+using Passwordlisted.Core;
+
+return await Cli.RunAsync(args);
+
+internal static class Cli
+{
+    private const int ExitClean = 0, ExitLeaked = 1, ExitError = 2, ExitNotCovered = 3;
+
+    private const string Help = """
+        Passwordlisted - offline password leak checker
+        Original project by Stocco Thomas, TECH.TEAM Informatica. GPLv3.
+        Data: Pwned Passwords by Have I Been Pwned (CC BY 4.0).
+
+        USAGE
+          passwordlisted check [--json] [--quiet] [--db FILE]
+              Reads passwords from standard input, one per line, and checks them offline.
+              With a terminal and no input, asks for one password without echoing it.
+              Output: one line per password, in the same order: "leaked", "not-found"
+              or "not-covered" (partial test databases). The password is never printed.
+              --json   one JSON object per line: {"line":1,"result":"leaked"}
+              --quiet  print nothing, use only the exit code
+
+          passwordlisted status [--db FILE]
+              Shows the database date, edition, size and file path.
+
+          passwordlisted download [--essential] [--buckets N] [--db FILE]
+              Downloads or updates the database (about 43 GB of traffic). Resumable:
+              press Ctrl+C to pause, run it again to continue.
+              --essential  keep only passwords seen at least 10 times (about 1.5 GB)
+
+          passwordlisted update-check [--db FILE]
+              Compares a random sample with Have I Been Pwned. Exit 1 if an update is available.
+
+        EXIT CODES (check)
+          0  no password found in the lists
+          1  at least one password is in the lists
+          2  error (no database, unreadable file, bad arguments)
+          3  at least one password not covered by a partial database, none leaked
+
+        The database is shared with the Passwordlisted app. Default location:
+          {0}
+        Override with --db or the PASSWORDLISTED_DATA environment variable.
+
+        EXAMPLES
+          echo 'Rovigo2024!' | passwordlisted check
+          passwordlisted check --json < passwords.txt
+          read -rs PW; printf '%s\n' "$PW" | passwordlisted check --quiet && echo "not leaked"
+        """;
+
+    public static async Task<int> RunAsync(string[] args)
+    {
+        if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
+        {
+            Console.WriteLine(Help.Replace("{0}", AppPaths.DatabasePath));
+            return args.Length == 0 ? ExitError : ExitClean;
+        }
+        if (args[0] is "--version" or "version")
+        {
+            Console.WriteLine(typeof(Cli).Assembly.GetName().Version?.ToString(3));
+            return ExitClean;
+        }
+
+        var options = Options.Parse(args.Skip(1).ToArray(), out var parseError);
+        if (parseError is not null)
+        {
+            Console.Error.WriteLine($"passwordlisted: {parseError}");
+            return ExitError;
+        }
+
+        try
+        {
+            return args[0] switch
+            {
+                "check" => Check(options),
+                "status" => Status(options),
+                "download" => await DownloadAsync(options),
+                "update-check" => await UpdateCheckAsync(options),
+                _ => Unknown(args[0]),
+            };
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or HttpRequestException)
+        {
+            Console.Error.WriteLine($"passwordlisted: {ex.Message}");
+            return ExitError;
+        }
+    }
+
+    private static int Unknown(string command)
+    {
+        Console.Error.WriteLine($"passwordlisted: unknown command '{command}'. Try 'passwordlisted --help'.");
+        return ExitError;
+    }
+
+    private static LeakDatabase? OpenDatabase(Options o)
+    {
+        if (!File.Exists(o.DbPath))
+        {
+            Console.Error.WriteLine($"passwordlisted: no database at {o.DbPath}. Run 'passwordlisted download' or the app first.");
+            return null;
+        }
+        return LeakDatabase.Open(o.DbPath);
+    }
+
+    private static int Check(Options o)
+    {
+        using var db = OpenDatabase(o);
+        if (db is null) return ExitError;
+
+        IEnumerable<string> passwords = Console.IsInputRedirected
+            ? ReadLines(Console.In)
+            : PromptHidden() is { } typed ? [typed] : [];
+
+        var leaked = false;
+        var notCovered = false;
+        var lineNumber = 0;
+        var stdout = Console.Out;
+        foreach (var password in passwords)
+        {
+            lineNumber++;
+            if (password.Length == 0) continue;
+            var result = db.Check(password);
+            leaked |= result == LookupResult.Found;
+            notCovered |= result == LookupResult.NotCovered;
+            if (o.Quiet) continue;
+            var word = result switch
+            {
+                LookupResult.Found => "leaked",
+                LookupResult.NotFound => "not-found",
+                _ => "not-covered",
+            };
+            stdout.WriteLine(o.Json ? JsonSerializer.Serialize(new { line = lineNumber, result = word }) : word);
+        }
+        stdout.Flush();
+        return leaked ? ExitLeaked : notCovered ? ExitNotCovered : ExitClean;
+    }
+
+    private static IEnumerable<string> ReadLines(TextReader reader)
+    {
+        string? line;
+        while ((line = reader.ReadLine()) is not null)
+            yield return line.TrimEnd('\r');
+    }
+
+    private static string? PromptHidden()
+    {
+        Console.Error.Write("Password (hidden): ");
+        var sb = new StringBuilder();
+        while (true)
+        {
+            var key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter) break;
+            if (key.Key == ConsoleKey.Backspace) { if (sb.Length > 0) sb.Length--; continue; }
+            if (!char.IsControl(key.KeyChar)) sb.Append(key.KeyChar);
+        }
+        Console.Error.WriteLine();
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+
+    private static int Status(Options o)
+    {
+        using var db = OpenDatabase(o);
+        if (db is null) return ExitError;
+        var h = db.Header;
+        Console.WriteLine($"file:        {db.Path}");
+        Console.WriteLine($"created:     {h.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm}");
+        Console.WriteLine($"edition:     {(h.MinOccurrences > 1 ? $"essential (seen at least {h.MinOccurrences} times)" : "complete")}");
+        Console.WriteLine($"passwords:   {h.EntryCount:N0}");
+        Console.WriteLine($"size:        {db.FileLength / 1e9:F2} GB");
+        Console.WriteLine($"coverage:    {(h.IsFullCoverage ? "full" : $"partial ({h.CoveredBuckets} of {PasswordHash.BucketCount} buckets, test database)")}");
+        return ExitClean;
+    }
+
+    private static async Task<int> DownloadAsync(Options o)
+    {
+        using var source = new PwnedPasswordsRangeSource();
+        using var cts = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+        var progress = new Progress<BuildProgress>(p =>
+        {
+            var left = p.Remaining is { } r ? $"{(int)r.TotalHours}:{r.Minutes:00}:{r.Seconds:00} left" : "";
+            Console.Error.Write($"\r{p.Fraction * 100,5:F1}%  {p.EntriesWritten,15:N0} passwords  ~{p.EstimatedFinalBytes / 1e9:F2} GB  {left}     ");
+        });
+        try
+        {
+            await new DatabaseBuilder(source, o.DbPath, o.Buckets, o.Essential ? 10 : 1).BuildAsync(progress, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            Console.Error.WriteLine("\nPaused. Run the same command again to resume.");
+            return ExitError;
+        }
+        Console.Error.WriteLine();
+        return Status(o);
+    }
+
+    private static async Task<int> UpdateCheckAsync(Options o)
+    {
+        using var db = OpenDatabase(o);
+        if (db is null) return ExitError;
+        using var source = new PwnedPasswordsRangeSource();
+        var available = await UpdateChecker.IsUpdateAvailableAsync(db, source, 24, CancellationToken.None);
+        Console.WriteLine(available ? "update available" : "up to date");
+        return available ? 1 : 0;
+    }
+
+    private sealed class Options
+    {
+        public string DbPath { get; private set; } = AppPaths.DatabasePath;
+        public bool Json { get; private set; }
+        public bool Quiet { get; private set; }
+        public bool Essential { get; private set; }
+        public int Buckets { get; private set; } = PasswordHash.BucketCount;
+
+        public static Options Parse(string[] args, out string? error)
+        {
+            var o = new Options();
+            error = null;
+            for (var i = 0; i < args.Length; i++)
+            {
+                switch (args[i])
+                {
+                    case "--json": o.Json = true; break;
+                    case "--quiet" or "-q": o.Quiet = true; break;
+                    case "--essential": o.Essential = true; break;
+                    case "--db" when i + 1 < args.Length: o.DbPath = args[++i]; break;
+                    case "--buckets" when i + 1 < args.Length && int.TryParse(args[i + 1], out var n) && n is > 0 and <= PasswordHash.BucketCount:
+                        o.Buckets = n; i++; break;
+                    default:
+                        error = $"unknown or incomplete option '{args[i]}'. Passwords are read from standard input, not from arguments.";
+                        return o;
+                }
+            }
+            return o;
+        }
+    }
+}

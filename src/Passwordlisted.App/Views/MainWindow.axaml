@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Passwordlisted.App.ViewModels"
+        x:Class="Passwordlisted.App.Views.MainWindow"
+        x:DataType="vm:ShellViewModel"
+        Icon="/Assets/passwordlisted.ico"
+        Title="Passwordlisted"
+        Width="1120" Height="780" MinWidth="880" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}">
+  <Panel>
+    <Border Background="{StaticResource Glow}" IsHitTestVisible="False"/>
+
+    <TransitioningContentControl Content="{Binding CurrentPage}">
+      <TransitioningContentControl.PageTransition>
+        <CrossFade Duration="0:0:0.18"/>
+      </TransitioningContentControl.PageTransition>
+    </TransitioningContentControl>
+
+    <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="#B307090D"/>
+      <ContentControl Content="{Binding Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Panel>
+  </Panel>
+</Window>
