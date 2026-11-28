@@ -86,7 +86,9 @@ public partial class CheckViewModel : ViewModelBase
             State = _shell.Db.Check(Password) switch
             {
                 LookupResult.Found => CheckState.Found,
-                LookupResult.NotFound => CheckState.NotFound,
+                // Until the download is complete, "not found" is never stated as final: the user only
+                // learns that it is not in the part downloaded so far. "Found" is final at once.
+                LookupResult.NotFound => _shell.Db.IsDownloading ? CheckState.NotYet : CheckState.NotFound,
                 LookupResult.NotYetDownloaded => CheckState.NotYet,
                 _ => CheckState.NotCovered,
             };
