@@ -67,15 +67,14 @@ passwordlisted version --check                     # looks for a newer release, 
 
 Passwords are read from standard input, never from arguments (arguments end up in shell history).
 Output: one line per input line, in the same order (`leaked`, `not-found`, `empty` for a blank line).
-While the database is still downloading, the part already arrived is checked: `leaked` is final at once,
-every other password is `not-downloaded-yet` until the download is complete (exit code `3` if none is leaked).
+The command line needs the complete database: while it is still downloading, it says so and exits with `2`.
 On Windows cmd, write `echo Rovigo2024!| passwordlisted check`: no quotes and no space before `|`, or cmd passes them on.
 Input is UTF-8, with or without a byte order mark, or UTF-16 with a byte order mark (PowerShell 5 `>`).
 A line that is not valid UTF-8 (for example a Windows-1252 file) is reported as `invalid-utf8` and not checked:
 its hash would not match the one Have I Been Pwned computed. With PowerShell 5, set
 `$OutputEncoding = [Text.UTF8Encoding]::new()` before piping, otherwise accented letters reach the program as `?`.
 
-Exit codes: `0` none leaked, `1` at least one leaked, `2` error (including lines not checked), `3` not checked yet (database still downloading, or a partial test database).
+Exit codes: `0` none leaked, `1` at least one leaked, `2` error (including lines not checked), `3` not covered by a partial database.
 When several apply, the first in this order wins: `1`, `2`, `3`. A file with one leaked password and one line not checked exits with `1`.
 
 ## Library
