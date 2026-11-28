@@ -102,9 +102,9 @@ internal static class Verifier
                 }
                 return dict;
             }
-            catch (HttpRequestException) when (attempt < 5)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && attempt < 8)
             {
-                await Task.Delay(500 * (attempt + 1));
+                await Task.Delay(1000 * (attempt + 1));
             }
         }
     }

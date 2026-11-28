@@ -118,6 +118,8 @@
   "Settings_SourceLink": "Source code",
   "Settings_LicenseLink": "Licence text",
 
+  "Error_DiskSpace": "Not enough disk space: about {0:0.0} GB needed, {1:0.0} GB free. Free some space, or choose the Essential database (about 1.5 GB), then try again.",
+
   "Import_Invalid": "This file is not a complete Passwordlisted database.",
   "Import_Done": "Database imported.",
   "Export_Done": "Database exported. Copy it to the other computer and import it from the welcome screen.",

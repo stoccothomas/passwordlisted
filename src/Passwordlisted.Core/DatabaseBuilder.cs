@@ -56,6 +56,39 @@ public sealed class DatabaseBuilder
     public static string PartialPathFor(string targetPath) => targetPath + ".partial";
     public static bool HasPartial(string targetPath) => File.Exists(targetPath + ".partial") && File.Exists(targetPath + ".partial.state");
 
+    /// <summary>Approximate size of a finished database (November 2026 data, plus 15% for growth).</summary>
+    public static long EstimatedDatabaseBytes(int minOccurrences, int buckets = PasswordHash.BucketCount)
+    {
+        var full = minOccurrences > 1 ? 1.55e9 : 5.9e9;
+        return (long)(full * 1.15 * buckets / PasswordHash.BucketCount) + DatabaseFormat.IndexSize;
+    }
+
+    /// <summary>
+    /// Free space still needed to finish building into <paramref name="targetPath"/>, counting what a
+    /// partial download already wrote, plus a 500 MB margin for the system. The existing database stays
+    /// on disk until the new one is complete, so it is not counted as reclaimable.
+    /// </summary>
+    public static long RequiredFreeBytes(string targetPath, int minOccurrences, int buckets = PasswordHash.BucketCount)
+    {
+        var partial = File.Exists(PartialPathFor(targetPath)) ? new FileInfo(PartialPathFor(targetPath)).Length : 0;
+        return Math.Max(0, EstimatedDatabaseBytes(minOccurrences, buckets) - partial) + 500_000_000;
+    }
+
+    /// <summary>Free space on the volume that holds <paramref name="targetPath"/>, or null if unknown.</summary>
+    public static long? AvailableFreeBytes(string targetPath)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(targetPath))!;
+            Directory.CreateDirectory(dir);
+            return new DriveInfo(dir).AvailableFreeSpace;
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     public static void DeletePartial(string targetPath)
     {
         TryDelete(targetPath + ".partial");
@@ -65,6 +98,9 @@ public sealed class DatabaseBuilder
     public async Task BuildAsync(IProgress<BuildProgress>? progress, CancellationToken ct)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_targetPath))!);
+        var needed = RequiredFreeBytes(_targetPath, _minOccurrences, _bucketsToBuild);
+        if (AvailableFreeBytes(_targetPath) is { } free && free < needed)
+            throw new NotEnoughSpaceException(needed, free);
         var lengths = new int[_bucketsToBuild];
         var counts = new int[_bucketsToBuild];
         var (startBucket, createdUtc) = LoadResumeState(lengths, counts);
@@ -228,4 +264,12 @@ public sealed class DatabaseBuilder
     {
         try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
+}
+
+/// <summary>Not enough free disk space to build the database. Nothing has been downloaded.</summary>
+public sealed class NotEnoughSpaceException(long requiredBytes, long availableBytes)
+    : IOException($"Not enough disk space: about {requiredBytes / 1e9:F1} GB needed, {availableBytes / 1e9:F1} GB free.")
+{
+    public long RequiredBytes { get; } = requiredBytes;
+    public long AvailableBytes { get; } = availableBytes;
 }

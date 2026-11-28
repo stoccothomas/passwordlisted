@@ -118,6 +118,8 @@
   "Settings_SourceLink": "Codice sorgente",
   "Settings_LicenseLink": "Testo della licenza",
 
+  "Error_DiskSpace": "Spazio su disco insufficiente: servono circa {0:0.0} GB, ne restano liberi {1:0.0}. Libera spazio oppure scegli il database essenziale (circa 1,5 GB), poi riprova.",
+
   "Import_Invalid": "Questo file non è un database Passwordlisted completo.",
   "Import_Done": "Database importato.",
   "Export_Done": "Database esportato. Copialo sull'altro computer e importalo dalla schermata di benvenuto.",

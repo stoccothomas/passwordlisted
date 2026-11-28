@@ -90,6 +90,11 @@ public sealed partial class DatabaseService : ObservableObject
         {
             State = HasPartialDownload ? BuildState.Paused : BuildState.Idle;
         }
+        catch (NotEnoughSpaceException ex)
+        {
+            LastError = Loc.Instance.Format("Error_DiskSpace", ex.RequiredBytes / 1e9, ex.AvailableBytes / 1e9);
+            State = BuildState.Failed;
+        }
         catch (Exception ex)
         {
             LastError = ex.Message;

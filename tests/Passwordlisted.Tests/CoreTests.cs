@@ -200,3 +200,26 @@ public class DatabaseTests : IDisposable
         Assert.True(await UpdateChecker.IsUpdateAvailableAsync(db, source, 32, default));
     }
 }
+
+public class DiskSpaceTests
+{
+    [Fact]
+    public void Required_space_covers_the_edition_and_shrinks_with_a_partial_download()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "pwl-space-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var target = Path.Combine(dir, "db.pwld");
+            var full = DatabaseBuilder.RequiredFreeBytes(target, 1);
+            var essential = DatabaseBuilder.RequiredFreeBytes(target, 10);
+            Assert.InRange(full, 6_500_000_000L, 8_000_000_000L);
+            Assert.InRange(essential, 1_900_000_000L, 2_700_000_000L);
+
+            File.WriteAllBytes(DatabaseBuilder.PartialPathFor(target), new byte[1_000_000]);
+            Assert.Equal(full - 1_000_000, DatabaseBuilder.RequiredFreeBytes(target, 1));
+            Assert.NotNull(DatabaseBuilder.AvailableFreeBytes(target));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+}
