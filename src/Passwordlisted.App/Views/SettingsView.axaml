@@ -77,7 +77,8 @@
                 <TextBlock Text="{Binding LocationText}" FontSize="14" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
                 <TextBlock Text="{l:T Settings_Location_Help}" Classes="small"/>
               </StackPanel>
-              <WrapPanel ItemSpacing="10" LineSpacing="10">
+              <!-- The database cannot change place in the middle of a download. -->
+              <WrapPanel ItemSpacing="10" LineSpacing="10" IsVisible="{Binding !IsDownloading}">
                 <Button Theme="{StaticResource SecondaryButton}" Command="{Binding UseNetworkDatabaseCommand}" Content="{l:T Settings_Location_UseNetwork}"/>
                 <Button Theme="{StaticResource SecondaryButton}" Command="{Binding MoveToFolderCommand}" Content="{l:T Settings_Location_MoveTo}"
                         IsVisible="{Binding HasDatabase}" IsEnabled="{Binding !IsCopying}"/>

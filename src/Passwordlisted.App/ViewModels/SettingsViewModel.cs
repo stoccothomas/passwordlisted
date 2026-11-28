@@ -71,7 +71,9 @@ public partial class SettingsViewModel : ViewModelBase
     {
         get
         {
-            if (_shell.Db.IsDownloading) return Loc.Instance.Format("Settings_DatabaseDownloading", _shell.Check.Download.PercentText);
+            if (_shell.Db.IsDownloading)
+                return Loc.Instance.Format(_shell.Db.State == BuildState.Paused ? "Settings_DatabasePaused" : "Settings_DatabaseDownloading",
+                    _shell.Check.Download.PercentText);
             if (_shell.Db.Database is not { } db) return Loc.Instance["Settings_NoDatabase"];
             var date = db.Header.CreatedUtc.ToLocalTime().ToString("d", Loc.Instance.Culture);
             return Loc.Instance.Format("Settings_DatabaseInfo", date, db.FileLength / 1e9);

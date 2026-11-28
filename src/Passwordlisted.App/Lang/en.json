@@ -100,6 +100,7 @@
   "Settings_DatabaseInfo": "Updated {0} · {1:0.00} GB",
   "Settings_NoDatabase": "No database yet.",
   "Settings_DatabaseDownloading": "Download in progress: {0}%. Follow, pause or cancel it from the bar on the main screen.",
+  "Settings_DatabasePaused": "Download paused: {0}%. Resume or cancel it from the bar on the main screen.",
   "Settings_CheckUpdates": "Look for updates",
   "Settings_Redownload": "Download again",
   "Settings_Import": "Import from disk",
