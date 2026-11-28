@@ -24,8 +24,10 @@ internal static class Cli
           passwordlisted check [--json] [--quiet] [--db FILE]
               Reads passwords from standard input, one per line, and checks them offline.
               With a terminal and no input, asks for one password without echoing it.
-              Output: one line per password, in the same order: "leaked", "not-found"
-              or "not-covered" (partial test databases). The password is never printed.
+              Input is UTF-8, or UTF-16 with a byte order mark (PowerShell 5 redirection).
+              Output: one line per input line, in the same order: "leaked", "not-found",
+              "empty" (blank line), "invalid-utf8" (line not checked) or "not-covered"
+              (partial test databases). The password is never printed.
               --json   one JSON object per line: {"line":1,"result":"leaked"}
               --quiet  print nothing, use only the exit code
 
@@ -55,6 +57,7 @@ internal static class Cli
           1  at least one password is in the lists
           2  error (no database, unreadable file, bad arguments)
           3  at least one password not covered by a partial database, none leaked
+          Lines that are not valid UTF-8 are not checked: exit 2 unless a password is leaked.
 
         The database is shared with the Passwordlisted app, including a location chosen in the
         app's settings (for example a network share). Current location:
@@ -154,38 +157,66 @@ internal static class Cli
         if (db is null) return ExitError;
 
         IEnumerable<string> passwords = Console.IsInputRedirected
-            ? ReadLines(Console.In)
+            ? ReadStandardInput()
             : PromptHidden() is { } typed ? [typed] : [];
 
         var leaked = false;
         var notCovered = false;
+        var invalid = false;
         var lineNumber = 0;
         var stdout = Console.Out;
         foreach (var password in passwords)
         {
             lineNumber++;
-            if (password.Length == 0) continue;
-            var result = db.Check(password);
-            leaked |= result == LookupResult.Found;
-            notCovered |= result == LookupResult.NotCovered;
-            if (o.Quiet) continue;
-            var word = result switch
+            string word;
+            if (password.Length == 0)
             {
-                LookupResult.Found => "leaked",
-                LookupResult.NotFound => "not-found",
-                _ => "not-covered",
-            };
+                // Still one output line per input line, so scripts can pair them up.
+                word = "empty";
+            }
+            else if (password.Contains('\uFFFD') || password.Contains('\0'))
+            {
+                // Not UTF-8 (for example a Windows-1252 file): its hash would not match Have I Been Pwned.
+                invalid = true;
+                Console.Error.WriteLine($"passwordlisted: line {lineNumber} is not valid UTF-8, not checked");
+                word = "invalid-utf8";
+            }
+            else
+            {
+                var result = db.Check(password);
+                leaked |= result == LookupResult.Found;
+                notCovered |= result == LookupResult.NotCovered;
+                word = result switch
+                {
+                    LookupResult.Found => "leaked",
+                    LookupResult.NotFound => "not-found",
+                    _ => "not-covered",
+                };
+            }
+            if (o.Quiet) continue;
             stdout.WriteLine(o.Json ? JsonSerializer.Serialize(new { line = lineNumber, result = word }) : word);
         }
         stdout.Flush();
-        return leaked ? ExitLeaked : notCovered ? ExitNotCovered : ExitClean;
+        return leaked ? ExitLeaked : invalid ? ExitError : notCovered ? ExitNotCovered : ExitClean;
     }
 
-    private static IEnumerable<string> ReadLines(TextReader reader)
+    /// <summary>
+    /// Reads standard input as UTF-8, the encoding Have I Been Pwned hashes. Console.In would use the
+    /// console code page on Windows (850, 437...) and turn "perché" into a different password.
+    /// A byte order mark is honoured and skipped: UTF-8 with BOM (Notepad) and UTF-16 (PowerShell 5 "&gt;")
+    /// are read correctly instead of turning the passwords into different strings.
+    /// </summary>
+    private static IEnumerable<string> ReadStandardInput()
     {
+        using var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
         string? line;
+        var first = true;
         while ((line = reader.ReadLine()) is not null)
+        {
+            if (first && line.StartsWith('\uFEFF')) line = line[1..];
+            first = false;
             yield return line.TrimEnd('\r');
+        }
     }
 
     private static string? PromptHidden()

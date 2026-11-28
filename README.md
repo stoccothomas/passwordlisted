@@ -66,7 +66,13 @@ passwordlisted version --check                     # looks for a newer release, 
 ```
 
 Passwords are read from standard input, never from arguments (arguments end up in shell history).
-Exit codes: `0` none leaked, `1` at least one leaked, `2` error, `3` not covered by a partial database.
+Output: one line per input line, in the same order (`leaked`, `not-found`, `empty` for a blank line).
+Input is UTF-8, with or without a byte order mark, or UTF-16 with a byte order mark (PowerShell 5 `>`).
+A line that is not valid UTF-8 (for example a Windows-1252 file) is reported as `invalid-utf8` and not checked:
+its hash would not match the one Have I Been Pwned computed. With PowerShell 5, set
+`$OutputEncoding = [Text.UTF8Encoding]::new()` before piping, otherwise accented letters reach the program as `?`.
+
+Exit codes: `0` none leaked, `1` at least one leaked, `2` error (including lines not checked), `3` not covered by a partial database.
 
 ## Library
 

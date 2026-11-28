@@ -181,7 +181,7 @@ public class DatabaseTests : IDisposable
         var builder = new DatabaseBuilder(source, DbPath, buckets) { BatchSize = 100, Parallelism = 4 };
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => builder.BuildAsync(null, default));
 
-        Assert.Equal(400.0 / PasswordHash.BucketCount, PartialDatabase.CoveredFraction(DbPath));
+        Assert.Equal(400.0 / buckets, PartialDatabase.CoveredFraction(DbPath));
         var reference = new FakeRangeSource(buckets, [], fillerPerBucket: 30);
         foreach (var prefix in new[] { 0, 1, 199, 399 })
         {
