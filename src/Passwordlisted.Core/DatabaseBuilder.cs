@@ -65,13 +65,14 @@ public sealed class DatabaseBuilder
 
     /// <summary>
     /// Free space still needed to finish building into <paramref name="targetPath"/>, counting what a
-    /// partial download already wrote, plus a 500 MB margin for the system. The existing database stays
-    /// on disk until the new one is complete, so it is not counted as reclaimable.
+    /// partial download already wrote and an existing database at the target (callers delete it before
+    /// building), plus a 500 MB margin for the system.
     /// </summary>
     public static long RequiredFreeBytes(string targetPath, int minOccurrences, int buckets = PasswordHash.BucketCount)
     {
         var partial = File.Exists(PartialPathFor(targetPath)) ? new FileInfo(PartialPathFor(targetPath)).Length : 0;
-        return Math.Max(0, EstimatedDatabaseBytes(minOccurrences, buckets) - partial) + 500_000_000;
+        var existing = File.Exists(targetPath) ? new FileInfo(targetPath).Length : 0;
+        return Math.Max(0, EstimatedDatabaseBytes(minOccurrences, buckets) - partial - existing) + 500_000_000;
     }
 
     /// <summary>Free space on the volume that holds <paramref name="targetPath"/>, or null if unknown.</summary>

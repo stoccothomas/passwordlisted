@@ -75,6 +75,8 @@ public sealed partial class DatabaseService : ObservableObject
         _cts = new CancellationTokenSource();
         BuildMinOccurrences = minOccurrences;
         IsUpdate = HasDatabase;
+        // The old database is deleted first, so an update never needs space for two copies.
+        DeleteDatabase();
         LastError = null;
         State = BuildState.Running;
         var progress = new Progress<BuildProgress>(p => Progress = p);
@@ -103,6 +105,16 @@ public sealed partial class DatabaseService : ObservableObject
     }
 
     public void Pause() => _cts?.Cancel();
+
+    private void DeleteDatabase()
+    {
+        var old = Database;
+        Database = null;
+        old?.Dispose();
+        try { File.Delete(AppPaths.DatabasePath); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        OnPropertyChanged(nameof(HasDatabase));
+        DatabaseChanged?.Invoke();
+    }
 
     public void Discard()
     {

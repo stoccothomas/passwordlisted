@@ -38,7 +38,7 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
   - **Complete**: every leaked password, about 2 billion, about **5.9 GB** on disk;
   - **Essential**: passwords seen at least 10 times, about **1.5 GB**.
   Both need about **43 GB** of download, once.
-- Resumable download: pause, close, continue later.
+- Resumable download: pause, close, continue later. An update deletes the old database first, so it never needs space for two copies.
 - Updates only when you ask. "Check for updates at startup" is off by default.
 - Export the database to a USB drive and import it on a computer that never goes online.
 - No password, hash or history is ever stored. The password field is wiped when the window is

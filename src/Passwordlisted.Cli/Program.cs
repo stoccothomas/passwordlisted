@@ -33,16 +33,16 @@ internal static class Cli
               Shows the database date, edition, size and file path.
 
           passwordlisted download [--essential] [--buckets N] [--db FILE]
-              Downloads or updates the database (about 43 GB of traffic). Resumable:
-              press Ctrl+C to pause, run it again to continue.
+              Downloads or updates the database (about 43 GB of traffic). An existing
+              database is deleted first. Resumable: press Ctrl+C to pause, run it again.
               --essential  keep only passwords seen at least 10 times (about 1.5 GB)
 
           passwordlisted update-check [--db FILE]
               Compares a random sample with Have I Been Pwned. Exit 1 if an update is available.
 
-          passwordlisted verify --wordlist FILE [--sample N] [--random N] [--db FILE]
+          passwordlisted verify --wordlist FILE [--sample N|all] [--random N] [--db FILE]
               Proves the database right: checks a random sample of the word list (default
-              10000 lines) plus N random strings (default 2000) both offline and against the
+              10000 lines, or every line with --sample all) plus N random strings (default 2000) both offline and against the
               Have I Been Pwned API (only 5-character hash prefixes are sent). Every password
               Have I Been Pwned knows must be found offline. Exit 0 if no password is missed.
 
@@ -198,6 +198,8 @@ internal static class Cli
         });
         try
         {
+            // The old database is deleted first, so an update never needs space for two copies.
+            if (File.Exists(o.DbPath)) File.Delete(o.DbPath);
             await new DatabaseBuilder(source, o.DbPath, o.Buckets, o.Essential ? 10 : 1).BuildAsync(progress, cts.Token);
         }
         catch (OperationCanceledException)
@@ -243,7 +245,9 @@ internal static class Cli
                     case "--essential": o.Essential = true; break;
                     case "--db" when i + 1 < args.Length: o.DbPath = args[++i]; break;
                     case "--wordlist" when i + 1 < args.Length: o.Wordlist = args[++i]; break;
-                    case "--sample" when i + 1 < args.Length && int.TryParse(args[i + 1], out var sm) && sm >= 0:
+                    case "--sample" when i + 1 < args.Length && args[i + 1] == "all":
+                        o.Sample = 0; i++; break;
+                    case "--sample" when i + 1 < args.Length && int.TryParse(args[i + 1], out var sm) && sm > 0:
                         o.Sample = sm; i++; break;
                     case "--random" when i + 1 < args.Length && int.TryParse(args[i + 1], out var rn) && rn >= 0:
                         o.Random = rn; i++; break;
