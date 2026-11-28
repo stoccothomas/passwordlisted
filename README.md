@@ -24,6 +24,9 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 >
 > You can use it from the desktop interface, or from the command line to automate checks on your
 > passwords.
+>
+> I made it open source so that you have full control over what the application does. And free,
+> because security should not be a privilege of the few.
 
 *Italiano:* [README.it.md](README.it.md)
 

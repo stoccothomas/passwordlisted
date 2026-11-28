@@ -19,6 +19,9 @@ e un po' di spazio su disco per l'archivio delle password (ho fatto del mio megl
 Potete usarlo dall'interfaccia grafica oppure dalla riga di comando, per automatizzare i controlli
 sulle vostre password.
 
+L'ho voluto open source perché possiate avere il pieno controllo di quello che fa l'applicazione.
+Gratuito perché la sicurezza non deve essere appannaggio di pochi.
+
 *Stocco Thomas*
 
 ## In breve
