@@ -1,0 +1,18 @@
+<!-- Passwordlisted logo (same drawing as Assets/passwordlisted.svg):
+     password dots, then an unplugged plug. Original project by Stocco Thomas, TECH.TEAM Informatica. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Passwordlisted.App.Controls.LogoMark">
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="148" Height="148">
+      <Rectangle Canvas.Left="2" Canvas.Top="2" Width="144" Height="144" RadiusX="34" RadiusY="34"
+                 Fill="#151A23" Stroke="#263049" StrokeThickness="2"/>
+      <Ellipse Canvas.Left="21.5" Canvas.Top="67.5" Width="17" Height="17" Fill="#E8EBF2"/>
+      <Ellipse Canvas.Left="45.5" Canvas.Top="67.5" Width="17" Height="17" Fill="#E8EBF2"/>
+      <Ellipse Canvas.Left="69.5" Canvas.Top="67.5" Width="17" Height="17" Fill="#E8EBF2"/>
+      <Path Stroke="#7FA6FF" StrokeThickness="6" StrokeLineCap="Round" StrokeJoin="Round"
+            Data="M100 62 L120 62 L120 74 C120 80.6 115.5 85 110 85 C104.5 85 100 80.6 100 74 Z M105 52 L105 62 M115 52 L115 62 M110 85 L110 95 C110 103 118 105 122 112"/>
+      <Path Stroke="#FFB65C" StrokeThickness="5.5" StrokeLineCap="Round" Data="M97 104 L124 50"/>
+    </Canvas>
+  </Viewbox>
+</UserControl>

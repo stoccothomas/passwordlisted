@@ -84,9 +84,7 @@
           <StackPanel Spacing="18">
             <TextBlock Text="{l:T Settings_About}" Classes="label"/>
             <StackPanel Orientation="Horizontal" Spacing="14">
-              <Border Width="52" Height="52" CornerRadius="14" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1">
-                <c:StrokeIcon Data="{x:Static c:Icons.Shield}" Stroke="{StaticResource Accent}" Width="26" Height="26" StrokeThickness="1.9"/>
-              </Border>
+              <c:LogoMark Width="56" Height="56"/>
               <StackPanel Spacing="2" VerticalAlignment="Center">
                 <TextBlock Text="Passwordlisted" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text1}"/>
                 <TextBlock Text="{Binding VersionText}" Classes="small"/>

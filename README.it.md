@@ -1,3 +1,5 @@
+<img src="src/Passwordlisted.App/Assets/passwordlisted.svg" width="96" alt="Logo di Passwordlisted: i puntini di una password e una spina staccata">
+
 # Passwordlisted
 
 **Controllo offline delle password trapelate.** Scopri se una password è nelle liste di password

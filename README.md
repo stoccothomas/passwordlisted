@@ -1,3 +1,5 @@
+<img src="src/Passwordlisted.App/Assets/passwordlisted.svg" width="96" alt="Passwordlisted logo: password dots and an unplugged plug">
+
 # Passwordlisted
 
 **Offline password leak checker.** Find out whether a password is in the lists of stolen passwords,

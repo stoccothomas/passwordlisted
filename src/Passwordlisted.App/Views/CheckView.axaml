@@ -10,9 +10,7 @@
     <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="32,18">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1">
-            <c:StrokeIcon Data="{x:Static c:Icons.Shield}" Stroke="{StaticResource Accent}" Width="20" Height="20"/>
-          </Border>
+          <c:LogoMark Width="38" Height="38"/>
           <TextBlock Text="Passwordlisted" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Text1}"/>
         </StackPanel>
         <Border Grid.Column="2" Background="{StaticResource OfflineBg}" BorderBrush="{StaticResource OfflineBorder}" BorderThickness="1"

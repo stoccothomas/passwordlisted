@@ -15,9 +15,7 @@
 
     <ScrollViewer>
       <StackPanel Width="720" Spacing="28" Margin="32,36" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Border Width="72" Height="72" CornerRadius="20" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1" HorizontalAlignment="Center">
-          <c:StrokeIcon Data="{x:Static c:Icons.Shield}" Stroke="{StaticResource Accent}" Width="36" Height="36" StrokeThickness="1.8"/>
-        </Border>
+        <c:LogoMark Width="88" Height="88" HorizontalAlignment="Center"/>
 
         <StackPanel Spacing="12">
           <TextBlock Text="{l:T Welcome_Title}" Classes="h1" FontSize="44" TextAlignment="Center"/>
