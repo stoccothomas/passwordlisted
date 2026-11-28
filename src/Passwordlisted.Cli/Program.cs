@@ -29,6 +29,10 @@ internal static class Cli
               --json   one JSON object per line: {"line":1,"result":"leaked"}
               --quiet  print nothing, use only the exit code
 
+          passwordlisted version [--check]
+              Prints the version; with --check, looks for a newer release on GitHub (exit 1 if
+              there is one). It never downloads or installs anything.
+
           passwordlisted status [--db FILE]
               Shows the database date, edition, size and file path.
 
@@ -52,9 +56,10 @@ internal static class Cli
           2  error (no database, unreadable file, bad arguments)
           3  at least one password not covered by a partial database, none leaked
 
-        The database is shared with the Passwordlisted app. Default location:
+        The database is shared with the Passwordlisted app, including a location chosen in the
+        app's settings (for example a network share). Current location:
           {0}
-        Override with --db or the PASSWORDLISTED_DATA environment variable.
+        Override with --db, the PASSWORDLISTED_DB or the PASSWORDLISTED_DATA environment variable.
 
         EXAMPLES
           echo 'Rovigo2024!' | passwordlisted check
@@ -72,6 +77,7 @@ internal static class Cli
         if (args[0] is "--version" or "version")
         {
             Console.WriteLine(typeof(Cli).Assembly.GetName().Version?.ToString(3));
+            if (args.Length > 1 && args[1] == "--check") return await CheckProgramVersionAsync();
             return ExitClean;
         }
 
@@ -99,6 +105,31 @@ internal static class Cli
             Console.Error.WriteLine($"passwordlisted: {ex.Message}");
             return ExitError;
         }
+    }
+
+    /// <summary>Looks for a newer release on GitHub. Exit 1 if one exists. Never downloads it.</summary>
+    private static async Task<int> CheckProgramVersionAsync()
+    {
+        const string api = "https://api.github.com/repos/stoccothomas/passwordlisted/releases/latest";
+        var current = typeof(Cli).Assembly.GetName().Version ?? new Version(0, 1, 0);
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"Passwordlisted/{current.ToString(3)}");
+        using var response = await http.GetAsync(api);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            Console.WriteLine("no release published yet");
+            return ExitClean;
+        }
+        response.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var tag = doc.RootElement.GetProperty("tag_name").GetString() ?? "";
+        if (Version.TryParse(tag.TrimStart('v', 'V'), out var latest) && latest > new Version(current.Major, current.Minor, Math.Max(0, current.Build)))
+        {
+            Console.WriteLine($"version {latest} available: {doc.RootElement.GetProperty("html_url").GetString()}");
+            return 1;
+        }
+        Console.WriteLine("up to date");
+        return ExitClean;
     }
 
     private static int Unknown(string command)

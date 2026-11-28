@@ -13,10 +13,20 @@ namespace Passwordlisted.App.Services;
 
 public enum BuildState { Idle, Running, Paused, Completed, Failed }
 
+/// <summary>What the app knows about the database file, without keeping it open.</summary>
+public sealed record DatabaseSnapshot(string Path, DatabaseFormat.Header Header, long FileLength);
+
+/// <summary>The database could not be read (network share offline, file being replaced).</summary>
+public sealed class DatabaseUnavailableException(Exception inner) : Exception(inner.Message, inner);
+
 /// <summary>
-/// Owns the local database and the (only) code path that uses the network:
-/// building, updating and checking for updates. All three start only from a user action,
-/// or from the "check for updates at startup" setting, which is off by default.
+/// Owns the database and the (only) code path that uses the network: building, updating and
+/// checking for updates. All three start only from a user action, or from the "check for updates
+/// at startup" setting, which is off by default.
+///
+/// The file is opened for each check and closed right after, never kept open: the database can sit
+/// in a network share used by several computers, and the one that updates it must be able to
+/// replace the file.
 /// </summary>
 public sealed partial class DatabaseService : ObservableObject
 {
@@ -30,12 +40,13 @@ public sealed partial class DatabaseService : ObservableObject
 
     private CancellationTokenSource? _cts;
 
-    [ObservableProperty] public partial LeakDatabase? Database { get; private set; }
+    [ObservableProperty] public partial DatabaseSnapshot? Database { get; private set; }
     [ObservableProperty] public partial BuildState State { get; private set; }
     [ObservableProperty] public partial BuildProgress? Progress { get; private set; }
     [ObservableProperty] public partial string? LastError { get; private set; }
     [ObservableProperty] public partial bool IsUpdate { get; private set; }
     [ObservableProperty] public partial int BuildMinOccurrences { get; private set; } = 1;
+    [ObservableProperty] public partial bool IsBusyCopying { get; private set; }
 
     public event Action? DatabaseChanged;
 
@@ -47,26 +58,47 @@ public sealed partial class DatabaseService : ObservableObject
 
     public bool HasDatabase => Database is not null;
     public bool HasPartialDownload => DatabaseBuilder.HasPartial(AppPaths.DatabasePath);
+    public string DatabasePath => AppPaths.DatabasePath;
+    public bool IsCustomLocation => AppPaths.IsCustomDatabasePath;
 
     public void Initialize()
     {
-        TryOpen();
+        Refresh();
         if (State == BuildState.Idle && HasPartialDownload) State = BuildState.Paused;
     }
 
-    private void TryOpen()
+    /// <summary>Re-reads the database header (after a download, an import or a change of location).</summary>
+    public void Refresh()
     {
-        var old = Database;
-        LeakDatabase? db = null;
+        DatabaseSnapshot? snapshot = null;
         if (File.Exists(AppPaths.DatabasePath))
         {
-            try { db = LeakDatabase.Open(AppPaths.DatabasePath); }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { db = null; }
+            try
+            {
+                using var db = LeakDatabase.Open(AppPaths.DatabasePath);
+                snapshot = new DatabaseSnapshot(db.Path, db.Header, db.FileLength);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
         }
-        Database = db;
-        old?.Dispose();
+        Database = snapshot;
         OnPropertyChanged(nameof(HasDatabase));
+        OnPropertyChanged(nameof(DatabasePath));
+        OnPropertyChanged(nameof(IsCustomLocation));
         DatabaseChanged?.Invoke();
+    }
+
+    /// <summary>Checks one password, offline. Opens and closes the file.</summary>
+    public LookupResult Check(string password)
+    {
+        try
+        {
+            using var db = LeakDatabase.Open(AppPaths.DatabasePath);
+            return db.Check(password);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            throw new DatabaseUnavailableException(ex);
+        }
     }
 
     public async Task StartBuildAsync(int minOccurrences)
@@ -85,7 +117,7 @@ public sealed partial class DatabaseService : ObservableObject
             using var source = new PwnedPasswordsRangeSource();
             var builder = new DatabaseBuilder(source, AppPaths.DatabasePath, BucketsToBuild, minOccurrences);
             await Task.Run(() => builder.BuildAsync(progress, _cts.Token));
-            TryOpen();
+            Refresh();
             State = BuildState.Completed;
         }
         catch (OperationCanceledException)
@@ -108,12 +140,8 @@ public sealed partial class DatabaseService : ObservableObject
 
     private void DeleteDatabase()
     {
-        var old = Database;
-        Database = null;
-        old?.Dispose();
         try { File.Delete(AppPaths.DatabasePath); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        OnPropertyChanged(nameof(HasDatabase));
-        DatabaseChanged?.Invoke();
+        Refresh();
     }
 
     public void Discard()
@@ -135,16 +163,19 @@ public sealed partial class DatabaseService : ObservableObject
     /// <summary>Downloads a random sample of buckets and compares them with the local copy.</summary>
     public async Task<bool> CheckForUpdateAsync(CancellationToken ct)
     {
-        var db = Database ?? throw new InvalidOperationException("No database");
         using var source = new PwnedPasswordsRangeSource();
-        return await Task.Run(() => UpdateChecker.IsUpdateAvailableAsync(db, source, 24, ct), ct);
+        return await Task.Run(async () =>
+        {
+            using var db = LeakDatabase.Open(AppPaths.DatabasePath);
+            return await UpdateChecker.IsUpdateAvailableAsync(db, source, 24, ct);
+        }, ct);
     }
 
-    /// <summary>Imports a database file prepared on another computer.</summary>
+    /// <summary>Imports a database file prepared on another computer into the current location.</summary>
     public async Task<string?> ImportAsync(string path)
     {
         if (!LeakDatabase.TryValidate(path, out var error)) return error ?? "Invalid file";
-        Directory.CreateDirectory(AppPaths.DataDirectory);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(AppPaths.DatabasePath))!);
         var tmp = AppPaths.DatabasePath + ".import";
         await Task.Run(() => File.Copy(path, tmp, overwrite: true));
         if (!LeakDatabase.TryValidate(tmp, out error))
@@ -153,10 +184,67 @@ public sealed partial class DatabaseService : ObservableObject
             return error ?? "Invalid file";
         }
         File.Move(tmp, AppPaths.DatabasePath, overwrite: true);
-        TryOpen();
+        Refresh();
         return null;
     }
 
     public Task ExportAsync(string destination) =>
         Task.Run(() => File.Copy(AppPaths.DatabasePath, destination, overwrite: true));
+
+    /// <summary>Uses a database that already exists, typically in a network share. Returns an error or null.</summary>
+    public string? UseExistingDatabase(string path, AppSettings settings)
+    {
+        if (!LeakDatabase.TryValidate(path, out var error)) return error ?? "Invalid file";
+        SetLocation(path, settings);
+        return null;
+    }
+
+    /// <summary>
+    /// Copies the current database into a folder (typically a network share) and uses it from there.
+    /// The local copy is removed afterwards to free disk space. Returns an error or null.
+    /// </summary>
+    public async Task<string?> MoveDatabaseToFolderAsync(string folder, AppSettings settings)
+    {
+        if (Database is null) return "No database";
+        var source = AppPaths.DatabasePath;
+        var target = Path.Combine(folder, "passwords.pwld");
+        if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)) return null;
+        IsBusyCopying = true;
+        try
+        {
+            var tmp = target + ".copy";
+            await Task.Run(() => File.Copy(source, tmp, overwrite: true));
+            if (!LeakDatabase.TryValidate(tmp, out var error))
+            {
+                File.Delete(tmp);
+                return error ?? "Copy failed";
+            }
+            File.Move(tmp, target, overwrite: true);
+            SetLocation(target, settings);
+            if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(AppPaths.DefaultDatabasePath), StringComparison.OrdinalIgnoreCase))
+            {
+                try { File.Delete(source); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return ex.Message;
+        }
+        finally
+        {
+            IsBusyCopying = false;
+        }
+    }
+
+    /// <summary>Back to the database in this computer's data folder.</summary>
+    public void UseLocalDatabase(AppSettings settings) => SetLocation(null, settings);
+
+    private void SetLocation(string? path, AppSettings settings)
+    {
+        settings.DatabasePath = path ?? "";
+        settings.Save();
+        AppPaths.SetDatabasePath(path);
+        Refresh();
+    }
 }

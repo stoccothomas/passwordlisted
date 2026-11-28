@@ -18,6 +18,8 @@ public sealed class AppSettings
     public bool CheckUpdatesAtStartup { get; set; }
     /// <summary>Edition chosen for the next download: 1 = every leaked password, 10 = seen at least 10 times.</summary>
     public int MinOccurrences { get; set; } = 1;
+    /// <summary>Database file in another place, for example a network share. Empty = this computer's data folder.</summary>
+    public string DatabasePath { get; set; } = "";
 
     public static AppSettings Load()
     {

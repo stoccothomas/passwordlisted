@@ -43,6 +43,17 @@ public static class UiServices
         return file?.TryGetLocalPath();
     }
 
+    public static async Task<string?> PickFolderAsync()
+    {
+        if (TopLevel?.StorageProvider is not { CanPickFolder: true } sp) return null;
+        var folders = await sp.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = Loc.Instance["Picker_Folder"],
+            AllowMultiple = false,
+        });
+        return folders.FirstOrDefault()?.TryGetLocalPath();
+    }
+
     public static void OpenLink(string url)
     {
         try

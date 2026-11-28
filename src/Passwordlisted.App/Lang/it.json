@@ -1,9 +1,7 @@
 {
   "_language": "Italiano",
-
   "Attribution": "Progetto originale di Stocco Thomas, TECH.TEAM Informatica",
   "Footer_License": "Software libero, GPLv3 · Dati: Have I Been Pwned (CC BY 4.0)",
-
   "Welcome_Title": "Benvenuto in Passwordlisted",
   "Welcome_Subtitle": "Controlla se una password è nelle liste di password rubate, senza mandarla a nessuno. Per funzionare serve una copia di quelle liste su questo computer.",
   "Welcome_Step1_Title": "1. Scarichi una volta",
@@ -16,7 +14,6 @@
   "Welcome_Resume": "Riprendi il download",
   "Welcome_ImportQuestion": "Hai già il file su una chiavetta?",
   "Welcome_ImportLink": "Importalo da disco",
-
   "Edition_Label": "COSA CONSERVARE",
   "Edition_Full_Title": "Completo",
   "Edition_Full_Text": "Tutte le password trapelate, circa 2 miliardi.",
@@ -25,7 +22,6 @@
   "Edition_Size": "{0:0.0} GB",
   "Edition_Full_Short": "completo",
   "Edition_Essential_Short": "essenziale (viste almeno {0} volte)",
-
   "Download_Title": "Scarico il database",
   "Download_Update_Title": "Aggiorno il database",
   "Download_Text": "Puoi continuare a usare il computer. Se chiudi Passwordlisted, il download riprende da dove si era fermato.",
@@ -56,7 +52,6 @@
   "Download_Cancel": "Annulla",
   "Download_BackToCheck": "Torna al controllo",
   "Download_Continue": "Controlla una password",
-
   "Check_OfflineBadge": "Senza internet: la password non lascia questo computer",
   "Check_Title": "La tua password è già trapelata?",
   "Check_Subtitle": "Controlla se compare nelle liste di password rubate che chi attacca prova per prime. Il controllo avviene solo su questo computer.",
@@ -76,7 +71,6 @@
   "Check_DatabaseInfo": "Aggiornato al {0} · {1}",
   "Check_Updating": "Aggiornamento in corso: {0}%",
   "Check_UpdateButton": "Aggiorna database",
-
   "Update_Checking_Title": "Cerco aggiornamenti",
   "Update_Checking_Text": "Passwordlisted confronta alcune parti a caso del tuo database con Have I Been Pwned. Partono solo i numeri delle parti, mai una password.",
   "Update_Available_Title": "C'è un database più recente",
@@ -92,7 +86,6 @@
   "Update_Cancel": "Annulla",
   "Update_Retry": "Riprova",
   "Update_Close": "Chiudi",
-
   "Settings_Title": "Impostazioni",
   "Settings_Back": "Indietro",
   "Settings_General": "GENERALI",
@@ -101,7 +94,7 @@
   "Settings_Clipboard": "Pulisci gli appunti dopo 30 secondi",
   "Settings_Clipboard_Help": "Se hai incollato la password, non resta copiata.",
   "Settings_StartupCheck": "Cerca aggiornamenti all'avvio",
-  "Settings_StartupCheck_Help": "Spento: Passwordlisted va su internet solo quando lo chiedi tu.",
+  "Settings_StartupCheck_Help": "Spento: Passwordlisted va su internet solo quando lo chiedi tu. Acceso: a ogni avvio cerca password nuove e versioni nuove del programma.",
   "Settings_Essential": "Database essenziale",
   "Settings_Essential_Help": "Per il prossimo download: solo le password viste almeno 10 volte (circa 1,5 GB invece di 5,9).",
   "Settings_Database": "DATABASE",
@@ -117,13 +110,34 @@
   "Settings_DataText": "Dati delle password: Pwned Passwords di Have I Been Pwned, licenza CC BY 4.0.",
   "Settings_SourceLink": "Codice sorgente",
   "Settings_LicenseLink": "Testo della licenza",
-
   "Error_DiskSpace": "Spazio su disco insufficiente: servono circa {0:0.0} GB, ne restano liberi {1:0.0}. Libera spazio oppure scegli il database essenziale (circa 1,5 GB), poi riprova.",
-
   "Import_Invalid": "Questo file non è un database Passwordlisted completo.",
   "Import_Done": "Database importato.",
   "Export_Done": "Database esportato. Copialo sull'altro computer e importalo dalla schermata di benvenuto.",
   "FileType_Database": "Database Passwordlisted",
   "Picker_Import": "Importa un database Passwordlisted",
-  "Picker_Export": "Esporta il database"
+  "Picker_Export": "Esporta il database",
+  "Check_Unavailable_Title": "Il database non si riesce a leggere",
+  "Check_Unavailable_Text": "Se è in una cartella di rete, controlla che sia raggiungibile. Potrebbe anche essere in aggiornamento: riprova tra qualche minuto.",
+  "Check_NewVersion": "Nuova versione disponibile",
+  "Settings_Location": "POSIZIONE DEL DATABASE",
+  "Settings_Location_Local": "Su questo computer.",
+  "Settings_Location_Custom": "In un'altra cartella, per esempio una cartella di rete usata da più computer.",
+  "Settings_Location_UseNetwork": "Usa un database in rete",
+  "Settings_Location_MoveTo": "Spostalo in una cartella condivisa",
+  "Settings_Location_UseLocal": "Torna a questo computer",
+  "Settings_Location_Help": "Un computer scarica e aggiorna il database in una cartella condivisa, gli altri lo leggono da lì. Passwordlisted apre il file solo per il momento di ogni controllo.",
+  "Settings_Location_Using": "Passwordlisted ora usa questo database.",
+  "Settings_Location_Copying": "Copio il database… in rete può volerci qualche minuto.",
+  "Settings_Location_Moved": "Database spostato. Sugli altri computer scegli questo file con \"Usa un database in rete\".",
+  "Settings_Location_Error": "Non sono riuscito a spostare il database: {0}",
+  "Settings_Location_LocalMissing": "Su questo computer non c'è ancora un database: scaricalo o importalo.",
+  "Settings_Program": "Programma",
+  "Settings_Program_Check": "Cerca una nuova versione",
+  "Settings_Program_Checking": "Cerco una nuova versione…",
+  "Settings_Program_UpToDate": "Hai l'ultima versione ({0}).",
+  "Settings_Program_NewVersion": "È disponibile la versione {0}.",
+  "Settings_Program_Failed": "GitHub non risponde. Controlla la connessione a internet.",
+  "Settings_Program_Download": "Scaricala",
+  "Picker_Folder": "Scegli la cartella condivisa"
 }

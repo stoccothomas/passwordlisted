@@ -10,7 +10,7 @@ using Passwordlisted.Core;
 
 namespace Passwordlisted.App.ViewModels;
 
-public enum CheckState { Idle, Found, NotFound, NotCovered }
+public enum CheckState { Idle, Found, NotFound, NotCovered, Unavailable }
 
 public partial class CheckViewModel : ViewModelBase
 {
@@ -20,6 +20,10 @@ public partial class CheckViewModel : ViewModelBase
     {
         _shell = shell;
         shell.Db.PropertyChanged += OnDbChanged;
+        shell.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShellViewModel.NewRelease)) OnPropertyChanged(nameof(HasNewRelease));
+        };
         Loc.Instance.LanguageChanged += () => OnPropertyChanged(string.Empty);
     }
 
@@ -36,7 +40,7 @@ public partial class CheckViewModel : ViewModelBase
     public partial string Password { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsUnavailable))]
     public partial CheckState State { get; set; }
 
     [ObservableProperty]
@@ -49,6 +53,7 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsFound => State == CheckState.Found;
     public bool IsNotFound => State == CheckState.NotFound;
     public bool IsNotCovered => State == CheckState.NotCovered;
+    public bool IsUnavailable => State == CheckState.Unavailable;
 
     public string RevealLabel => Reveal ? Loc.Instance["Check_Hide"] : Loc.Instance["Check_Show"];
 
@@ -59,15 +64,26 @@ public partial class CheckViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanCheck))]
     private void Check()
     {
-        var db = _shell.Db.Database;
-        if (db is null || Password.Length == 0) return;
-        State = db.Check(Password) switch
+        if (_shell.Db.Database is null || Password.Length == 0) return;
+        try
         {
-            LookupResult.Found => CheckState.Found,
-            LookupResult.NotFound => CheckState.NotFound,
-            _ => CheckState.NotCovered,
-        };
+            State = _shell.Db.Check(Password) switch
+            {
+                LookupResult.Found => CheckState.Found,
+                LookupResult.NotFound => CheckState.NotFound,
+                _ => CheckState.NotCovered,
+            };
+        }
+        catch (DatabaseUnavailableException)
+        {
+            State = CheckState.Unavailable;
+        }
     }
+
+    public bool HasNewRelease => _shell.NewRelease is not null;
+
+    [RelayCommand]
+    private void OpenNewRelease() => _shell.OpenNewRelease();
 
     [RelayCommand]
     private void ToggleReveal() => Reveal = !Reveal;

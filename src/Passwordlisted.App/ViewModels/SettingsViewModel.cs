@@ -38,6 +38,19 @@ public partial class SettingsViewModel : ViewModelBase
         EssentialEdition = shell.Settings.MinOccurrences > 1;
         _loading = false;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
+        HasNewRelease = shell.NewRelease is not null;
+        if (shell.NewRelease is { } r) ProgramUpdateText = Loc.Instance.Format("Settings_Program_NewVersion", r.Version);
+        shell.Db.PropertyChanged += (_, _) => RefreshLocation();
+    }
+
+    private void RefreshLocation()
+    {
+        OnPropertyChanged(nameof(DatabasePath));
+        OnPropertyChanged(nameof(DatabaseText));
+        OnPropertyChanged(nameof(HasDatabase));
+        OnPropertyChanged(nameof(IsCustomLocation));
+        OnPropertyChanged(nameof(IsCopying));
+        OnPropertyChanged(nameof(LocationText));
     }
 
     public ObservableCollection<LanguageOption> Languages { get; } = new();
@@ -47,6 +60,10 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] public partial bool CheckAtStartup { get; set; }
     [ObservableProperty] public partial bool EssentialEdition { get; set; }
     [ObservableProperty] public partial string? Message { get; set; }
+    [ObservableProperty] public partial string? LocationMessage { get; set; }
+    [ObservableProperty] public partial string? ProgramUpdateText { get; set; }
+    [ObservableProperty] public partial bool HasNewRelease { get; set; }
+    [ObservableProperty] public partial bool IsCheckingProgram { get; set; }
 
     public string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.1.0";
     public string VersionText => Loc.Instance.Format("Settings_Version", Version);
@@ -63,6 +80,9 @@ public partial class SettingsViewModel : ViewModelBase
 
     public string DatabasePath => AppPaths.DatabasePath;
     public bool HasDatabase => _shell.Db.HasDatabase;
+    public bool IsCustomLocation => _shell.Db.IsCustomLocation;
+    public bool IsCopying => _shell.Db.IsBusyCopying;
+    public string LocationText => IsCustomLocation ? Loc.Instance["Settings_Location_Custom"] : Loc.Instance["Settings_Location_Local"];
 
     private void BuildLanguages()
     {
@@ -109,7 +129,12 @@ public partial class SettingsViewModel : ViewModelBase
         _shell.Settings.Save();
     }
 
-    [RelayCommand] private void Back() => _shell.ShowCheck();
+    [RelayCommand]
+    private void Back()
+    {
+        if (_shell.Db.HasDatabase) _shell.ShowCheck();
+        else _shell.ShowWelcome();
+    }
 
     [RelayCommand] private void CheckUpdates() => _shell.OpenUpdateDialog();
 
@@ -135,6 +160,61 @@ public partial class SettingsViewModel : ViewModelBase
         if (path is null) return;
         await _shell.Db.ExportAsync(path);
         Message = Loc.Instance["Export_Done"];
+    }
+
+    [RelayCommand]
+    private async Task CheckProgramUpdateAsync()
+    {
+        IsCheckingProgram = true;
+        ProgramUpdateText = Loc.Instance["Settings_Program_Checking"];
+        try
+        {
+            using var cts = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(30));
+            var release = await AppUpdateService.GetNewerReleaseAsync(cts.Token);
+            _shell.NewRelease = release;
+            HasNewRelease = release is not null;
+            ProgramUpdateText = release is null
+                ? Loc.Instance.Format("Settings_Program_UpToDate", AppUpdateService.CurrentVersion)
+                : Loc.Instance.Format("Settings_Program_NewVersion", release.Version);
+        }
+        catch (System.Exception)
+        {
+            ProgramUpdateText = Loc.Instance["Settings_Program_Failed"];
+        }
+        finally
+        {
+            IsCheckingProgram = false;
+        }
+    }
+
+    [RelayCommand] private void OpenNewRelease() => _shell.OpenNewRelease();
+
+    [RelayCommand]
+    private async Task UseNetworkDatabaseAsync()
+    {
+        LocationMessage = null;
+        var path = await UiServices.PickDatabaseToOpenAsync();
+        if (path is null) return;
+        var error = _shell.Db.UseExistingDatabase(path, _shell.Settings);
+        LocationMessage = error is null ? Loc.Instance["Settings_Location_Using"] : Loc.Instance["Import_Invalid"];
+    }
+
+    [RelayCommand]
+    private async Task MoveToFolderAsync()
+    {
+        LocationMessage = null;
+        var folder = await UiServices.PickFolderAsync();
+        if (folder is null) return;
+        LocationMessage = Loc.Instance["Settings_Location_Copying"];
+        var error = await _shell.Db.MoveDatabaseToFolderAsync(folder, _shell.Settings);
+        LocationMessage = error is null ? Loc.Instance["Settings_Location_Moved"] : Loc.Instance.Format("Settings_Location_Error", error);
+    }
+
+    [RelayCommand]
+    private void UseLocalDatabase()
+    {
+        _shell.Db.UseLocalDatabase(_shell.Settings);
+        LocationMessage = _shell.Db.HasDatabase ? null : Loc.Instance["Settings_Location_LocalMissing"];
     }
 
     [RelayCommand] private void OpenSource() => UiServices.OpenLink(SourceUrl);

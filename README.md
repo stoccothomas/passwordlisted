@@ -43,6 +43,12 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 - Resumable download: pause, close, continue later. An update deletes the old database first, so it never needs space for two copies.
 - Updates only when you ask. "Check for updates at startup" is off by default.
 - Export the database to a USB drive and import it on a computer that never goes online.
+- Database in a network share: one computer downloads and updates it in a shared folder, the
+  others read it from there. The file is opened only for the moment of each check, so the
+  computer that updates it is never blocked by the others.
+- Looks for new versions of the program on GitHub when you ask (or at startup, if you enable it)
+  and opens the download page. It never replaces itself: an unsigned self-updater would let anyone
+  who controls the download swap in a modified program.
 - No password, hash or history is ever stored. The password field is wiped when the window is
   minimized, and a pasted password is removed from the clipboard after 30 seconds.
 - Interface in English and Italian; more languages are one JSON file each (`src/Passwordlisted.App/Lang`).
@@ -56,6 +62,7 @@ read -rs PW; printf '%s\n' "$PW" | passwordlisted check --quiet && echo "not lea
 passwordlisted status
 passwordlisted download [--essential]
 passwordlisted update-check
+passwordlisted version --check                     # looks for a newer release, never installs it
 ```
 
 Passwords are read from standard input, never from arguments (arguments end up in shell history).

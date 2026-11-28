@@ -34,6 +34,9 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
   CC BY 4.0) scaricato una volta e compresso: circa 5,9 GB in versione completa, 1,5 GB in
   versione essenziale. Il download è di circa 43 GB, una volta sola.
 - Internet solo quando lo chiedi tu: primo download e aggiornamenti.
+- Database anche in una cartella di rete: un computer lo scarica e lo aggiorna, gli altri lo
+  leggono da lì.
+- Controllo delle nuove versioni del programma su GitHub, su richiesta.
 - Software libero, licenza GPLv3 con obbligo di attribuzione.
 
 Documentazione completa in inglese: [README.md](README.md).

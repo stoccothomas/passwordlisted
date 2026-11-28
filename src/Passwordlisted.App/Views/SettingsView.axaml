@@ -77,6 +77,25 @@
                          FontSize="13" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
             </StackPanel>
           </Border>
+          <!-- Database location: this computer or a network share -->
+          <Border Classes="card" Padding="20">
+            <StackPanel Spacing="14">
+              <TextBlock Text="{l:T Settings_Location}" Classes="label"/>
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding LocationText}" FontSize="14" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:T Settings_Location_Help}" Classes="small"/>
+              </StackPanel>
+              <WrapPanel ItemSpacing="10" LineSpacing="10">
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding UseNetworkDatabaseCommand}" Content="{l:T Settings_Location_UseNetwork}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding MoveToFolderCommand}" Content="{l:T Settings_Location_MoveTo}"
+                        IsVisible="{Binding HasDatabase}" IsEnabled="{Binding !IsCopying}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding UseLocalDatabaseCommand}" Content="{l:T Settings_Location_UseLocal}"
+                        IsVisible="{Binding IsCustomLocation}"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding LocationMessage}" IsVisible="{Binding LocationMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         FontSize="13" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
         </StackPanel>
 
         <!-- About -->
@@ -90,6 +109,18 @@
                 <TextBlock Text="{Binding VersionText}" Classes="small"/>
               </StackPanel>
             </StackPanel>
+            <Border Background="{StaticResource SurfaceSunken}" BorderBrush="{StaticResource Border1}" BorderThickness="1" CornerRadius="12" Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{Binding ProgramUpdateText}" FontSize="14" Foreground="{StaticResource Text2}" TextWrapping="Wrap"
+                           IsVisible="{Binding ProgramUpdateText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                <WrapPanel ItemSpacing="10" LineSpacing="10">
+                  <Button Theme="{StaticResource SecondaryButton}" Command="{Binding CheckProgramUpdateCommand}" Content="{l:T Settings_Program_Check}"
+                          IsEnabled="{Binding !IsCheckingProgram}"/>
+                  <Button Theme="{StaticResource PrimaryButton}" MinHeight="44" FontSize="14" Padding="16,0" Command="{Binding OpenNewReleaseCommand}"
+                          Content="{l:T Settings_Program_Download}" IsVisible="{Binding HasNewRelease}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
             <TextBlock Text="{l:T Attribution}" FontSize="15" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
             <TextBlock Text="{l:T Settings_LicenseText}" Classes="body"/>
             <TextBlock Text="{l:T Settings_DataText}" Classes="body"/>
