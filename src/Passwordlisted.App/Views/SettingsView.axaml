@@ -57,7 +57,8 @@
                 <TextBlock Text="{Binding DatabaseText}" FontSize="14" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                 <SelectableTextBlock Text="{Binding DatabasePath}" FontFamily="Menlo, Consolas, monospace" FontSize="12" Foreground="{StaticResource Muted2}" TextWrapping="Wrap"/>
               </StackPanel>
-              <WrapPanel ItemSpacing="10" LineSpacing="10">
+              <!-- While a download runs or is paused, its own bar has the controls: no second download from here. -->
+              <WrapPanel ItemSpacing="10" LineSpacing="10" IsVisible="{Binding !IsDownloading}">
                 <Button Theme="{StaticResource PrimaryButton}" MinHeight="44" FontSize="14" Padding="16,0" Command="{Binding CheckUpdatesCommand}"
                         Content="{l:T Settings_CheckUpdates}" IsVisible="{Binding HasDatabase}"/>
                 <Button Theme="{StaticResource SecondaryButton}" Command="{Binding RedownloadCommand}" Content="{l:T Settings_Redownload}"/>

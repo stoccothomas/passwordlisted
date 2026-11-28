@@ -99,6 +99,7 @@
   "Settings_Database": "DATABASE",
   "Settings_DatabaseInfo": "Aggiornato al {0} · {1:0.00} GB",
   "Settings_NoDatabase": "Nessun database scaricato.",
+  "Settings_DatabaseDownloading": "Download in corso: {0}%. Lo segui, lo metti in pausa o lo annulli dalla barra nella schermata principale.",
   "Settings_CheckUpdates": "Cerca aggiornamenti",
   "Settings_Redownload": "Scarica di nuovo",
   "Settings_Import": "Importa da disco",

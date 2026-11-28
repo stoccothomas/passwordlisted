@@ -99,6 +99,7 @@
   "Settings_Database": "BAZA PODATAKA",
   "Settings_DatabaseInfo": "Ažurirano {0} · {1:0.00} GB",
   "Settings_NoDatabase": "Još nema baze podataka.",
+  "Settings_DatabaseDownloading": "Preuzimanje u toku: {0}%. Pratite ga, pauzirajte ili otkažite pomoću trake na glavnom ekranu.",
   "Settings_CheckUpdates": "Traži ažuriranja",
   "Settings_Redownload": "Preuzmi ponovo",
   "Settings_Import": "Uvezi sa diska",

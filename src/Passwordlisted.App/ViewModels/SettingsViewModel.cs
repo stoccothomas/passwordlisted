@@ -47,6 +47,7 @@ public partial class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(DatabasePath));
         OnPropertyChanged(nameof(DatabaseText));
         OnPropertyChanged(nameof(HasDatabase));
+        OnPropertyChanged(nameof(IsDownloading));
         OnPropertyChanged(nameof(IsCustomLocation));
         OnPropertyChanged(nameof(IsCopying));
         OnPropertyChanged(nameof(LocationText));
@@ -70,6 +71,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         get
         {
+            if (_shell.Db.IsDownloading) return Loc.Instance.Format("Settings_DatabaseDownloading", _shell.Check.Download.PercentText);
             if (_shell.Db.Database is not { } db) return Loc.Instance["Settings_NoDatabase"];
             var date = db.Header.CreatedUtc.ToLocalTime().ToString("d", Loc.Instance.Culture);
             return Loc.Instance.Format("Settings_DatabaseInfo", date, db.FileLength / 1e9);
@@ -78,6 +80,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     public string DatabasePath => AppPaths.DatabasePath;
     public bool HasDatabase => _shell.Db.HasDatabase;
+    public bool IsDownloading => _shell.Db.IsDownloading;
     public bool IsCustomLocation => _shell.Db.IsCustomLocation;
     public bool IsCopying => _shell.Db.IsBusyCopying;
     public string LocationText => IsCustomLocation ? Loc.Instance["Settings_Location_Custom"] : Loc.Instance["Settings_Location_Local"];

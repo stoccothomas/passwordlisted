@@ -39,6 +39,7 @@ if (shell.Db.IsDownloading)
     shell.ShowCheck(); Shot("2-downloading");
     shell.Check.Password = "pinocchio"; shell.Check.CheckCommand.Execute(null); Shot("2-downloading-notyet");
     shell.Check.ClearPassword();
+    shell.ShowSettings(); Shot("2-downloading-settings");
     return;
 }
 shell.ShowWelcome(); Shot("1-welcome");
