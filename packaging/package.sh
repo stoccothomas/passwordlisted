@@ -63,9 +63,11 @@ PLIST
 done
 
 # Linux
-publish linux-x64 "$APP" "$WORK/linux"
-publish linux-x64 "$CLI" "$WORK/linux"
-tar -czf "$DIST/Passwordlisted-Linux.tar.gz" -C "$WORK/linux" .
+# Separate folders: on a case-insensitive disk (macOS) "Passwordlisted" and "passwordlisted" are
+# the same file and the second publish would overwrite the first. tar keeps them as two entries.
+publish linux-x64 "$APP" "$WORK/linux-app"
+publish linux-x64 "$CLI" "$WORK/linux-cli"
+tar -czf "$DIST/Passwordlisted-Linux.tar.gz" -C "$WORK/linux-app" Passwordlisted -C "$WORK/linux-cli" passwordlisted
 
 rm -rf "$WORK"
 (cd "$DIST" && shasum -a 256 * > SHA256SUMS.txt)
