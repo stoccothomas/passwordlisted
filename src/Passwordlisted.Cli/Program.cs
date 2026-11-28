@@ -40,6 +40,12 @@ internal static class Cli
           passwordlisted update-check [--db FILE]
               Compares a random sample with Have I Been Pwned. Exit 1 if an update is available.
 
+          passwordlisted verify --wordlist FILE [--sample N] [--random N] [--db FILE]
+              Proves the database right: checks a random sample of the word list (default
+              10000 lines) plus N random strings (default 2000) both offline and against the
+              Have I Been Pwned API (only 5-character hash prefixes are sent). Every password
+              Have I Been Pwned knows must be found offline. Exit 0 if no password is missed.
+
         EXIT CODES (check)
           0  no password found in the lists
           1  at least one password is in the lists
@@ -84,6 +90,7 @@ internal static class Cli
                 "status" => Status(options),
                 "download" => await DownloadAsync(options),
                 "update-check" => await UpdateCheckAsync(options),
+                "verify" => await Verifier.RunAsync(options.DbPath, options.Wordlist, options.Sample, options.Random),
                 _ => Unknown(args[0]),
             };
         }
@@ -219,6 +226,9 @@ internal static class Cli
         public bool Quiet { get; private set; }
         public bool Essential { get; private set; }
         public int Buckets { get; private set; } = PasswordHash.BucketCount;
+        public string? Wordlist { get; private set; }
+        public int Sample { get; private set; } = 10_000;
+        public int Random { get; private set; } = 2_000;
 
         public static Options Parse(string[] args, out string? error)
         {
@@ -232,6 +242,11 @@ internal static class Cli
                     case "--quiet" or "-q": o.Quiet = true; break;
                     case "--essential": o.Essential = true; break;
                     case "--db" when i + 1 < args.Length: o.DbPath = args[++i]; break;
+                    case "--wordlist" when i + 1 < args.Length: o.Wordlist = args[++i]; break;
+                    case "--sample" when i + 1 < args.Length && int.TryParse(args[i + 1], out var sm) && sm >= 0:
+                        o.Sample = sm; i++; break;
+                    case "--random" when i + 1 < args.Length && int.TryParse(args[i + 1], out var rn) && rn >= 0:
+                        o.Random = rn; i++; break;
                     case "--buckets" when i + 1 < args.Length && int.TryParse(args[i + 1], out var n) && n is > 0 and <= PasswordHash.BucketCount:
                         o.Buckets = n; i++; break;
                     default:
