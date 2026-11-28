@@ -49,3 +49,10 @@ shell.Check.ClearPassword();
 shell.OpenUpdateDialog(true); Shot("4-update");
 shell.CloseDialog();
 shell.ShowSettings(); Shot("5-settings");
+// Changing the language from the settings must keep the choice visible in the menu.
+if (shell.CurrentPage is SettingsViewModel sv)
+{
+    sv.SelectedLanguage = sv.Languages.First(l => l.Code == "en"); Shot("5-settings-language-changed");
+    sv.SelectedLanguage = sv.Languages[0]; // back to "as the system", the setting it had (it is saved)
+    Loc.Instance.SetLanguage(lang);
+}

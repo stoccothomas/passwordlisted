@@ -130,9 +130,11 @@ public partial class CheckViewModel : ViewModelBase
         get
         {
             if (_shell.Db.Database is not { } db) return "";
-            var edition = db.Header.MinOccurrences > 1
-                ? Loc.Instance.Format("Edition_Essential_Short", db.Header.MinOccurrences)
-                : Loc.Instance["Edition_Full_Short"];
+            // What the check looks at: how many passwords, and whether it is a test or essential database.
+            var h = db.Header;
+            var edition = !h.IsFullCoverage ? Loc.Instance.Format("Check_DatabaseCount_Test", h.EntryCount)
+                : h.MinOccurrences > 1 ? Loc.Instance.Format("Check_DatabaseCount_Essential", h.EntryCount, h.MinOccurrences)
+                : Loc.Instance.Format("Check_DatabaseCount", h.EntryCount);
             var date = db.Header.CreatedUtc.ToLocalTime().ToString("d", Loc.Instance.Culture);
             return Loc.Instance.Format("Check_DatabaseInfo", date, edition);
         }

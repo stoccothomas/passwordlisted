@@ -84,6 +84,10 @@ public partial class SettingsViewModel : ViewModelBase
 
     private void BuildLanguages()
     {
+        // Clearing the list empties the ComboBox. The rebuilt options are equal records ("English" stays
+        // "English"), so setting the same value again would raise no change and the box would stay empty:
+        // go through null first.
+        SelectedLanguage = null;
         Languages.Clear();
         Languages.Add(new LanguageOption("", Loc.Instance["Settings_LanguageSystem"]));
         foreach (var l in Loc.Instance.Available) Languages.Add(new LanguageOption(l.Code, l.NativeName));

@@ -46,6 +46,22 @@
       <SolidColorBrush x:Key="OfflineBorder" Color="#4D00FF66"/>
       <SolidColorBrush x:Key="OfflineText" Color="#00FF66"/>
 
+      <!-- The system accent colour (any colour the user picked in Windows or macOS) would show up in switches,
+           selections and focus rings: pin it to the app's cyan. -->
+      <Color x:Key="SystemAccentColor">#00E5FF</Color>
+      <Color x:Key="SystemAccentColorDark1">#00C4DB</Color>
+      <Color x:Key="SystemAccentColorDark2">#00A3B8</Color>
+      <Color x:Key="SystemAccentColorDark3">#008294</Color>
+      <Color x:Key="SystemAccentColorLight1">#33EAFF</Color>
+      <Color x:Key="SystemAccentColorLight2">#66EFFF</Color>
+      <Color x:Key="SystemAccentColorLight3">#99F5FF</Color>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#00E5FF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#33EAFF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#00C4DB"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#05070A"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#05070A"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#05070A"/>
+
       <SolidColorBrush x:Key="Warn" Color="#FFB800"/>
       <SolidColorBrush x:Key="AccentTint" Color="#1400E5FF"/>
       <SolidColorBrush x:Key="AccentTintBorder" Color="#4000E5FF"/>
