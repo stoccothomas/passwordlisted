@@ -139,5 +139,9 @@
   "Settings_Program_NewVersion": "Dostupna je verzija {0}.",
   "Settings_Program_Failed": "GitHub nije dostupan. Proverite internet vezu.",
   "Settings_Program_Download": "Preuzmi je",
-  "Picker_Folder": "Izaberite deljenu fasciklu"
+  "Picker_Folder": "Izaberite deljenu fasciklu",
+  "Download_TryNow": "U međuvremenu proverite lozinku",
+  "Check_Downloading": "Preuzimanje u toku: {0}%",
+  "Check_NotYet_Title": "Ovaj deo još nije preuzet",
+  "Check_NotYet_Text": "Do sada je stiglo {0}% baze podataka, ali ne i deo kome pripada ova lozinka. Pokušajte ponovo kasnije."
 }

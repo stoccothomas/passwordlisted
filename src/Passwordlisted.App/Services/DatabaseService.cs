@@ -57,6 +57,11 @@ public sealed partial class DatabaseService : ObservableObject
             : PasswordHash.BucketCount;
 
     public bool HasDatabase => Database is not null;
+    /// <summary>A download is running or paused: passwords can be checked against the part already downloaded.</summary>
+    public bool IsDownloading => State is BuildState.Running or BuildState.Paused;
+    public bool CanCheck => HasDatabase || IsDownloading;
+    /// <summary>Share of the database already usable for checks, 0 to 1.</summary>
+    public double DownloadedFraction => PartialDatabase.CoveredFraction(AppPaths.DatabasePath) ?? 0;
     public bool HasPartialDownload => DatabaseBuilder.HasPartial(AppPaths.DatabasePath);
     public string DatabasePath => AppPaths.DatabasePath;
     public bool IsCustomLocation => AppPaths.IsCustomDatabasePath;
@@ -92,6 +97,8 @@ public sealed partial class DatabaseService : ObservableObject
     {
         try
         {
+            if (Database is null && IsDownloading)
+                return PartialDatabase.Check(AppPaths.DatabasePath, password) ?? LookupResult.NotYetDownloaded;
             using var db = LeakDatabase.Open(AppPaths.DatabasePath);
             return db.Check(password);
         }

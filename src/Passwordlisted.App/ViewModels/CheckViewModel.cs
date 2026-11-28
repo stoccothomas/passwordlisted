@@ -10,7 +10,7 @@ using Passwordlisted.Core;
 
 namespace Passwordlisted.App.ViewModels;
 
-public enum CheckState { Idle, Found, NotFound, NotCovered, Unavailable }
+public enum CheckState { Idle, Found, NotFound, NotCovered, NotYet, Unavailable }
 
 public partial class CheckViewModel : ViewModelBase
 {
@@ -40,7 +40,7 @@ public partial class CheckViewModel : ViewModelBase
     public partial string Password { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsUnavailable))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText))]
     public partial CheckState State { get; set; }
 
     [ObservableProperty]
@@ -54,23 +54,26 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsNotFound => State == CheckState.NotFound;
     public bool IsNotCovered => State == CheckState.NotCovered;
     public bool IsUnavailable => State == CheckState.Unavailable;
+    public bool IsNotYet => State == CheckState.NotYet;
+    public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", (int)(_shell.Db.DownloadedFraction * 100));
 
     public string RevealLabel => Reveal ? Loc.Instance["Check_Hide"] : Loc.Instance["Check_Show"];
 
     partial void OnPasswordChanged(string value) => State = CheckState.Idle;
 
-    private bool CanCheck() => Password.Length > 0 && _shell.Db.Database is not null;
+    private bool CanCheck() => Password.Length > 0 && _shell.Db.CanCheck;
 
     [RelayCommand(CanExecute = nameof(CanCheck))]
     private void Check()
     {
-        if (_shell.Db.Database is null || Password.Length == 0) return;
+        if (!_shell.Db.CanCheck || Password.Length == 0) return;
         try
         {
             State = _shell.Db.Check(Password) switch
             {
                 LookupResult.Found => CheckState.Found,
                 LookupResult.NotFound => CheckState.NotFound,
+                LookupResult.NotYetDownloaded => CheckState.NotYet,
                 _ => CheckState.NotCovered,
             };
         }
@@ -118,7 +121,8 @@ public partial class CheckViewModel : ViewModelBase
         }
     }
 
-    public bool IsUpdating => _shell.Db.State is BuildState.Running or BuildState.Paused && _shell.Db.IsUpdate;
+    public bool IsUpdating => _shell.Db.IsDownloading;
 
-    public string UpdatingText => Loc.Instance.Format("Check_Updating", (int)((_shell.Db.Progress?.Fraction ?? 0) * 100));
+    public string UpdatingText => Loc.Instance.Format(_shell.Db.IsUpdate ? "Check_Updating" : "Check_Downloading",
+        (int)((_shell.Db.Progress?.Fraction ?? _shell.Db.DownloadedFraction) * 100));
 }

@@ -33,7 +33,9 @@ public partial class DownloadViewModel : ViewModelBase
     public bool IsCompleted => Db.State == BuildState.Completed;
     public bool IsFailed => Db.State == BuildState.Failed;
     public bool IsWorking => IsRunning || IsPaused || IsFailed;
-    public bool CanGoBackToCheck => Db.HasDatabase && !IsCompleted;
+    /// <summary>While downloading, passwords can already be checked against the part that has arrived.</summary>
+    public bool CanGoBackToCheck => !IsCompleted && (Db.HasDatabase || Db.IsDownloading);
+    public string BackToCheckText => Db.HasDatabase ? Loc.Instance["Download_BackToCheck"] : Loc.Instance["Download_TryNow"];
 
     public double Percent => IsCompleted ? 100 : (P?.Fraction ?? 0) * 100;
     public string PercentText => Percent.ToString("0", Loc.Instance.Culture) + "%";

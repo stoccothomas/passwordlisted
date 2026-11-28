@@ -111,7 +111,8 @@ public sealed class DatabaseBuilder
         var stopwatch = Stopwatch.StartNew();
         var sessionStartBucket = startBucket;
 
-        await using (var data = new FileStream(PartialPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1 << 20))
+        // Readers may check passwords against the buckets already written (see PartialDatabase).
+        await using (var data = new FileStream(PartialPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read | FileShare.Delete, 1 << 20))
         {
             var dataEnd = DatabaseFormat.HeaderSize + dataBytes;
             data.SetLength(dataEnd);

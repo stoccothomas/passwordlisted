@@ -51,7 +51,7 @@
         <Button Theme="{StaticResource PrimaryButton}" IsVisible="{Binding IsPaused}" Command="{Binding ResumeCommand}" Content="{l:T Download_Resume}"/>
         <Button Theme="{StaticResource PrimaryButton}" IsVisible="{Binding IsFailed}" Command="{Binding ResumeCommand}" Content="{l:T Download_Retry}"/>
         <Button Theme="{StaticResource PlainButton}" Height="48" IsVisible="{Binding IsWorking}" Command="{Binding CancelCommand}" Content="{l:T Download_Cancel}" Foreground="{StaticResource Muted2}"/>
-        <Button Theme="{StaticResource SecondaryButton}" Height="48" IsVisible="{Binding CanGoBackToCheck}" Command="{Binding BackToCheckCommand}" Content="{l:T Download_BackToCheck}"/>
+        <Button Theme="{StaticResource SecondaryButton}" Height="48" IsVisible="{Binding CanGoBackToCheck}" Command="{Binding BackToCheckCommand}" Content="{Binding BackToCheckText}"/>
         <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="14" Padding="32,0" FontSize="16"
                 IsVisible="{Binding IsCompleted}" Command="{Binding ContinueCommand}" Content="{l:T Download_Continue}"/>
       </StackPanel>

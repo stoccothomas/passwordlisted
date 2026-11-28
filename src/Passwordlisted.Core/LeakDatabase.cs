@@ -15,6 +15,8 @@ public enum LookupResult
     NotFound,
     /// <summary>This database does not cover that part of the hash space (development builds only).</summary>
     NotCovered,
+    /// <summary>The database is still downloading and the part that holds this password has not arrived yet.</summary>
+    NotYetDownloaded,
 }
 
 /// <summary>

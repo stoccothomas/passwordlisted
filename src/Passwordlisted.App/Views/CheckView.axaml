@@ -134,6 +134,14 @@
             </StackPanel>
           </Border>
 
+          <!-- Download in progress: this password's part has not arrived yet -->
+          <Border IsVisible="{Binding IsNotYet}" CornerRadius="16" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="22,20">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{l:T Check_NotYet_Title}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text2}"/>
+              <TextBlock Text="{Binding NotYetText}" Classes="body"/>
+            </StackPanel>
+          </Border>
+
           <!-- Not covered (development databases only) -->
           <Border IsVisible="{Binding IsNotCovered}" CornerRadius="16" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="22,20">
             <StackPanel Spacing="6">

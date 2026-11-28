@@ -139,5 +139,9 @@
   "Settings_Program_NewVersion": "È disponibile la versione {0}.",
   "Settings_Program_Failed": "GitHub non risponde. Controlla la connessione a internet.",
   "Settings_Program_Download": "Scaricala",
-  "Picker_Folder": "Scegli la cartella condivisa"
+  "Picker_Folder": "Scegli la cartella condivisa",
+  "Download_TryNow": "Prova intanto una password",
+  "Check_Downloading": "Download in corso: {0}%",
+  "Check_NotYet_Title": "Questa parte non è ancora scaricata",
+  "Check_NotYet_Text": "Finora è arrivato il {0}% del database, ma non ancora la parte che contiene questa password. Riprova più tardi."
 }

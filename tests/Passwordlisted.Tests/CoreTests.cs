@@ -174,6 +174,27 @@ public class DatabaseTests : IDisposable
     }
 
     [Fact]
+    public async Task Passwords_can_be_checked_while_the_database_downloads()
+    {
+        const int buckets = 1000;
+        var source = new FakeRangeSource(buckets, [], fillerPerBucket: 30) { FailAfterCalls = 450 };
+        var builder = new DatabaseBuilder(source, DbPath, buckets) { BatchSize = 100, Parallelism = 4 };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => builder.BuildAsync(null, default));
+
+        Assert.Equal(400.0 / PasswordHash.BucketCount, PartialDatabase.CoveredFraction(DbPath));
+        var reference = new FakeRangeSource(buckets, [], fillerPerBucket: 30);
+        foreach (var prefix in new[] { 0, 1, 199, 399 })
+        {
+            var (fps, _) = await reference.GetBucketAsync(prefix, 1, default);
+            foreach (var fp in fps) Assert.Equal(LookupResult.Found, PartialDatabase.Check(DbPath, new PasswordHash(prefix, fp)));
+            Assert.Equal(LookupResult.NotFound, PartialDatabase.Check(DbPath, new PasswordHash(prefix, fps[0] + 1 == fps[1] ? fps[0] - 1 : fps[0] + 1)));
+        }
+        Assert.Equal(LookupResult.NotYetDownloaded, PartialDatabase.Check(DbPath, new PasswordHash(400, 1)));
+        Assert.Equal(LookupResult.NotYetDownloaded, PartialDatabase.Check(DbPath, PasswordHash.FromPassword("password")));
+        Assert.Null(PartialDatabase.Check(Path.Combine(_dir, "none.pwld"), PasswordHash.FromPassword("password")));
+    }
+
+    [Fact]
     public async Task Corrupted_or_partial_files_are_rejected()
     {
         var source = new FakeRangeSource(8, [], fillerPerBucket: 3);
