@@ -130,7 +130,8 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private void Back()
     {
-        if (_shell.Db.HasDatabase) _shell.ShowCheck();
+        // Back to the work screen whenever passwords can be checked, also during a download.
+        if (_shell.Db.CanCheck) _shell.ShowCheck();
         else _shell.ShowWelcome();
     }
 
