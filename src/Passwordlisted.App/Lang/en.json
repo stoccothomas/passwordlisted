@@ -48,7 +48,7 @@
   "Download_Resume": "Resume",
   "Download_Retry": "Try again",
   "Download_Cancel": "Cancel",
-  "Check_OfflineBadge": "No internet needed: your password never leaves this computer",
+  "Check_OfflineBadge": "The check does not use the internet: your password stays on this computer",
   "Check_Title": "Has your password leaked?",
   "Check_Subtitle": "Find out whether it is in the lists of stolen passwords that attackers try first. The check happens only on this computer.",
   "Check_PasswordLabel": "Password to check",

@@ -48,7 +48,7 @@
   "Download_Resume": "Riprendi",
   "Download_Retry": "Riprova",
   "Download_Cancel": "Annulla",
-  "Check_OfflineBadge": "Senza internet: la password non lascia questo computer",
+  "Check_OfflineBadge": "Il controllo non usa internet: la password resta su questo computer",
   "Check_Title": "La tua password è già trapelata?",
   "Check_Subtitle": "Controlla se compare nelle liste di password rubate che chi attacca prova per prime. Il controllo avviene solo su questo computer.",
   "Check_PasswordLabel": "Password da controllare",

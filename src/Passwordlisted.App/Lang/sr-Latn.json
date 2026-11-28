@@ -48,7 +48,7 @@
   "Download_Resume": "Nastavi",
   "Download_Retry": "Pokušaj ponovo",
   "Download_Cancel": "Otkaži",
-  "Check_OfflineBadge": "Internet nije potreban: lozinka nikada ne napušta ovaj računar",
+  "Check_OfflineBadge": "Provera ne koristi internet: lozinka ostaje na ovom računaru",
   "Check_Title": "Da li je vaša lozinka procurela?",
   "Check_Subtitle": "Proverite da li je na listama ukradenih lozinki koje napadači prvo pokušavaju. Provera se obavlja samo na ovom računaru.",
   "Check_PasswordLabel": "Lozinka za proveru",
