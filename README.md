@@ -61,6 +61,25 @@ passwordlisted update-check
 Passwords are read from standard input, never from arguments (arguments end up in shell history).
 Exit codes: `0` none leaked, `1` at least one leaked, `2` error, `3` not covered by a partial database.
 
+## Library
+
+The engine is a separate .NET library, `Passwordlisted.Core.dll`, with no user interface and no
+external dependencies. The app and the command line are built on it, and so can your program:
+
+```csharp
+using Passwordlisted.Core;
+
+using var db = LeakDatabase.Open(AppPaths.DatabasePath);
+if (db.Check(password) == LookupResult.Found)
+{
+    // the password is in the leaked lists
+}
+```
+
+`DatabaseBuilder` downloads or updates a database, `UpdateChecker` looks for new data.
+The library is licensed GPLv3 like the rest of the project: a program that includes it must be
+released under the GPL too.
+
 ## How it works
 
 1. **Download.** The 2^20 hash ranges of the Pwned Passwords API are downloaded in parallel. Only
