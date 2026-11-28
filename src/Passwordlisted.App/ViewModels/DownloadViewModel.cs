@@ -53,11 +53,14 @@ public partial class DownloadViewModel : ViewModelBase
     /// <summary>Shown under the password field while the database arrives.</summary>
     public string SearchScopeText => Loc.Instance.Format("Check_SearchScope", Entries);
 
+    /// <summary>One decimal below 10% (0,4% rather than 0%), whole numbers above.</summary>
+    public string PercentText => Percent.ToString(Percent < 10 ? "0.#" : "0", Loc.Instance.Culture);
+
     public string Detail
     {
         get
         {
-            var percent = Percent.ToString("0", Loc.Instance.Culture) + "%";
+            var percent = PercentText + "%";
             if (!IsRunning || P?.Remaining is not { } r) return percent;
             var left = r.TotalMinutes < 1 ? Loc.Instance["Download_Remaining_LessThanMinute"]
                 : r.TotalHours < 1 ? Loc.Instance.Format("Download_Remaining_Minutes", Math.Ceiling(r.TotalMinutes))
@@ -72,7 +75,7 @@ public partial class DownloadViewModel : ViewModelBase
     private void Pause() => Db.Pause();
 
     [RelayCommand]
-    private void Resume() => _ = Db.StartBuildAsync(Db.BuildMinOccurrences > 0 ? Db.BuildMinOccurrences : _shell.Settings.MinOccurrences);
+    private void Resume() => _ = Db.StartBuildAsync();
 
     [RelayCommand]
     private async System.Threading.Tasks.Task CancelAsync()

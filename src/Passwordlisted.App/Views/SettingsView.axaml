@@ -46,15 +46,6 @@
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckAtStartup}" OnContent="" OffContent="" VerticalAlignment="Center"
                               AutomationProperties.Name="{l:T Settings_StartupCheck}"/>
               </Grid>
-              <Border Height="1" Background="{StaticResource Border1}"/>
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,12">
-                <StackPanel Spacing="3">
-                  <TextBlock Text="{l:T Settings_Essential}" FontSize="15" Foreground="{StaticResource Text1}" TextWrapping="Wrap"/>
-                  <TextBlock Text="{l:T Settings_Essential_Help}" Classes="small"/>
-                </StackPanel>
-                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EssentialEdition}" OnContent="" OffContent="" VerticalAlignment="Center"
-                              AutomationProperties.Name="{l:T Settings_Essential}"/>
-              </Grid>
             </StackPanel>
           </Border>
 

@@ -33,6 +33,14 @@ void Shot(string name)
     Console.WriteLine($"{lang}-{name}.png");
 }
 
+if (shell.Db.IsDownloading)
+{
+    // Data folder with a download in progress (PASSWORDLISTED_DATA): the work screen with the bar.
+    shell.ShowCheck(); Shot("2-downloading");
+    shell.Check.Password = "pinocchio"; shell.Check.CheckCommand.Execute(null); Shot("2-downloading-notyet");
+    shell.Check.ClearPassword();
+    return;
+}
 shell.ShowWelcome(); Shot("1-welcome");
 shell.ShowCheck(); Shot("3-check-idle");
 shell.Check.Password = "127"; shell.Check.CheckCommand.Execute(null); Shot("3-check-found");

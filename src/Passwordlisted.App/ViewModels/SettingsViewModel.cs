@@ -35,7 +35,6 @@ public partial class SettingsViewModel : ViewModelBase
         BuildLanguages();
         ClearClipboard = shell.Settings.ClearClipboardAfterPaste;
         CheckAtStartup = shell.Settings.CheckUpdatesAtStartup;
-        EssentialEdition = shell.Settings.MinOccurrences > 1;
         _loading = false;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
         HasNewRelease = shell.NewRelease is not null;
@@ -58,7 +57,6 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] public partial LanguageOption? SelectedLanguage { get; set; }
     [ObservableProperty] public partial bool ClearClipboard { get; set; }
     [ObservableProperty] public partial bool CheckAtStartup { get; set; }
-    [ObservableProperty] public partial bool EssentialEdition { get; set; }
     [ObservableProperty] public partial string? Message { get; set; }
     [ObservableProperty] public partial string? LocationMessage { get; set; }
     [ObservableProperty] public partial string? ProgramUpdateText { get; set; }
@@ -122,13 +120,6 @@ public partial class SettingsViewModel : ViewModelBase
         _shell.Settings.Save();
     }
 
-    partial void OnEssentialEditionChanged(bool value)
-    {
-        if (_loading) return;
-        _shell.Settings.MinOccurrences = value ? DatabaseService.EssentialMinOccurrences : 1;
-        _shell.Settings.Save();
-    }
-
     [RelayCommand]
     private void Back()
     {
@@ -138,7 +129,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     [RelayCommand] private void CheckUpdates() => _shell.OpenUpdateDialog();
 
-    [RelayCommand] private void Redownload() => _shell.StartDownload(_shell.Settings.MinOccurrences);
+    [RelayCommand] private void Redownload() => _shell.StartDownload();
 
     [RelayCommand]
     private async Task ImportAsync()

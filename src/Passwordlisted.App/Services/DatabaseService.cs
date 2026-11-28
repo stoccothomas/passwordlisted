@@ -109,7 +109,7 @@ public sealed partial class DatabaseService : ObservableObject
         }
     }
 
-    public async Task StartBuildAsync(int minOccurrences)
+    public async Task StartBuildAsync(int minOccurrences = 1)
     {
         if (State == BuildState.Running) return;
         _cts = new CancellationTokenSource();

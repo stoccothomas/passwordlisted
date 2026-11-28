@@ -76,9 +76,8 @@ public partial class UpdateDialogViewModel : ViewModelBase
     [RelayCommand]
     private void UpdateNow()
     {
-        var min = _shell.Db.Database?.Header.MinOccurrences ?? _shell.Settings.MinOccurrences;
         _shell.CloseDialog();
-        _shell.StartDownload(min);
+        _shell.StartDownload();
     }
 
     [RelayCommand]

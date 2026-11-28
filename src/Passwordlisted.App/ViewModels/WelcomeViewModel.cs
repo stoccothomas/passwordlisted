@@ -51,9 +51,9 @@ public partial class WelcomeViewModel : ViewModelBase
         OnPropertyChanged(nameof(Step1Text));
     }
 
-    /// <summary>The first screen offers only the complete database; the essential one stays in the settings and the CLI.</summary>
+    /// <summary>The app offers only the complete database; the essential one is only in the command line.</summary>
     [RelayCommand]
-    private void Download() => _shell.StartDownload(1);
+    private void Download() => _shell.StartDownload();
 
     [RelayCommand]
     private async Task ImportAsync()

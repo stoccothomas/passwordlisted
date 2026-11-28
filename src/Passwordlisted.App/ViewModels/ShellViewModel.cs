@@ -35,13 +35,12 @@ public partial class ShellViewModel : ViewModelBase
     public void ShowCheck() => CurrentPage = Check;
     public void ShowSettings() => CurrentPage = new SettingsViewModel(this);
 
-    public void StartDownload(int minOccurrences)
+    /// <summary>The app always downloads the complete database. The essential one (fewer passwords) is only in the command line.</summary>
+    public void StartDownload()
     {
-        Settings.MinOccurrences = minOccurrences;
-        Settings.Save();
         // No separate download screen: the work screen opens at once, with a progress bar on top.
         ShowCheck();
-        _ = Db.StartBuildAsync(minOccurrences);
+        _ = Db.StartBuildAsync();
     }
 
     public void OpenUpdateDialog(bool? alreadyKnownAvailable = null) =>
