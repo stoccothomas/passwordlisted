@@ -57,8 +57,10 @@ public partial class DownloadViewModel : ViewModelBase
     {
         get
         {
-            var done = (P?.Fraction ?? 0) * DatabaseService.DownloadGigabytes;
-            return Loc.Instance.Format("Download_Downloaded_Value", done, DatabaseService.DownloadGigabytes);
+            // Test builds download only part of the buckets: scale the total accordingly.
+            var total = DatabaseService.DownloadGigabytes * DatabaseService.BucketsToBuild / PasswordHash.BucketCount;
+            var done = (P?.Fraction ?? 0) * total;
+            return Loc.Instance.Format("Download_Downloaded_Value", done, total);
         }
     }
 

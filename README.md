@@ -11,9 +11,21 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 
 ## Why
 
-Typing a password into a website to "check" it is a bad habit, and even the privacy-preserving
-online checks depend on trusting a client you cannot inspect. Passwordlisted is free software:
-read the code, build it yourself, run it without a network.
+*From the author, Stocco Thomas:*
+
+> The people behind Have I Been Pwned have done wonderful work. But typing a password into a
+> website to check it teaches the world a bad lesson.
+>
+> When it comes to security, we have to learn to trust no one.
+>
+> That is why I decided to build Passwordlisted. It is a simple program that does everything
+> locally: your password never leaves your computer. In exchange it asks for a little time to set
+> up and some disk space for the password archive (I did my best to make it compact).
+>
+> You can use it from the desktop interface, or from the command line to automate checks on your
+> passwords.
+
+*Italiano:* [README.it.md](README.it.md)
 
 ## Features
 
