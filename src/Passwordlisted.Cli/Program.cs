@@ -72,6 +72,9 @@ internal static class Cli
 
     public static async Task<int> RunAsync(string[] args)
     {
+        // Commands and option names ignore case (Windows users often type --DB or CHECK);
+        // values such as file paths are left as they are.
+        args = args.Select((a, i) => i == 0 || a.StartsWith('-') ? a.ToLowerInvariant() : a).ToArray();
         if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
         {
             Console.WriteLine(Help.Replace("{0}", AppPaths.DatabasePath));
