@@ -26,7 +26,7 @@ public partial class ShellViewModel : ViewModelBase
         Settings = AppSettings.Load();
         Loc.Instance.SetLanguage(Settings.Language);
         Db.Initialize();
-        CurrentPage = Db.HasDatabase ? Check : new WelcomeViewModel(this);
+        CurrentPage = Db.HasDatabase || Db.IsDownloading ? Check : new WelcomeViewModel(this);
     }
 
     public CheckViewModel Check => _check ??= new CheckViewModel(this);
@@ -34,13 +34,13 @@ public partial class ShellViewModel : ViewModelBase
     public void ShowWelcome() => CurrentPage = new WelcomeViewModel(this);
     public void ShowCheck() => CurrentPage = Check;
     public void ShowSettings() => CurrentPage = new SettingsViewModel(this);
-    public void ShowDownload() => CurrentPage = new DownloadViewModel(this);
 
     public void StartDownload(int minOccurrences)
     {
         Settings.MinOccurrences = minOccurrences;
         Settings.Save();
-        ShowDownload();
+        // No separate download screen: the work screen opens at once, with a progress bar on top.
+        ShowCheck();
         _ = Db.StartBuildAsync(minOccurrences);
     }
 

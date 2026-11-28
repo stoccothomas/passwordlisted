@@ -34,7 +34,6 @@ void Shot(string name)
 }
 
 shell.ShowWelcome(); Shot("1-welcome");
-shell.ShowDownload(); Shot("2-download");
 shell.ShowCheck(); Shot("3-check-idle");
 shell.Check.Password = "127"; shell.Check.CheckCommand.Execute(null); Shot("3-check-found");
 shell.Check.Password = "1fq9-xx-unlikely-zz"; shell.Check.CheckCommand.Execute(null); Shot("3-check-result2");

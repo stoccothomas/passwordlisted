@@ -50,8 +50,6 @@
   "Download_Resume": "Nastavi",
   "Download_Retry": "Pokušaj ponovo",
   "Download_Cancel": "Otkaži",
-  "Download_BackToCheck": "Nazad na proveru",
-  "Download_Continue": "Proveri lozinku",
   "Check_OfflineBadge": "Internet nije potreban: lozinka nikada ne napušta ovaj računar",
   "Check_Title": "Da li je vaša lozinka procurela?",
   "Check_Subtitle": "Proverite da li je na listama ukradenih lozinki koje napadači prvo pokušavaju. Provera se obavlja samo na ovom računaru.",
@@ -140,8 +138,13 @@
   "Settings_Program_Failed": "GitHub nije dostupan. Proverite internet vezu.",
   "Settings_Program_Download": "Preuzmi je",
   "Picker_Folder": "Izaberite deljenu fasciklu",
-  "Download_TryNow": "U međuvremenu proverite lozinku",
   "Check_Downloading": "Preuzimanje u toku: {0}%",
   "Check_NotYet_Title": "Ovaj deo još nije preuzet",
-  "Check_NotYet_Text": "Do sada je stiglo {0}% baze podataka, ali ne i deo kome pripada ova lozinka. Pokušajte ponovo kasnije."
+  "Check_NotYet_Text": "Do sada je stiglo {0}% baze podataka, ali ne i deo kome pripada ova lozinka. Pokušajte ponovo kasnije.",
+  "Download_Bar_Running": "Preuzimanje baze podataka: do sada {0:N0} lozinki",
+  "Download_Bar_Update": "Ažuriranje baze podataka: do sada {0:N0} lozinki",
+  "Download_Bar_Paused": "Preuzimanje je pauzirano: do sada {0:N0} lozinki",
+  "Download_Bar_Failed": "Preuzimanje je zaustavljeno zbog greške: do sada {0:N0} lozinki",
+  "Download_Bar_Detail": "{0} · preostalo {1}",
+  "Download_Bar_Help": "Već možete da proveravate: za lozinke iz dela koji je stigao odgovor je pouzdan."
 }

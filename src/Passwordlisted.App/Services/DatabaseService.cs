@@ -39,6 +39,7 @@ public sealed partial class DatabaseService : ObservableObject
     public const int EssentialMinOccurrences = 10;
 
     private CancellationTokenSource? _cts;
+    private Task _build = Task.CompletedTask;
 
     [ObservableProperty] public partial DatabaseSnapshot? Database { get; private set; }
     [ObservableProperty] public partial BuildState State { get; private set; }
@@ -118,12 +119,14 @@ public sealed partial class DatabaseService : ObservableObject
         DeleteDatabase();
         LastError = null;
         State = BuildState.Running;
-        var progress = new Progress<BuildProgress>(p => Progress = p);
+        var progress = new Progress<BuildProgress>(p => { if (State == BuildState.Running) Progress = p; });
         try
         {
             using var source = new PwnedPasswordsRangeSource();
             var builder = new DatabaseBuilder(source, AppPaths.DatabasePath, BucketsToBuild, minOccurrences);
-            await Task.Run(() => builder.BuildAsync(progress, _cts.Token));
+            var token = _cts.Token;
+            _build = Task.Run(() => builder.BuildAsync(progress, token), token);
+            await _build;
             Refresh();
             State = BuildState.Completed;
         }
@@ -151,9 +154,12 @@ public sealed partial class DatabaseService : ObservableObject
         Refresh();
     }
 
-    public void Discard()
+    /// <summary>Stops the download and deletes what was downloaded. Waits for the builder to stop first,
+    /// otherwise its last save would recreate the files just deleted.</summary>
+    public async Task DiscardAsync()
     {
         _cts?.Cancel();
+        try { await _build; } catch (Exception) { /* cancelled or failed: either way it has stopped */ }
         DatabaseBuilder.DeletePartial(AppPaths.DatabasePath);
         Progress = null;
         State = BuildState.Idle;

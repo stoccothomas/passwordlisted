@@ -50,8 +50,6 @@
   "Download_Resume": "Resume",
   "Download_Retry": "Try again",
   "Download_Cancel": "Cancel",
-  "Download_BackToCheck": "Back to checking",
-  "Download_Continue": "Check a password",
   "Check_OfflineBadge": "No internet needed: your password never leaves this computer",
   "Check_Title": "Has your password leaked?",
   "Check_Subtitle": "Find out whether it is in the lists of stolen passwords that attackers try first. The check happens only on this computer.",
@@ -140,8 +138,13 @@
   "Settings_Program_Failed": "GitHub could not be reached. Check the internet connection.",
   "Settings_Program_Download": "Download it",
   "Picker_Folder": "Choose the shared folder",
-  "Download_TryNow": "Try a password meanwhile",
   "Check_Downloading": "Download in progress: {0}%",
   "Check_NotYet_Title": "This part has not been downloaded yet",
-  "Check_NotYet_Text": "So far {0}% of the database has arrived, but not the part this password belongs to. Try again later."
+  "Check_NotYet_Text": "So far {0}% of the database has arrived, but not the part this password belongs to. Try again later.",
+  "Download_Bar_Running": "Downloading the database: {0:N0} passwords so far",
+  "Download_Bar_Update": "Updating the database: {0:N0} passwords so far",
+  "Download_Bar_Paused": "Download paused: {0:N0} passwords so far",
+  "Download_Bar_Failed": "Download stopped by an error: {0:N0} passwords so far",
+  "Download_Bar_Detail": "{0} · {1} left",
+  "Download_Bar_Help": "You can already check: passwords whose part has arrived get a reliable answer."
 }

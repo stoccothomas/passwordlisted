@@ -19,6 +19,7 @@ public partial class CheckViewModel : ViewModelBase
     public CheckViewModel(ShellViewModel shell)
     {
         _shell = shell;
+        Download = new DownloadViewModel(shell);
         shell.Db.PropertyChanged += OnDbChanged;
         shell.PropertyChanged += (_, e) =>
         {
@@ -27,8 +28,13 @@ public partial class CheckViewModel : ViewModelBase
         Loc.Instance.LanguageChanged += () => OnPropertyChanged(string.Empty);
     }
 
+    /// <summary>The download progress bar shown on top of this screen.</summary>
+    public DownloadViewModel Download { get; }
+
     private void OnDbChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(DatabaseService.State) && _shell.Db.State == BuildState.Completed) _shell.Db.AcknowledgeCompleted();
+        OnPropertyChanged(nameof(HasDatabase));
         OnPropertyChanged(nameof(DatabaseText));
         OnPropertyChanged(nameof(IsUpdating));
         OnPropertyChanged(nameof(UpdatingText));
@@ -97,9 +103,10 @@ public partial class CheckViewModel : ViewModelBase
     [RelayCommand]
     private void OpenUpdate()
     {
-        if (_shell.Db.State is BuildState.Running or BuildState.Paused) _shell.ShowDownload();
-        else _shell.OpenUpdateDialog();
+        if (!_shell.Db.IsDownloading) _shell.OpenUpdateDialog();
     }
+
+    public bool HasDatabase => _shell.Db.HasDatabase && !_shell.Db.IsDownloading;
 
     public void ClearPassword()
     {

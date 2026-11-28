@@ -29,65 +29,36 @@ public partial class DownloadViewModel : ViewModelBase
     private BuildProgress? P => Db.Progress;
 
     public bool IsRunning => Db.State == BuildState.Running;
-    public bool IsPaused => Db.State == BuildState.Paused || (Db.State == BuildState.Idle && Db.HasPartialDownload);
-    public bool IsCompleted => Db.State == BuildState.Completed;
+    public bool IsPaused => Db.State == BuildState.Paused;
     public bool IsFailed => Db.State == BuildState.Failed;
-    public bool IsWorking => IsRunning || IsPaused || IsFailed;
-    /// <summary>While downloading, passwords can already be checked against the part that has arrived.</summary>
-    public bool CanGoBackToCheck => !IsCompleted && (Db.HasDatabase || Db.IsDownloading);
-    public string BackToCheckText => Db.HasDatabase ? Loc.Instance["Download_BackToCheck"] : Loc.Instance["Download_TryNow"];
+    /// <summary>The bar stays visible from the first click until the database is complete.</summary>
+    public bool IsVisible => IsRunning || IsPaused || IsFailed;
 
-    public double Percent => IsCompleted ? 100 : (P?.Fraction ?? 0) * 100;
-    public string PercentText => Percent.ToString("0", Loc.Instance.Culture) + "%";
+    // Paused or stopped: show what is saved, the same figure the next start will show.
+    public double Percent => (IsRunning && P is not null ? P.Fraction : Db.DownloadedFraction) * 100;
 
-    public string Title => IsCompleted ? Loc.Instance["Download_Done_Title"]
-        : Db.IsUpdate ? Loc.Instance["Download_Update_Title"]
-        : Loc.Instance["Download_Title"];
-
-    public string Subtitle => IsCompleted ? Loc.Instance["Download_Done_Text"]
-        : IsFailed ? Loc.Instance["Download_Failed_Text"]
-        : IsPaused ? Loc.Instance["Download_Paused_Text"]
-        : Db.IsUpdate ? Loc.Instance["Download_Update_Text"]
-        : Loc.Instance["Download_Text"];
-
-    public string StatusLabel => IsCompleted ? Loc.Instance["Download_Status_Done"]
-        : IsFailed ? Loc.Instance["Download_Status_Failed"]
-        : IsPaused ? Loc.Instance["Download_Status_Paused"]
-        : Loc.Instance["Download_Status_Running"];
-
-    public string DownloadedText
+    public string Text
     {
         get
         {
-            // Test builds download only part of the buckets: scale the total accordingly.
-            var total = DatabaseService.DownloadGigabytes * DatabaseService.BucketsToBuild / PasswordHash.BucketCount;
-            var done = (P?.Fraction ?? 0) * total;
-            return Loc.Instance.Format("Download_Downloaded_Value", done, total);
+            var key = IsFailed ? "Download_Bar_Failed" : IsPaused ? "Download_Bar_Paused"
+                : Db.IsUpdate ? "Download_Bar_Update" : "Download_Bar_Running";
+            return Loc.Instance.Format(key, P?.EntriesWritten ?? PartialDatabase.DownloadedEntries(AppPaths.DatabasePath) ?? 0);
         }
     }
 
-    public string FinalSizeText
+    public string Detail
     {
         get
         {
-            var bytes = IsCompleted && Db.Database is { } db ? db.FileLength : P?.EstimatedFinalBytes ?? 0;
-            return bytes == 0 ? "…" : Loc.Instance.Format("Download_Size_Value", bytes / 1e9);
-        }
-    }
-
-    public string RemainingText
-    {
-        get
-        {
-            if (IsCompleted) return Loc.Instance["Download_Remaining_None"];
-            if (!IsRunning || P?.Remaining is not { } r) return "…";
-            return r.TotalMinutes < 1 ? Loc.Instance["Download_Remaining_LessThanMinute"]
+            var percent = Percent.ToString("0", Loc.Instance.Culture) + "%";
+            if (!IsRunning || P?.Remaining is not { } r) return percent;
+            var left = r.TotalMinutes < 1 ? Loc.Instance["Download_Remaining_LessThanMinute"]
                 : r.TotalHours < 1 ? Loc.Instance.Format("Download_Remaining_Minutes", Math.Ceiling(r.TotalMinutes))
                 : Loc.Instance.Format("Download_Remaining_Hours", Math.Floor(r.TotalHours), r.Minutes);
+            return Loc.Instance.Format("Download_Bar_Detail", percent, left);
         }
     }
-
-    public string PasswordsText => P is null ? "…" : Loc.Instance.Format("Download_Passwords_Value", P.EntriesWritten);
 
     public string? ErrorText => Db.LastError;
 
@@ -98,20 +69,9 @@ public partial class DownloadViewModel : ViewModelBase
     private void Resume() => _ = Db.StartBuildAsync(Db.BuildMinOccurrences > 0 ? Db.BuildMinOccurrences : _shell.Settings.MinOccurrences);
 
     [RelayCommand]
-    private void Cancel()
+    private async System.Threading.Tasks.Task CancelAsync()
     {
-        Db.Discard();
-        if (Db.HasDatabase) _shell.ShowCheck();
-        else _shell.ShowWelcome();
+        await Db.DiscardAsync();
+        if (!Db.HasDatabase) _shell.ShowWelcome();
     }
-
-    [RelayCommand]
-    private void Continue()
-    {
-        Db.AcknowledgeCompleted();
-        _shell.ShowCheck();
-    }
-
-    [RelayCommand]
-    private void BackToCheck() => _shell.ShowCheck();
 }

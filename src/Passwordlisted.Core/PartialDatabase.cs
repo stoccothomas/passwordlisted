@@ -18,7 +18,7 @@ public static class PartialDatabase
     /// <summary>Checks a password, or returns null when there is no partial download for that target.</summary>
     public static LookupResult? Check(string targetPath, PasswordHash hash)
     {
-        if (!TryReadState(targetPath, out var next, out var lengths)) return null;
+        if (!TryReadState(targetPath, out var next, out _, out var lengths)) return null;
         if (hash.Prefix >= next) return LookupResult.NotYetDownloaded;
         long offset = DatabaseFormat.HeaderSize;
         for (var i = 0; i < hash.Prefix; i++) offset += lengths[i];
@@ -41,11 +41,27 @@ public static class PartialDatabase
 
     /// <summary>Fraction of the buckets already usable, or null when there is no partial download.</summary>
     public static double? CoveredFraction(string targetPath) =>
-        TryReadState(targetPath, out var next, out _) ? (double)next / PasswordHash.BucketCount : null;
+        TryReadState(targetPath, out var next, out var total, out _) ? (double)next / total : null;
 
-    private static bool TryReadState(string targetPath, out int next, out int[] lengths)
+    /// <summary>Passwords already downloaded, or null when there is no partial download.</summary>
+    public static long? DownloadedEntries(string targetPath)
+    {
+        var statePath = targetPath + ".partial.state";
+        if (!TryReadState(targetPath, out var next, out _, out _)) return null;
+        try
+        {
+            var bytes = File.ReadAllBytes(statePath);
+            long sum = 0;
+            for (var i = 0; i < next; i++) sum += BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(24 + i * 8));
+            return sum;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    private static bool TryReadState(string targetPath, out int next, out int total, out int[] lengths)
     {
         next = 0;
+        total = 0;
         lengths = [];
         var statePath = targetPath + ".partial.state";
         if (!File.Exists(statePath) || !File.Exists(DatabaseBuilder.PartialPathFor(targetPath))) return false;
@@ -54,7 +70,7 @@ public static class PartialDatabase
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
         if (bytes.Length < 20) return false;
         next = BinaryPrimitives.ReadInt32LittleEndian(bytes);
-        var total = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4));
+        total = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4));
         if (total < 1 || bytes.Length != 20 + total * 8 || next < 0 || next > total) return false;
         lengths = new int[next];
         for (var i = 0; i < next; i++) lengths[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(20 + i * 8));
