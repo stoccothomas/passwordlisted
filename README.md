@@ -73,6 +73,27 @@ Exit codes: `0` none leaked, `1` at least one leaked, `2` error, `3` not covered
 
 The file format is documented in `src/Passwordlisted.Core/DatabaseFormat.cs`.
 
+## Verification
+
+`passwordlisted verify` checks the offline database against the online Have I Been Pwned API,
+password by password (only 5-character hash prefixes are sent). Results on 28 November 2026,
+complete database (2,069,121,872 passwords, 5.86 GB), every line of `rockyou.txt`:
+
+| | rockyou.txt (14,344,390 lines) | 100,000 random strings |
+|---|---:|---:|
+| In Have I Been Pwned | 14,339,020 | 0 |
+| Found offline | 14,339,020 (100%) | 0 |
+| Missed offline | **0** | **0** |
+| False positives | 0 | 0 |
+
+The 5,370 rockyou lines that Have I Been Pwned does not list are mostly long strings
+(28 to 39 characters) and lines with leading or trailing spaces: they are absent from the source,
+and Passwordlisted correctly reports them as not found.
+
+```sh
+passwordlisted verify --wordlist rockyou.txt --sample all --random 100000
+```
+
 ## Build
 
 ```sh

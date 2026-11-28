@@ -17,7 +17,26 @@ using Passwordlisted.Core;
 /// </summary>
 internal static class Verifier
 {
-    private readonly record struct Item(int Prefix, string Suffix, uint Fingerprint, bool IsRandom);
+    /// <summary>A hashed password: the full SHA-1 as three integers, no references (14 million of them stay cheap).</summary>
+    private readonly record struct Item(ulong Hi, ulong Mid, uint Lo, bool IsRandom) : IComparable<Item>
+    {
+        public int Prefix => (int)(Hi >> 44);
+        public uint Fingerprint => (uint)(Hi >> 12);
+        public int CompareTo(Item other) => Hi != other.Hi ? Hi.CompareTo(other.Hi) : Mid != other.Mid ? Mid.CompareTo(other.Mid) : Lo.CompareTo(other.Lo);
+
+        /// <summary>The 35 hex characters after the 5-character prefix, as the range API lists them.</summary>
+        public string Suffix
+        {
+            get
+            {
+                Span<byte> sha = stackalloc byte[20];
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(sha, Hi);
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(sha[8..], Mid);
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(sha[16..], Lo);
+                return Convert.ToHexString(sha)[5..];
+            }
+        }
+    }
 
     public static async Task<int> RunAsync(string dbPath, string? wordlist, int sample, int randomCount)
     {
@@ -34,30 +53,48 @@ internal static class Verifier
         using var db = LeakDatabase.Open(dbPath);
         var minOcc = db.Header.MinOccurrences;
 
-        var items = new List<Item>();
-        long totalLines = 0;
+        var list = new List<Item>();
         if (wordlist is not null)
         {
-            var lines = sample == 0 ? ReadAll(wordlist, out totalLines) : ReservoirSample(wordlist, sample, out totalLines);
-            items.AddRange(lines.Select(l => ToItem(l, false)));
-            Console.Error.WriteLine($"word list: {wordlist}: {totalLines:N0} lines, checking {lines.Count:N0}");
+            long totalLines = 0;
+            if (sample == 0)
+            {
+                foreach (var line in Lines(wordlist)) { list.Add(ToItem(line, false)); totalLines++; }
+            }
+            else
+            {
+                list.AddRange(ReservoirSample(wordlist, sample, out totalLines).Select(l => ToItem(l, false)));
+            }
+            Console.Error.WriteLine($"word list: {wordlist}: {totalLines:N0} lines, checking {list.Count:N0}");
         }
-        for (var i = 0; i < randomCount; i++) items.Add(ToItem(RandomBytes(16), true));
+        for (var i = 0; i < randomCount; i++) list.Add(ToItem(RandomBytes(16), true));
+        var items = list.ToArray();
+        list = null;
+        Array.Sort(items);
 
-        var groups = items.GroupBy(x => x.Prefix).OrderBy(g => g.Key).ToList();
-        Console.Error.WriteLine($"{items.Count:N0} passwords in {groups.Count:N0} buckets");
+        // Contiguous runs of the same bucket.
+        var runs = new List<(int Start, int End)>();
+        for (int i = 0, j; i < items.Length; i = j)
+        {
+            j = i + 1;
+            while (j < items.Length && items[j].Prefix == items[i].Prefix) j++;
+            runs.Add((i, j));
+        }
+        Console.Error.WriteLine($"{items.Length:N0} passwords in {runs.Count:N0} buckets");
 
         using var http = PwnedPasswordsRangeSource.CreateClient();
         // [set][category]: 0 both found, 1 both absent, 2 missed offline, 3 extra offline, 4 not covered
         var counts = new long[2, 5];
         var done = 0;
-        await Parallel.ForEachAsync(groups, new ParallelOptions { MaxDegreeOfParallelism = 64 }, async (g, _) =>
+        await Parallel.ForEachAsync(runs, new ParallelOptions { MaxDegreeOfParallelism = 48 }, async (run, _) =>
         {
-            var covered = g.Key < db.Header.CoveredBuckets;
-            var online = await FetchRange(http, PasswordHash.FormatPrefix(g.Key));
-            var local = covered ? db.ReadBucket(g.Key) : [];
-            foreach (var it in g)
+            var prefix = items[run.Start].Prefix;
+            var covered = prefix < db.Header.CoveredBuckets;
+            var online = await FetchRange(http, PasswordHash.FormatPrefix(prefix));
+            var local = covered ? db.ReadBucket(prefix) : [];
+            for (var k = run.Start; k < run.End; k++)
             {
+                var it = items[k];
                 var set = it.IsRandom ? 1 : 0;
                 int cat;
                 if (!covered) cat = 4;
@@ -70,7 +107,7 @@ internal static class Verifier
                 Interlocked.Increment(ref counts[set, cat]);
             }
             var d = Interlocked.Increment(ref done);
-            if (d % 1000 == 0) Console.Error.Write($"\r{d:N0}/{groups.Count:N0} buckets   ");
+            if (d % 2000 == 0) Console.Error.Write($"\r{d:N0}/{runs.Count:N0} buckets   ");
         });
         Console.Error.WriteLine();
 
@@ -103,9 +140,11 @@ internal static class Verifier
     {
         Span<byte> sha = stackalloc byte[20];
         SHA1.HashData(password, sha);
-        var h = PasswordHash.FromSha1(sha);
-        var hex = Convert.ToHexString(sha);
-        return new Item(h.Prefix, hex[5..], h.Fingerprint, isRandom);
+        return new Item(
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(sha),
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(sha[8..]),
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(sha[16..]),
+            isRandom);
     }
 
     private static async Task<Dictionary<string, long>> FetchRange(HttpClient http, string prefix)
@@ -128,15 +167,6 @@ internal static class Verifier
                 await Task.Delay(1000 * (attempt + 1));
             }
         }
-    }
-
-    /// <summary>Every non-empty line of the file, as raw bytes.</summary>
-    private static List<byte[]> ReadAll(string path, out long total)
-    {
-        var list = new List<byte[]>();
-        foreach (var line in Lines(path)) list.Add(line);
-        total = list.Count;
-        return list;
     }
 
     /// <summary>Uniform random sample of the lines of a (possibly huge) file, in one pass.</summary>
