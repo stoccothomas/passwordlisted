@@ -61,7 +61,7 @@
   "Check_Found_Title": "Ova lozinka je na listama procurelih lozinki",
   "Check_Found_Text": "Napadači je pokušavaju među prvima. Promenite je svuda gde je koristite, počevši od Wi-Fi mreže i e-pošte.",
   "Check_NotFound_Title": "Nije na listama procurelih lozinki",
-  "Check_NotFound_Text": "Dobar znak, ali nije dovoljno. Kratka ili predvidljiva lozinka može se pogoditi čak i ako je niko nikada nije ukrao: koristite dugačku, od najmanje 14 znakova.",
+  "Check_NotFound_Text": "Dobar znak, ali nije dovoljno. Kratka ili predvidljiva lozinka može se pogoditi čak i ako je niko nikada nije ukrao: koristite dugačku, od najmanje 15 znakova.",
   "Check_NotFound_Text_Long": "Dobar znak, ali nije dovoljno: izbegavajte predvidljive reči i fraze.",
   "Check_NotCovered_Title": "Ova baza podataka nije potpuna",
   "Check_NotCovered_Text": "Ovo je probna baza koja pokriva samo deo lozinki. Preuzmite kompletnu bazu da biste proverili ovu lozinku.",

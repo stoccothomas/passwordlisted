@@ -61,7 +61,7 @@
   "Check_Found_Title": "This password is in the leaked lists",
   "Check_Found_Text": "Attackers try it among the first. Change it everywhere you use it, starting with your Wi-Fi and your e-mail.",
   "Check_NotFound_Title": "Not in the leaked lists",
-  "Check_NotFound_Text": "Good sign, but not enough. A short or predictable password can be guessed even if nobody ever stole it: use a long one, at least 14 characters.",
+  "Check_NotFound_Text": "Good sign, but not enough. A short or predictable password can be guessed even if nobody ever stole it: use a long one, at least 15 characters.",
   "Check_NotFound_Text_Long": "Good sign, but not enough: avoid predictable words and phrases.",
   "Check_NotCovered_Title": "This database is incomplete",
   "Check_NotCovered_Text": "It is a test database that covers only part of the passwords. Download the full database to check this one.",

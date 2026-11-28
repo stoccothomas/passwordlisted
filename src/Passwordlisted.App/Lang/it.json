@@ -61,7 +61,7 @@
   "Check_Found_Title": "Questa password è già nelle liste trapelate",
   "Check_Found_Text": "Chi attacca la prova fra le prime. Cambiala ovunque la usi, a partire dalla rete wifi e dalla posta.",
   "Check_NotFound_Title": "Non compare nelle liste trapelate",
-  "Check_NotFound_Text": "Buon segno, ma non basta. Una password corta o prevedibile si indovina anche se nessuno l'ha mai rubata: usane una lunga, almeno 14 caratteri.",
+  "Check_NotFound_Text": "Buon segno, ma non basta. Una password corta o prevedibile si indovina anche se nessuno l'ha mai rubata: usane una lunga, almeno 15 caratteri.",
   "Check_NotFound_Text_Long": "Buon segno, ma non basta: evita parole e frasi prevedibili.",
   "Check_NotCovered_Title": "Questo database è incompleto",
   "Check_NotCovered_Text": "È un database di prova che copre solo una parte delle password. Scarica il database completo per controllare questa.",

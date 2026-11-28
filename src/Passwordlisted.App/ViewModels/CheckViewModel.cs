@@ -66,7 +66,7 @@ public partial class CheckViewModel : ViewModelBase
     /// <summary>Length of the password last checked: the advice about length is only for short ones.</summary>
     private int _checkedLength;
 
-    public const int RecommendedLength = 14;
+    public const int RecommendedLength = 15;
 
     public string NotFoundText => Loc.Instance[_checkedLength >= RecommendedLength ? "Check_NotFound_Text_Long" : "Check_NotFound_Text"];
 
