@@ -25,8 +25,8 @@ CLI=src/Passwordlisted.Cli/Passwordlisted.Cli.csproj
 # Windows
 publish win-x64 "$APP" "$WORK/win-app"
 publish win-x64 "$CLI" "$WORK/win-cli"
-cp "$WORK/win-app/Passwordlisted.exe" "$DIST/Passwordlisted-$VERSION-Windows.exe"
-(cd "$WORK/win-cli" && zip -q "$DIST/passwordlisted-cli-$VERSION-Windows.zip" passwordlisted.exe)
+cp "$WORK/win-app/Passwordlisted.exe" "$DIST/Passwordlisted-Windows.exe"
+(cd "$WORK/win-cli" && zip -q "$DIST/passwordlisted-cli-Windows.zip" passwordlisted.exe)
 
 # macOS (Apple Silicon and Intel)
 ICONSET="$WORK/Passwordlisted.iconset"; mkdir -p "$ICONSET"
@@ -59,13 +59,13 @@ for arch in arm64 x64; do
 </dict></plist>
 PLIST
   codesign --force --deep -s - "$BUNDLE"
-  (cd "$WORK/mac-$arch" && ditto -c -k --keepParent Passwordlisted.app "$DIST/Passwordlisted-$VERSION-macOS-$label.zip")
+  (cd "$WORK/mac-$arch" && ditto -c -k --keepParent Passwordlisted.app "$DIST/Passwordlisted-macOS-$label.zip")
 done
 
 # Linux
 publish linux-x64 "$APP" "$WORK/linux"
 publish linux-x64 "$CLI" "$WORK/linux"
-tar -czf "$DIST/Passwordlisted-$VERSION-Linux.tar.gz" -C "$WORK/linux" .
+tar -czf "$DIST/Passwordlisted-Linux.tar.gz" -C "$WORK/linux" .
 
 rm -rf "$WORK"
 (cd "$DIST" && shasum -a 256 * > SHA256SUMS.txt)
