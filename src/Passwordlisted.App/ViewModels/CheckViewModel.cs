@@ -61,7 +61,7 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsNotCovered => State == CheckState.NotCovered;
     public bool IsUnavailable => State == CheckState.Unavailable;
     public bool IsNotYet => State == CheckState.NotYet;
-    public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", (int)(_shell.Db.DownloadedFraction * 100));
+    public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", Download.Percent.ToString("0", Loc.Instance.Culture)); // same figure as the bar
 
     public string RevealLabel => Reveal ? Loc.Instance["Check_Hide"] : Loc.Instance["Check_Show"];
 

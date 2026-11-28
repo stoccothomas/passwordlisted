@@ -139,12 +139,12 @@
   "Settings_Program_Download": "Download it",
   "Picker_Folder": "Choose the shared folder",
   "Check_Downloading": "Download in progress: {0}%",
-  "Check_NotYet_Title": "This part has not been downloaded yet",
-  "Check_NotYet_Text": "So far {0}% of the database has arrived, but not the part this password belongs to. Try again later.",
+  "Check_NotYet_Title": "Not in the part of the database downloaded so far",
+  "Check_NotYet_Text": "Better check again once the database has finished downloading: {0}% has arrived so far.",
   "Download_Bar_Running": "Downloading the database: {0:N0} passwords so far",
   "Download_Bar_Update": "Updating the database: {0:N0} passwords so far",
   "Download_Bar_Paused": "Download paused: {0:N0} passwords so far",
   "Download_Bar_Failed": "Download stopped by an error: {0:N0} passwords so far",
   "Download_Bar_Detail": "{0} · {1} left",
-  "Download_Bar_Help": "You can already check: passwords whose part has arrived get a reliable answer."
+  "Check_SearchScope": "Searching {0:N0} passwords (database being updated)"
 }

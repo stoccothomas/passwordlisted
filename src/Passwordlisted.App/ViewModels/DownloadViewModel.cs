@@ -43,9 +43,15 @@ public partial class DownloadViewModel : ViewModelBase
         {
             var key = IsFailed ? "Download_Bar_Failed" : IsPaused ? "Download_Bar_Paused"
                 : Db.IsUpdate ? "Download_Bar_Update" : "Download_Bar_Running";
-            return Loc.Instance.Format(key, P?.EntriesWritten ?? PartialDatabase.DownloadedEntries(AppPaths.DatabasePath) ?? 0);
+            return Loc.Instance.Format(key, Entries);
         }
     }
+
+    /// <summary>Passwords downloaded so far: the ones a check can already find.</summary>
+    public long Entries => P?.EntriesWritten ?? PartialDatabase.DownloadedEntries(AppPaths.DatabasePath) ?? 0;
+
+    /// <summary>Shown under the password field while the database arrives.</summary>
+    public string SearchScopeText => Loc.Instance.Format("Check_SearchScope", Entries);
 
     public string Detail
     {

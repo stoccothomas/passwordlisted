@@ -39,7 +39,6 @@
             <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="13" Foreground="{StaticResource AccentSoft}"/>
           </Grid>
           <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" AutomationProperties.Name="{Binding Text}"/>
-          <TextBlock Text="{l:T Download_Bar_Help}" Classes="small" IsVisible="{Binding !IsFailed}"/>
           <TextBlock Text="{Binding ErrorText}" IsVisible="{Binding IsFailed}" Foreground="{StaticResource FoundIcon}" FontSize="13" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -116,6 +115,9 @@
             <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="14" Padding="28,0" FontSize="16"
                     Content="{l:T Check_Button}" Command="{Binding CheckCommand}"/>
           </Grid>
+          <!-- While the database arrives: how many passwords the check covers right now -->
+          <TextBlock DataContext="{Binding Download}" x:DataType="vm:DownloadViewModel" IsVisible="{Binding IsVisible}"
+                     Text="{Binding SearchScopeText}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
         </StackPanel>
 
         <Panel MinHeight="112">
@@ -161,7 +163,7 @@
             </StackPanel>
           </Border>
 
-          <!-- Download in progress: this password's part has not arrived yet -->
+          <!-- Download in progress: not in the part downloaded so far, which says nothing about the rest -->
           <Border IsVisible="{Binding IsNotYet}" CornerRadius="16" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="22,20">
             <StackPanel Spacing="6">
               <TextBlock Text="{l:T Check_NotYet_Title}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text2}"/>

@@ -139,12 +139,12 @@
   "Settings_Program_Download": "Scaricala",
   "Picker_Folder": "Scegli la cartella condivisa",
   "Check_Downloading": "Download in corso: {0}%",
-  "Check_NotYet_Title": "Questa parte non è ancora scaricata",
-  "Check_NotYet_Text": "Finora è arrivato il {0}% del database, ma non ancora la parte che contiene questa password. Riprova più tardi.",
+  "Check_NotYet_Title": "Non c'è nella parte di archivio scaricata finora",
+  "Check_NotYet_Text": "Ti conviene riprovare quando l'archivio sarà scaricato completamente: per ora è arrivato il {0}%.",
   "Download_Bar_Running": "Scarico il database: {0:N0} password finora",
   "Download_Bar_Update": "Aggiorno il database: {0:N0} password finora",
   "Download_Bar_Paused": "Download in pausa: {0:N0} password finora",
   "Download_Bar_Failed": "Download fermo per un errore: {0:N0} password finora",
   "Download_Bar_Detail": "{0} · mancano {1}",
-  "Download_Bar_Help": "Puoi già controllare: per le password della parte già arrivata la risposta è sicura."
+  "Check_SearchScope": "Ricerca su {0:N0} password (archivio in aggiornamento)"
 }
