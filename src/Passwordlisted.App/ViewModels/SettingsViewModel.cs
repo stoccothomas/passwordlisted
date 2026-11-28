@@ -184,7 +184,7 @@ public partial class SettingsViewModel : ViewModelBase
     private async Task UseNetworkDatabaseAsync()
     {
         LocationMessage = null;
-        var path = await UiServices.PickDatabaseToOpenAsync();
+        var path = await UiServices.PickDatabaseToOpenAsync("Picker_UseExisting");
         if (path is null) return;
         var error = _shell.Db.UseExistingDatabase(path, _shell.Settings);
         LocationMessage = error is null ? Loc.Instance["Settings_Location_Using"] : Loc.Instance["Import_Invalid"];

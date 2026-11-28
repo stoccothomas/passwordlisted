@@ -46,7 +46,7 @@ public partial class CheckViewModel : ViewModelBase
     public partial string Password { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText), nameof(NotFoundText))]
     public partial CheckState State { get; set; }
 
     [ObservableProperty]
@@ -63,6 +63,13 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsNotYet => State == CheckState.NotYet;
     public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", Download.PercentText); // same figure as the bar
 
+    /// <summary>Length of the password last checked: the advice about length is only for short ones.</summary>
+    private int _checkedLength;
+
+    public const int RecommendedLength = 14;
+
+    public string NotFoundText => Loc.Instance[_checkedLength >= RecommendedLength ? "Check_NotFound_Text_Long" : "Check_NotFound_Text"];
+
     public string RevealLabel => Reveal ? Loc.Instance["Check_Hide"] : Loc.Instance["Check_Show"];
 
     partial void OnPasswordChanged(string value) => State = CheckState.Idle;
@@ -75,6 +82,7 @@ public partial class CheckViewModel : ViewModelBase
         if (!_shell.Db.CanCheck || Password.Length == 0) return;
         try
         {
+            _checkedLength = new System.Globalization.StringInfo(Password).LengthInTextElements;
             State = _shell.Db.Check(Password) switch
             {
                 LookupResult.Found => CheckState.Found,

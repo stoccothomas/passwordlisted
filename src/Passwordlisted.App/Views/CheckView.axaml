@@ -147,7 +147,7 @@
               </Border>
               <StackPanel Grid.Column="1" Spacing="6">
                 <TextBlock Text="{l:T Check_NotFound_Title}" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource CleanTitle}" TextWrapping="Wrap"/>
-                <TextBlock Text="{l:T Check_NotFound_Text}" FontSize="15" LineHeight="23" Foreground="{StaticResource CleanText}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding NotFoundText}" FontSize="15" LineHeight="23" Foreground="{StaticResource CleanText}" TextWrapping="Wrap"/>
               </StackPanel>
             </Grid>
           </Border>

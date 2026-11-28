@@ -18,12 +18,12 @@ public static class UiServices
 
     private static FilePickerFileType DatabaseType => new(Loc.Instance["FileType_Database"]) { Patterns = ["*.pwld"] };
 
-    public static async Task<string?> PickDatabaseToOpenAsync()
+    public static async Task<string?> PickDatabaseToOpenAsync(string titleKey = "Picker_Import")
     {
         if (TopLevel?.StorageProvider is not { CanOpen: true } sp) return null;
         var files = await sp.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = Loc.Instance["Picker_Import"],
+            Title = Loc.Instance[titleKey],
             AllowMultiple = false,
             FileTypeFilter = [DatabaseType],
         });

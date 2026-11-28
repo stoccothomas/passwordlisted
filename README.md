@@ -73,6 +73,7 @@ its hash would not match the one Have I Been Pwned computed. With PowerShell 5, 
 `$OutputEncoding = [Text.UTF8Encoding]::new()` before piping, otherwise accented letters reach the program as `?`.
 
 Exit codes: `0` none leaked, `1` at least one leaked, `2` error (including lines not checked), `3` not covered by a partial database.
+When several apply, the first in this order wins: `1`, `2`, `3`. A file with one leaked password and one line not checked exits with `1`.
 
 ## Library
 

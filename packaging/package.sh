@@ -14,6 +14,12 @@ DIST="$ROOT/dist"
 WORK="$DIST/work"
 rm -rf "$DIST"; mkdir -p "$WORK"
 
+# Build only committed code: the version shown by the program (+commit) must be the published one.
+if [ -n "$(git status --porcelain -- src)" ]; then
+  echo "Uncommitted changes in src/: commit them (version bump included) before packaging." >&2
+  exit 1
+fi
+
 publish() { # rid, project, output
   dotnet publish "$2" -c Release -r "$1" --self-contained true \
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
