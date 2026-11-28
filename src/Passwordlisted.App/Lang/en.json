@@ -57,6 +57,7 @@
   "Check_Show": "Show password",
   "Check_Hide": "Hide password",
   "Check_IdleHint": "The result appears here. No password is ever saved.",
+  "Check_DiagTag": "[ LOCAL CHECK ]",
   "Check_Found_Title": "This password is in the leaked lists",
   "Check_Found_Text": "Attackers try it among the first. Change it everywhere you use it, starting with your Wi-Fi and your e-mail.",
   "Check_NotFound_Title": "Not in the leaked lists",

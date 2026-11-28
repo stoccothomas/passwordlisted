@@ -57,6 +57,7 @@
   "Check_Show": "Prikaži lozinku",
   "Check_Hide": "Sakrij lozinku",
   "Check_IdleHint": "Rezultat se pojavljuje ovde. Nijedna lozinka se nikada ne čuva.",
+  "Check_DiagTag": "[ LOKALNA PROVERA ]",
   "Check_Found_Title": "Ova lozinka je na listama procurelih lozinki",
   "Check_Found_Text": "Napadači je pokušavaju među prvima. Promenite je svuda gde je koristite, počevši od Wi-Fi mreže i e-pošte.",
   "Check_NotFound_Title": "Nije na listama procurelih lozinki",

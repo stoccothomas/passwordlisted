@@ -57,6 +57,7 @@
   "Check_Show": "Mostra password",
   "Check_Hide": "Nascondi password",
   "Check_IdleHint": "Il risultato compare qui. Nessuna password viene salvata.",
+  "Check_DiagTag": "[ CONTROLLO LOCALE ]",
   "Check_Found_Title": "Questa password è già nelle liste trapelate",
   "Check_Found_Text": "Chi attacca la prova fra le prime. Cambiala ovunque la usi, a partire dalla rete wifi e dalla posta.",
   "Check_NotFound_Title": "Non compare nelle liste trapelate",

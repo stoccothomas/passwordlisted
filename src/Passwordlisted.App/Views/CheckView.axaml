@@ -16,10 +16,12 @@
         <Button Grid.Column="2" Theme="{StaticResource LinkButton}" Margin="0,0,12,0" VerticalAlignment="Center"
                 IsVisible="{Binding HasNewRelease}" Command="{Binding OpenNewReleaseCommand}" Content="{l:T Check_NewVersion}"/>
         <Border Grid.Column="3" Background="{StaticResource OfflineBg}" BorderBrush="{StaticResource OfflineBorder}" BorderThickness="1"
-                CornerRadius="999" Padding="14,7" Margin="0,0,12,0" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <c:StrokeIcon Data="{x:Static c:Icons.WifiOff}" Stroke="{StaticResource OfflineText}" Width="14" Height="14" StrokeThickness="2.2" VerticalAlignment="Center"/>
-            <TextBlock Text="{l:T Check_OfflineBadge}" FontSize="13" Foreground="{StaticResource OfflineText}" VerticalAlignment="Center"/>
+                CornerRadius="3" Padding="12,7" Margin="0,0,12,0" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <Ellipse Width="8" Height="8" Fill="{StaticResource OfflineText}" VerticalAlignment="Center">
+              <Ellipse.Effect><DropShadowEffect Color="#00FF66" BlurRadius="8" OffsetX="0" OffsetY="0" Opacity="0.8"/></Ellipse.Effect>
+            </Ellipse>
+            <TextBlock Text="{l:T Check_OfflineBadge}" Classes="mono" FontSize="12.5" Foreground="{StaticResource OfflineText}" VerticalAlignment="Center"/>
           </StackPanel>
         </Border>
         <Button Grid.Column="4" Theme="{StaticResource SecondaryButton}" Width="44" Height="44" Padding="0"
@@ -86,7 +88,7 @@
         <StackPanel Spacing="10">
           <TextBlock Text="{l:T Check_PasswordLabel}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <Border Classes="field" Height="56" CornerRadius="14" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="10,0,6,0">
+            <Border Classes="field" Height="56" CornerRadius="4" Background="{StaticResource SurfaceSunken}" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="10,0,6,0">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBox Name="PasswordBox" Classes="bare"
                          Text="{Binding Password}"
@@ -109,7 +111,7 @@
                 </Button>
               </Grid>
             </Border>
-            <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="14" Padding="28,0" FontSize="16"
+            <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="28,0" FontSize="16"
                     Content="{l:T Check_Button}" Command="{Binding CheckCommand}"/>
           </Grid>
           <!-- While the database arrives: how many passwords the check covers right now -->
@@ -117,63 +119,95 @@
                      Text="{Binding SearchScopeText}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
         </StackPanel>
 
-        <Panel MinHeight="112">
+        <!-- Result console: one panel per state, the strip and the marker tell the state together with the title -->
+        <Panel MinHeight="132">
           <!-- Idle -->
-          <Border IsVisible="{Binding IsIdle}" CornerRadius="16" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="22,20">
-            <StackPanel Orientation="Horizontal" Spacing="14">
-              <c:StrokeIcon Data="{x:Static c:Icons.Info}" Stroke="{StaticResource Muted2}" Width="22" Height="22" VerticalAlignment="Center"/>
-              <TextBlock Text="{l:T Check_IdleHint}" FontSize="15" Foreground="{StaticResource Muted2}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-            </StackPanel>
+          <Border Classes="diag" IsVisible="{Binding IsIdle}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource Accent}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="&gt;" Classes="mono" FontSize="14.5" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_IdleHint}" Classes="mono" FontSize="14.5" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
           </Border>
 
           <!-- Found -->
-          <Border IsVisible="{Binding IsFound}" CornerRadius="16" Background="{StaticResource FoundBg}" BorderBrush="{StaticResource FoundBorder}" BorderThickness="1" Padding="22,20">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-              <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource FoundIconBg}" VerticalAlignment="Top">
-                <c:StrokeIcon Data="{x:Static c:Icons.Warning}" Stroke="{StaticResource FoundIcon}" Width="22" Height="22"/>
-              </Border>
-              <StackPanel Grid.Column="1" Spacing="6">
-                <TextBlock Text="{l:T Check_Found_Title}" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource FoundTitle}" TextWrapping="Wrap"/>
-                <TextBlock Text="{l:T Check_Found_Text}" FontSize="15" LineHeight="23" Foreground="{StaticResource FoundText}" TextWrapping="Wrap"/>
+          <Border Classes="diag" IsVisible="{Binding IsFound}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource FoundIcon}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="[!]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource FoundIcon}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_Found_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource FoundTitle}" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Text="{l:T Check_Found_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
               </StackPanel>
-            </Grid>
+            </DockPanel>
           </Border>
 
           <!-- Not found -->
-          <Border IsVisible="{Binding IsNotFound}" CornerRadius="16" Background="{StaticResource CleanBg}" BorderBrush="{StaticResource CleanBorder}" BorderThickness="1" Padding="22,20">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-              <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource CleanIconBg}" VerticalAlignment="Top">
-                <c:StrokeIcon Data="{x:Static c:Icons.Check}" Stroke="{StaticResource CleanIcon}" Width="22" Height="22"/>
-              </Border>
-              <StackPanel Grid.Column="1" Spacing="6">
-                <TextBlock Text="{l:T Check_NotFound_Title}" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource CleanTitle}" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding NotFoundText}" FontSize="15" LineHeight="23" Foreground="{StaticResource CleanText}" TextWrapping="Wrap"/>
+          <Border Classes="diag" IsVisible="{Binding IsNotFound}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource CleanIcon}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="[OK]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource CleanIcon}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_NotFound_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource CleanTitle}" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Text="{Binding NotFoundText}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
               </StackPanel>
-            </Grid>
+            </DockPanel>
           </Border>
 
           <!-- Database unreachable (network share offline, file being updated) -->
-          <Border IsVisible="{Binding IsUnavailable}" CornerRadius="16" BorderBrush="{StaticResource FoundBorder}" BorderThickness="1" Padding="22,20">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{l:T Check_Unavailable_Title}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource FoundTitle}"/>
-              <TextBlock Text="{l:T Check_Unavailable_Text}" Classes="body"/>
-            </StackPanel>
+          <Border Classes="diag" IsVisible="{Binding IsUnavailable}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource Warn}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="[!]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Warn}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_Unavailable_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Text="{l:T Check_Unavailable_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
           </Border>
 
           <!-- Download in progress: not in the part downloaded so far, which says nothing about the rest -->
-          <Border IsVisible="{Binding IsNotYet}" CornerRadius="16" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="22,20">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{l:T Check_NotYet_Title}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text2}"/>
-              <TextBlock Text="{Binding NotYetText}" Classes="body"/>
-            </StackPanel>
+          <Border Classes="diag" IsVisible="{Binding IsNotYet}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource Warn}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="[..]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Warn}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_NotYet_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Text="{Binding NotYetText}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
           </Border>
 
           <!-- Not covered (development databases only) -->
-          <Border IsVisible="{Binding IsNotCovered}" CornerRadius="16" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="22,20">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{l:T Check_NotCovered_Title}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text2}"/>
-              <TextBlock Text="{l:T Check_NotCovered_Text}" Classes="body"/>
-            </StackPanel>
+          <Border Classes="diag" IsVisible="{Binding IsNotCovered}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource Muted2}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="[..]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Muted2}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_NotCovered_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Text="{l:T Check_NotCovered_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
           </Border>
         </Panel>
       </StackPanel>

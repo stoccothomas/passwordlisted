@@ -55,10 +55,10 @@
         </UniformGrid>
 
         <StackPanel Spacing="12" HorizontalAlignment="Center">
-          <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="14" Padding="32,0" FontSize="16" HorizontalAlignment="Center"
+          <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="32,0" FontSize="16" HorizontalAlignment="Center"
                   Command="{Binding DownloadCommand}">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <c:StrokeIcon Data="{x:Static c:Icons.Download}" Stroke="{StaticResource OnAccent}" Width="18" Height="18" StrokeThickness="2.2" VerticalAlignment="Center"/>
+              <c:StrokeIcon Data="{x:Static c:Icons.Download}" Stroke="{Binding $parent[Button].Foreground}" Width="18" Height="18" StrokeThickness="2.2" VerticalAlignment="Center"/>
               <TextBlock Text="{Binding DownloadButtonText}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>

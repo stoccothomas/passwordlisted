@@ -3,51 +3,75 @@
   Original project by Stocco Thomas, TECH.TEAM Informatica
   SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 
-  Dark theme with one accent. Result colours: orange (leaked) and blue (not found), never
-  red/green, so people who cannot tell red from green still read the result.
+  "Cyber-audit" dark theme: cyan accent, dotted grid background, monospaced labels.
+  Results use red (leaked) and green (not found), always together with a text marker
+  ([!] / [OK]) and a title, so the colour is never the only cue.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <Styles.Resources>
     <ResourceDictionary>
-      <Color x:Key="AccentColor">#7FA6FF</Color>
-      <SolidColorBrush x:Key="Bg" Color="#0F1218"/>
-      <SolidColorBrush x:Key="Surface" Color="#151A23"/>
-      <SolidColorBrush x:Key="SurfaceSunken" Color="#10141B"/>
-      <SolidColorBrush x:Key="SurfaceRaised" Color="#182033"/>
-      <SolidColorBrush x:Key="Line" Color="#1E2430"/>
-      <SolidColorBrush x:Key="Border1" Color="#222A38"/>
-      <SolidColorBrush x:Key="Border2" Color="#2A3242"/>
-      <SolidColorBrush x:Key="Text1" Color="#E8EBF2"/>
-      <SolidColorBrush x:Key="Text2" Color="#C3CAD7"/>
-      <SolidColorBrush x:Key="Muted" Color="#A3ACBD"/>
-      <SolidColorBrush x:Key="Muted2" Color="#8A93A6"/>
-      <SolidColorBrush x:Key="Accent" Color="#7FA6FF"/>
-      <SolidColorBrush x:Key="AccentSoft" Color="#CFE0FF"/>
-      <SolidColorBrush x:Key="OnAccent" Color="#0B0E13"/>
+      <Color x:Key="AccentColor">#00E5FF</Color>
+      <SolidColorBrush x:Key="Bg" Color="#07090E"/>
+      <SolidColorBrush x:Key="Surface" Color="#0D121A"/>
+      <SolidColorBrush x:Key="SurfaceSunken" Color="#0A0E14"/>
+      <SolidColorBrush x:Key="SurfaceRaised" Color="#111827"/>
+      <SolidColorBrush x:Key="Line" Color="#1E293B"/>
+      <SolidColorBrush x:Key="Border1" Color="#1E293B"/>
+      <SolidColorBrush x:Key="Border2" Color="#273449"/>
+      <SolidColorBrush x:Key="Text1" Color="#F1F5F9"/>
+      <SolidColorBrush x:Key="Text2" Color="#CBD5E1"/>
+      <SolidColorBrush x:Key="Muted" Color="#94A3B8"/>
+      <SolidColorBrush x:Key="Muted2" Color="#7C8BA1"/>
+      <SolidColorBrush x:Key="Accent" Color="#00E5FF"/>
+      <SolidColorBrush x:Key="AccentSoft" Color="#7FF2FF"/>
+      <SolidColorBrush x:Key="OnAccent" Color="#05070A"/>
 
-      <SolidColorBrush x:Key="FoundBg" Color="#2A1A0C"/>
-      <SolidColorBrush x:Key="FoundBorder" Color="#6B4214"/>
-      <SolidColorBrush x:Key="FoundIconBg" Color="#4A2C0E"/>
-      <SolidColorBrush x:Key="FoundIcon" Color="#FFB65C"/>
-      <SolidColorBrush x:Key="FoundTitle" Color="#FFD3A0"/>
-      <SolidColorBrush x:Key="FoundText" Color="#E9C9A6"/>
+      <SolidColorBrush x:Key="FoundBg" Color="#0D121A"/>
+      <SolidColorBrush x:Key="FoundBorder" Color="#FF2A5F"/>
+      <SolidColorBrush x:Key="FoundIconBg" Color="#2A0F18"/>
+      <SolidColorBrush x:Key="FoundIcon" Color="#FF2A5F"/>
+      <SolidColorBrush x:Key="FoundTitle" Color="#FF6B8E"/>
+      <SolidColorBrush x:Key="FoundText" Color="#CBD5E1"/>
 
-      <SolidColorBrush x:Key="CleanBg" Color="#0F1D2E"/>
-      <SolidColorBrush x:Key="CleanBorder" Color="#234A78"/>
-      <SolidColorBrush x:Key="CleanIconBg" Color="#16304F"/>
-      <SolidColorBrush x:Key="CleanIcon" Color="#8FC1FF"/>
-      <SolidColorBrush x:Key="CleanTitle" Color="#CFE3FF"/>
-      <SolidColorBrush x:Key="CleanText" Color="#B4C8E2"/>
+      <SolidColorBrush x:Key="CleanBg" Color="#0D121A"/>
+      <SolidColorBrush x:Key="CleanBorder" Color="#00FF66"/>
+      <SolidColorBrush x:Key="CleanIconBg" Color="#0A2416"/>
+      <SolidColorBrush x:Key="CleanIcon" Color="#00FF66"/>
+      <SolidColorBrush x:Key="CleanTitle" Color="#5CFF9D"/>
+      <SolidColorBrush x:Key="CleanText" Color="#CBD5E1"/>
 
-      <SolidColorBrush x:Key="OfflineBg" Color="#12241C"/>
-      <SolidColorBrush x:Key="OfflineBorder" Color="#1F4A36"/>
-      <SolidColorBrush x:Key="OfflineText" Color="#9BE3BE"/>
+      <SolidColorBrush x:Key="OfflineBg" Color="#1400FF66"/>
+      <SolidColorBrush x:Key="OfflineBorder" Color="#4D00FF66"/>
+      <SolidColorBrush x:Key="OfflineText" Color="#00FF66"/>
+
+      <SolidColorBrush x:Key="Warn" Color="#FFB800"/>
+      <SolidColorBrush x:Key="AccentTint" Color="#1400E5FF"/>
+      <SolidColorBrush x:Key="AccentTintBorder" Color="#4000E5FF"/>
+      <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace</FontFamily>
+
+      <!-- Dotted grid behind every page: one 1 px dot every 24 px. -->
+      <DrawingBrush x:Key="DotGrid" TileMode="Tile" DestinationRect="0,0,24,24" Stretch="None" AlignmentX="Left" AlignmentY="Top">
+        <DrawingBrush.Drawing>
+          <DrawingGroup>
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Brush="#1E293B" Geometry="M0,0 H1.4 V1.4 H0 Z"/>
+          </DrawingGroup>
+        </DrawingBrush.Drawing>
+      </DrawingBrush>
+
+      <!-- Segmented, slanted progress fill. -->
+      <LinearGradientBrush x:Key="StripeFill" StartPoint="0,0" EndPoint="10,-10" SpreadMethod="Repeat">
+        <GradientStop Color="#00E5FF" Offset="0"/>
+        <GradientStop Color="#00E5FF" Offset="0.72"/>
+        <GradientStop Color="#0000E5FF" Offset="0.72"/>
+        <GradientStop Color="#0000E5FF" Offset="1"/>
+      </LinearGradientBrush>
 
       <RadialGradientBrush x:Key="Glow" Center="50%,0%" GradientOrigin="50%,0%" RadiusX="55%" RadiusY="60%">
-        <GradientStop Color="#2A7FA6FF" Offset="0"/>
-        <GradientStop Color="#007FA6FF" Offset="1"/>
+        <GradientStop Color="#1400E5FF" Offset="0"/>
+        <GradientStop Color="#0000E5FF" Offset="1"/>
       </RadialGradientBrush>
 
       <FontFamily x:Key="DisplayFont">fonts:Inter#Inter, $Default</FontFamily>
@@ -57,7 +81,7 @@
         <Setter Property="Foreground" Value="{StaticResource Text2}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="16,0"/>
         <Setter Property="MinHeight" Value="44"/>
         <Setter Property="FontSize" Value="14"/>
@@ -82,7 +106,7 @@
           </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#PART_Border">
-          <Setter Property="Background" Value="#1A2130"/>
+          <Setter Property="Background" Value="#111827"/>
         </Style>
         <Style Selector="^:pressed">
           <Setter Property="RenderTransform" Value="scale(0.98)"/>
@@ -99,16 +123,28 @@
         <Setter Property="BorderBrush" Value="{StaticResource Border2}"/>
       </ControlTheme>
 
+      <!-- Outlined cyan with a soft glow; filled on hover. -->
       <ControlTheme x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource PlainButton}">
-        <Setter Property="Background" Value="{StaticResource Accent}"/>
-        <Setter Property="Foreground" Value="{StaticResource OnAccent}"/>
+        <Setter Property="Background" Value="{StaticResource AccentTint}"/>
+        <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="24,0"/>
         <Setter Property="MinHeight" Value="48"/>
+        <Setter Property="Effect">
+          <DropShadowEffect Color="#00E5FF" BlurRadius="14" OffsetX="0" OffsetY="0" Opacity="0.25"/>
+        </Setter>
         <Style Selector="^:pointerover /template/ Border#PART_Border">
-          <Setter Property="Background" Value="#97B7FF"/>
+          <Setter Property="Background" Value="{StaticResource Accent}"/>
+        </Style>
+        <Style Selector="^:pointerover">
+          <Setter Property="Foreground" Value="{StaticResource OnAccent}"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Foreground" Value="{StaticResource OnAccent}"/>
         </Style>
         <Style Selector="^:focus-visible /template/ Border#PART_Border">
           <Setter Property="BorderBrush" Value="#FFFFFF"/>
@@ -124,7 +160,7 @@
           <Setter Property="Background" Value="Transparent"/>
         </Style>
         <Style Selector="^:pointerover">
-          <Setter Property="Foreground" Value="#B9CEFF"/>
+          <Setter Property="Foreground" Value="#7FF2FF"/>
         </Style>
       </ControlTheme>
 
@@ -132,7 +168,7 @@
         <Setter Property="Background" Value="{StaticResource Surface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
         <Setter Property="BorderThickness" Value="1.5"/>
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="18,16"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -155,7 +191,7 @@
         </Style>
         <Style Selector="^:checked /template/ Border#PART_Border">
           <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
-          <Setter Property="Background" Value="#161F31"/>
+          <Setter Property="Background" Value="#0A1C24"/>
         </Style>
         <Style Selector="^:focus-visible /template/ Border#PART_Border">
           <Setter Property="BorderBrush" Value="#FFFFFF"/>
@@ -195,6 +231,7 @@
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
   <Style Selector="TextBlock.label">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="LetterSpacing" Value="0.8"/>
@@ -204,7 +241,7 @@
     <Setter Property="Background" Value="{StaticResource Surface}"/>
     <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="CornerRadius" Value="4"/>
     <Setter Property="Padding" Value="22"/>
   </Style>
   <!-- Password field: the surrounding Border draws the box, the TextBox itself stays bare. -->
@@ -229,12 +266,40 @@
   <Style Selector="Border.field:focus-within">
     <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
   </Style>
+  <!-- Monospaced tag such as "[ CONTROLLO LOCALE ]" -->
+  <Style Selector="Border.tag">
+    <Setter Property="Background" Value="{StaticResource AccentTint}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource AccentTintBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="2"/>
+    <Setter Property="Padding" Value="8,2"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+  <Style Selector="Border.tag > TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+    <Setter Property="LetterSpacing" Value="0.6"/>
+  </Style>
+  <!-- Result console: dark panel, thin border; the coloured strip on the left tells the state. -->
+  <Style Selector="Border.diag">
+    <Setter Property="Background" Value="{StaticResource Surface}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="ClipToBounds" Value="True"/>
+  </Style>
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+  </Style>
 
   <Style Selector="ProgressBar">
-    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-    <Setter Property="Background" Value="{StaticResource Border1}"/>
+    <Setter Property="Foreground" Value="{StaticResource StripeFill}"/>
+    <Setter Property="Background" Value="#111827"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
+    <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Height" Value="10"/>
     <Setter Property="MinHeight" Value="10"/>
-    <Setter Property="CornerRadius" Value="5"/>
+    <Setter Property="CornerRadius" Value="2"/>
   </Style>
 </Styles>

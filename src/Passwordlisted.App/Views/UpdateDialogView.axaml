@@ -5,9 +5,9 @@
              xmlns:c="using:Passwordlisted.App.Controls"
              x:Class="Passwordlisted.App.Views.UpdateDialogView"
              x:DataType="vm:UpdateDialogViewModel">
-  <Border Width="520" Padding="32" CornerRadius="22" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border2}" BorderThickness="1">
+  <Border Width="520" Padding="32" CornerRadius="6" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border2}" BorderThickness="1">
     <StackPanel Spacing="22">
-      <Border Width="48" Height="48" CornerRadius="14" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1" HorizontalAlignment="Left">
+      <Border Width="48" Height="48" CornerRadius="4" Background="{StaticResource SurfaceRaised}" BorderBrush="#263049" BorderThickness="1" HorizontalAlignment="Left">
         <c:StrokeIcon Data="{x:Static c:Icons.Refresh}" Stroke="{StaticResource Accent}" Width="24" Height="24"/>
       </Border>
       <StackPanel Spacing="10">
@@ -15,7 +15,7 @@
         <TextBlock Text="{Binding Text}" Classes="body" FontSize="15" LineHeight="23"/>
       </StackPanel>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsChecking}" Height="6" MinHeight="6"/>
-      <Border IsVisible="{Binding IsAvailable}" Background="{StaticResource SurfaceSunken}" BorderBrush="{StaticResource Border1}" BorderThickness="1" CornerRadius="12" Padding="14">
+      <Border IsVisible="{Binding IsAvailable}" Background="{StaticResource SurfaceSunken}" BorderBrush="{StaticResource Border1}" BorderThickness="1" CornerRadius="4" Padding="14">
         <StackPanel Spacing="4">
           <TextBlock Text="{l:T Update_CurrentDatabase}" Classes="small"/>
           <TextBlock Text="{Binding CurrentDate}" FontSize="15" Foreground="{StaticResource Text2}"/>

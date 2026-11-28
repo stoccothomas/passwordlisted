@@ -9,6 +9,7 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Bg}">
   <Panel>
+    <Border Background="{StaticResource DotGrid}" IsHitTestVisible="False"/>
     <Border Background="{StaticResource Glow}" IsHitTestVisible="False"/>
 
     <TransitioningContentControl Content="{Binding CurrentPage}">
