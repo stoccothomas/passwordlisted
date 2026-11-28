@@ -127,7 +127,7 @@
   "Settings_Location_UseNetwork": "Use a database in the network",
   "Settings_Location_MoveTo": "Move it to a shared folder",
   "Settings_Location_UseLocal": "Back to this computer",
-  "Settings_Location_Help": "One computer downloads and updates the database in a shared folder, the others read it from there. Passwordlisted opens the file only for the moment of each check.",
+  "Settings_Location_Help": "One computer downloads and updates the database in a shared folder and the others read it from there. Passwordlisted opens the file only while it checks a password and closes it right after.",
   "Settings_Location_Using": "Passwordlisted now uses this database.",
   "Settings_Location_Copying": "Copying the database… it can take a few minutes on the network.",
   "Settings_Location_Moved": "Database moved. Point the other computers to this file with \"Use a database in the network\".",

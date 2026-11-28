@@ -127,7 +127,7 @@
   "Settings_Location_UseNetwork": "Usa un database in rete",
   "Settings_Location_MoveTo": "Spostalo in una cartella condivisa",
   "Settings_Location_UseLocal": "Torna a questo computer",
-  "Settings_Location_Help": "Un computer scarica e aggiorna il database in una cartella condivisa, gli altri lo leggono da lì. Passwordlisted apre il file solo per il momento di ogni controllo.",
+  "Settings_Location_Help": "Un computer scarica e aggiorna il database in una cartella condivisa e gli altri lo leggono da lì. Passwordlisted apre il file solo mentre controlla una password e lo chiude subito dopo.",
   "Settings_Location_Using": "Passwordlisted ora usa questo database.",
   "Settings_Location_Copying": "Copio il database… in rete può volerci qualche minuto.",
   "Settings_Location_Moved": "Database spostato. Sugli altri computer scegli questo file con \"Usa un database in rete\".",

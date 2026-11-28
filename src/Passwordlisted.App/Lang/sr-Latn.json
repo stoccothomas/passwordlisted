@@ -127,7 +127,7 @@
   "Settings_Location_UseNetwork": "Koristi bazu podataka na mreži",
   "Settings_Location_MoveTo": "Premesti je u deljenu fasciklu",
   "Settings_Location_UseLocal": "Nazad na ovaj računar",
-  "Settings_Location_Help": "Jedan računar preuzima i ažurira bazu podataka u deljenoj fascikli, a ostali je čitaju odatle. Passwordlisted otvara datoteku samo u trenutku svake provere.",
+  "Settings_Location_Help": "Jedan računar preuzima i ažurira bazu u deljenoj fascikli, a ostali je čitaju odande. Passwordlisted otvara datoteku samo dok proverava lozinku i odmah je zatvara.",
   "Settings_Location_Using": "Passwordlisted sada koristi ovu bazu podataka.",
   "Settings_Location_Copying": "Kopiranje baze podataka… na mreži može potrajati nekoliko minuta.",
   "Settings_Location_Moved": "Baza podataka je premeštena. Na ostalim računarima izaberite ovu datoteku pomoću opcije „Koristi bazu podataka na mreži“.",
