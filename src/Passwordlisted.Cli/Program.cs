@@ -26,8 +26,9 @@ internal static class Cli
               With a terminal and no input, asks for one password without echoing it.
               Input is UTF-8, or UTF-16 with a byte order mark (PowerShell 5 redirection).
               Output: one line per input line, in the same order: "leaked", "not-found",
-              "empty" (blank line), "invalid-utf8" (line not checked) or "not-covered"
-              (partial test databases). The password is never printed.
+              "empty" (blank line), "invalid-utf8" (line not checked), "not-downloaded-yet"
+              (database still downloading: only "leaked" is final until it is complete) or
+              "not-covered" (partial test databases). The password is never printed.
               --json   one JSON object per line: {"line":1,"result":"leaked"}
               --quiet  print nothing, use only the exit code
 
@@ -56,7 +57,8 @@ internal static class Cli
           0  no password found in the lists
           1  at least one password is in the lists
           2  error (no database, unreadable file, bad arguments)
-          3  at least one password not covered by a partial database, none leaked
+          3  at least one password not checked yet (database still downloading, or a partial
+             test database), none leaked
           Lines that are not valid UTF-8 are not checked: exit 2 unless a password is leaked.
 
         The database is shared with the Passwordlisted app, including a location chosen in the
@@ -65,7 +67,8 @@ internal static class Cli
         Override with --db, the PASSWORDLISTED_DB or the PASSWORDLISTED_DATA environment variable.
 
         EXAMPLES
-          echo 'Rovigo2024!' | passwordlisted check
+          echo 'Rovigo2024!' | passwordlisted check         (macOS, Linux)
+          echo Rovigo2024!| passwordlisted check            (Windows cmd: no quotes, no space before |)
           passwordlisted check --json < passwords.txt
           read -rs PW; printf '%s\n' "$PW" | passwordlisted check --quiet && echo "not leaked"
         """;
@@ -156,8 +159,14 @@ internal static class Cli
 
     private static int Check(Options o)
     {
-        using var db = OpenDatabase(o);
-        if (db is null) return ExitError;
+        // While the database is still downloading (app or "download" command), check the part
+        // that has arrived: "leaked" is final, anything else waits for the end of the download.
+        var downloading = !File.Exists(o.DbPath) && PartialDatabase.CoveredFraction(o.DbPath) is { } covered;
+        using var db = downloading ? null : OpenDatabase(o);
+        if (db is null && !downloading) return ExitError;
+        if (downloading)
+            Console.Error.WriteLine($"passwordlisted: the database is still downloading ({PartialDatabase.CoveredFraction(o.DbPath)!.Value * 100:0.#}% so far): " +
+                                    "a leaked password is reported at once, the others only when the download is complete.");
 
         IEnumerable<string> passwords = Console.IsInputRedirected
             ? ReadStandardInput()
@@ -186,13 +195,16 @@ internal static class Cli
             }
             else
             {
-                var result = db.Check(password);
+                var result = db?.Check(password)
+                             ?? PartialDatabase.Check(o.DbPath, password) ?? LookupResult.NotYetDownloaded;
+                if (downloading && result == LookupResult.NotFound) result = LookupResult.NotYetDownloaded;
                 leaked |= result == LookupResult.Found;
-                notCovered |= result == LookupResult.NotCovered;
+                notCovered |= result is LookupResult.NotCovered or LookupResult.NotYetDownloaded;
                 word = result switch
                 {
                     LookupResult.Found => "leaked",
                     LookupResult.NotFound => "not-found",
+                    LookupResult.NotYetDownloaded => "not-downloaded-yet",
                     _ => "not-covered",
                 };
             }
