@@ -16,40 +16,25 @@ public partial class WelcomeViewModel : ViewModelBase
     public WelcomeViewModel(ShellViewModel shell)
     {
         _shell = shell;
-        IsEssential = shell.Settings.MinOccurrences > 1;
         Loc.Instance.LanguageChanged += Refresh;
     }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFull))]
-    public partial bool IsEssential { get; set; }
-
     [ObservableProperty] public partial string? Error { get; set; }
-
-    public bool IsFull
-    {
-        get => !IsEssential;
-        set => IsEssential = !value;
-    }
 
     public bool HasPartial => _shell.Db.HasPartialDownload;
 
     public string DownloadButtonText => HasPartial ? Loc.Instance["Welcome_Resume"] : Loc.Instance["Welcome_Download"];
-    public string FullSize => Loc.Instance.Format("Edition_Size", DatabaseService.FullEditionGigabytes);
-    public string EssentialSize => Loc.Instance.Format("Edition_Size", DatabaseService.EssentialEditionGigabytes);
     public string Step1Text => Loc.Instance.Format("Welcome_Step1_Text", DatabaseService.DownloadGigabytes);
 
     private void Refresh()
     {
         OnPropertyChanged(nameof(DownloadButtonText));
-        OnPropertyChanged(nameof(FullSize));
-        OnPropertyChanged(nameof(EssentialSize));
         OnPropertyChanged(nameof(Step1Text));
     }
 
+    /// <summary>The first screen offers only the complete database; the essential one stays in the settings and the CLI.</summary>
     [RelayCommand]
-    private void Download() =>
-        _shell.StartDownload(IsEssential ? DatabaseService.EssentialMinOccurrences : 1);
+    private void Download() => _shell.StartDownload(1);
 
     [RelayCommand]
     private async Task ImportAsync()

@@ -43,30 +43,6 @@
           </Border>
         </UniformGrid>
 
-        <StackPanel Spacing="10">
-          <TextBlock Text="{l:T Edition_Label}" Classes="label"/>
-          <UniformGrid Columns="2" ColumnSpacing="14">
-            <RadioButton Theme="{StaticResource ChoiceCard}" GroupName="edition" IsChecked="{Binding IsFull}">
-              <StackPanel Spacing="6">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{l:T Edition_Full_Title}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
-                  <TextBlock Grid.Column="1" Text="{Binding FullSize}" FontSize="13" Foreground="{StaticResource AccentSoft}"/>
-                </Grid>
-                <TextBlock Text="{l:T Edition_Full_Text}" Classes="body"/>
-              </StackPanel>
-            </RadioButton>
-            <RadioButton Theme="{StaticResource ChoiceCard}" GroupName="edition" IsChecked="{Binding IsEssential}">
-              <StackPanel Spacing="6">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{l:T Edition_Essential_Title}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
-                  <TextBlock Grid.Column="1" Text="{Binding EssentialSize}" FontSize="13" Foreground="{StaticResource AccentSoft}"/>
-                </Grid>
-                <TextBlock Text="{l:T Edition_Essential_Text}" Classes="body"/>
-              </StackPanel>
-            </RadioButton>
-          </UniformGrid>
-        </StackPanel>
-
         <StackPanel Spacing="12" HorizontalAlignment="Center">
           <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="14" Padding="32,0" FontSize="16" HorizontalAlignment="Center"
                   Command="{Binding DownloadCommand}">
