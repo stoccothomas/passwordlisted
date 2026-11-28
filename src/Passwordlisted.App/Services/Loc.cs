@@ -84,7 +84,10 @@ public sealed class Loc : INotifyPropertyChanged
             var match = _languages.Keys.FirstOrDefault(k => k.Equals(c.Name, StringComparison.OrdinalIgnoreCase));
             if (match is not null) return match;
         }
-        return "en";
+        // Same language, other script or country: a Serbian system in Cyrillic (sr-Cyrl-RS) gets sr-Latn.
+        var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var byLanguage = _languages.Keys.FirstOrDefault(k => k.Split('-')[0].Equals(lang, StringComparison.OrdinalIgnoreCase));
+        return byLanguage ?? "en";
     }
 }
 
