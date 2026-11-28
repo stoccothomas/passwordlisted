@@ -14,7 +14,10 @@ using Avalonia.Data;
 
 namespace Passwordlisted.App.Services;
 
-public sealed record LanguageInfo(string Code, string NativeName);
+public sealed record LanguageInfo(string Code, string NativeName)
+{
+    public override string ToString() => NativeName;
+}
 
 /// <summary>
 /// Translations from Lang/*.json (embedded). English (en.json) is the reference and the fallback:

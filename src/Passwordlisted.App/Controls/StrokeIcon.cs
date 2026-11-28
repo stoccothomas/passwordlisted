@@ -62,5 +62,6 @@ public static class Icons
     public static Geometry Folder { get; } = Geometry.Parse("M3 7 C3 5.9 3.9 5 5 5 L9 5 L11 7 L19 7 C20.1 7 21 7.9 21 9 L21 17 C21 18.1 20.1 19 19 19 L5 19 C3.9 19 3 18.1 3 17 Z");
     public static Geometry Upload { get; } = Geometry.Parse("M12 15 L12 4 M7 9 L12 4 L17 9 M5 20 L19 20");
     public static Geometry Pause { get; } = Geometry.Parse("M9 5 L9 19 M15 5 L15 19");
+    public static Geometry Globe { get; } = Geometry.Parse("M21 12 A9 9 0 1 1 3 12 A9 9 0 1 1 21 12 Z M3 12 L21 12 M12 3 C9.5 5.5 8.5 8.5 8.5 12 C8.5 15.5 9.5 18.5 12 21 M12 3 C14.5 5.5 15.5 8.5 15.5 12 C15.5 15.5 14.5 18.5 12 21");
     public static Geometry Play { get; } = Geometry.Parse("M7 4 L19 12 L7 20 Z");
 }

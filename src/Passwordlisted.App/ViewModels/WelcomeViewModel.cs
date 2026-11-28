@@ -2,6 +2,9 @@
 // Original project by Stocco Thomas, TECH.TEAM Informatica
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,6 +24,21 @@ public partial class WelcomeViewModel : ViewModelBase
 
     [ObservableProperty] public partial string? Error { get; set; }
 
+    /// <summary>The language can be chosen right away, before reading anything else.</summary>
+    public IReadOnlyList<LanguageInfo> Languages => Loc.Instance.Available;
+
+    public LanguageInfo? SelectedLanguage
+    {
+        get => Languages.FirstOrDefault(l => l.Code.Equals(Loc.Instance.CurrentCode, StringComparison.OrdinalIgnoreCase));
+        set
+        {
+            if (value is null || value.Code.Equals(Loc.Instance.CurrentCode, StringComparison.OrdinalIgnoreCase)) return;
+            _shell.Settings.Language = value.Code;
+            _shell.Settings.Save();
+            Loc.Instance.SetLanguage(value.Code);
+        }
+    }
+
     public bool HasPartial => _shell.Db.HasPartialDownload;
 
     public string DownloadButtonText => HasPartial ? Loc.Instance["Welcome_Resume"] : Loc.Instance["Welcome_Download"];
@@ -28,6 +46,7 @@ public partial class WelcomeViewModel : ViewModelBase
 
     private void Refresh()
     {
+        OnPropertyChanged(nameof(SelectedLanguage));
         OnPropertyChanged(nameof(DownloadButtonText));
         OnPropertyChanged(nameof(Step1Text));
     }
