@@ -184,5 +184,9 @@
   "OldRules_Accepted": "Prihvaćena",
   "OldRules_Missing_Short": "Nije prihvaćena",
   "OldRules_AcceptedText": "Odgovara i sistemima koji traže velika i mala slova, brojeve i simbole.",
-  "OldRules_MissingText": "Sistem sa pravilima iz 2004. bi je odbio: nedostaju joj {0}. To je ne čini slabijom, važno je samo ako sistem to traži."
+  "OldRules_MissingText": "Sistem sa pravilima iz 2004. bi je odbio: nedostaju joj {0}. To je ne čini slabijom, važno je samo ako sistem to traži.",
+  "Check_SearchVariants": "Traži i varijante (bez dodatih brojeva ili simbola, @ umesto a…)",
+  "Check_SearchVariants_Help": "Korisno ako koristite varijante iste lozinke: saznajte da li je osnova od koje polazite već na listama.",
+  "Check_VariantFound_Title": "Bar jedna varijanta je na listama procurelih lozinki",
+  "Check_VariantFound_Text": "Ova tačna lozinka nije tamo, ali njen jednostavniji oblik jeste. Napadači polaze od lista i pokušavaju upravo te varijante: promenite je iako se ne pojavljuje u istom obliku."
 }

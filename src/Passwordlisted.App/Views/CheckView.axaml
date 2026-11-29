@@ -114,6 +114,10 @@
             <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="28,0" FontSize="16"
                     Content="{l:T Check_Button}" Command="{Binding CheckCommand}"/>
           </Grid>
+          <CheckBox IsChecked="{Binding SearchVariants}" FontSize="13.5" Foreground="{StaticResource Text2}"
+                    ToolTip.Tip="{l:T Check_SearchVariants_Help}">
+            <TextBlock Text="{l:T Check_SearchVariants}" TextWrapping="Wrap"/>
+          </CheckBox>
           <!-- While the database arrives: how many passwords the check covers right now -->
           <TextBlock DataContext="{Binding Download}" x:DataType="vm:DownloadViewModel" IsVisible="{Binding IsVisible}"
                      Text="{Binding SearchScopeText}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
@@ -146,6 +150,21 @@
                   <TextBlock Grid.Column="1" Text="{l:T Check_Found_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource FoundTitle}" TextWrapping="Wrap"/>
                 </Grid>
                 <TextBlock Text="{l:T Check_Found_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <!-- Not as typed, but a simpler form is (only when variants are searched) -->
+          <Border Classes="diag" IsVisible="{Binding IsVariantFound}">
+            <DockPanel>
+              <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource Warn}"/>
+              <StackPanel Spacing="10" Margin="20,16,20,18">
+                <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="[~]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Warn}"/>
+                  <TextBlock Grid.Column="1" Text="{l:T Check_VariantFound_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Text="{l:T Check_VariantFound_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
               </StackPanel>
             </DockPanel>
           </Border>

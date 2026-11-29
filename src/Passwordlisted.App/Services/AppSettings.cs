@@ -16,6 +16,9 @@ public sealed class AppSettings
     public string Language { get; set; } = "";
     public bool ClearClipboardAfterPaste { get; set; } = true;
     public bool CheckUpdatesAtStartup { get; set; }
+    /// <summary>The check also looks for simpler forms of the password (without added digits or symbols, letters
+    /// instead of look-alike symbols). Off by default: the answer is about the password as typed.</summary>
+    public bool SearchVariants { get; set; }
     /// <summary>Edition chosen for the next download: 1 = every leaked password, 10 = seen at least 10 times.</summary>
     public int MinOccurrences { get; set; } = 1;
     /// <summary>Database file in another place, for example a network share. Empty = this computer's data folder.</summary>

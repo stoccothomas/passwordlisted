@@ -13,7 +13,8 @@ using Passwordlisted.Core;
 
 namespace Passwordlisted.App.ViewModels;
 
-public enum CheckState { Idle, Found, NotFound, NotCovered, NotYet, Unavailable }
+/// <summary>VariantFound: the password as typed is not in the lists, a simpler form of it is (only when asked).</summary>
+public enum CheckState { Idle, Found, VariantFound, NotFound, NotCovered, NotYet, Unavailable }
 
 public partial class CheckViewModel : ViewModelBase
 {
@@ -49,7 +50,7 @@ public partial class CheckViewModel : ViewModelBase
     public partial string Password { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText),
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsVariantFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText),
         nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong), nameof(StrengthVerdict), nameof(StrengthAdvice))]
     public partial CheckState State { get; set; }
 
@@ -59,8 +60,23 @@ public partial class CheckViewModel : ViewModelBase
 
     public bool ClearClipboardAfterPaste => _shell.Settings.ClearClipboardAfterPaste;
 
+    /// <summary>Also look for the simpler forms of the password. Remembered in the settings.</summary>
+    public bool SearchVariants
+    {
+        get => _shell.Settings.SearchVariants;
+        set
+        {
+            if (_shell.Settings.SearchVariants == value) return;
+            _shell.Settings.SearchVariants = value;
+            _shell.Settings.Save();
+            OnPropertyChanged();
+            State = CheckState.Idle; // the last answer was for the other setting
+        }
+    }
+
     public bool IsIdle => State == CheckState.Idle;
     public bool IsFound => State == CheckState.Found;
+    public bool IsVariantFound => State == CheckState.VariantFound;
     public bool IsNotFound => State == CheckState.NotFound;
     public bool IsNotCovered => State == CheckState.NotCovered;
     public bool IsUnavailable => State == CheckState.Unavailable;
@@ -191,7 +207,10 @@ public partial class CheckViewModel : ViewModelBase
             };
             // Only a password not in the lists needs this: a few more lookups in the same database, offline.
             if (State == CheckState.NotFound)
+            {
                 IsBuiltOnLeaked = PasswordPatterns.BaseVariants(Password).Any(v => _shell.Db.Check(v) == LookupResult.Found);
+                if (IsBuiltOnLeaked && SearchVariants) State = CheckState.VariantFound;
+            }
         }
         catch (DatabaseUnavailableException)
         {
