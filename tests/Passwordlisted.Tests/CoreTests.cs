@@ -478,6 +478,29 @@ public class DatabaseTests : IDisposable
         for (var p = 0; p < 4; p++) source.AddToBucket(p, 7);
         Assert.True(await UpdateChecker.IsUpdateAvailableAsync(db, source, 32, default));
     }
+
+    [Fact]
+    public async Task Combination_search_finds_the_same_as_checking_one_by_one()
+    {
+        // Covers the bucket of the Windows-1252 form of kuddüs198485 (81B18), so non-ASCII is tested too.
+        const string typed = "kuddüs198485";
+        var listedForm = PasswordHash.Utf8ReadAsWindows1252(typed)!;
+        var buckets = PasswordHash.FromPassword(listedForm).Prefix + 1;
+        var query = new CombinationQuery("kuddüs1984", 1, 2, CombinationQuery.Digits);
+        var candidates = Enumerable.Range(0, (int)query.Count).Select(i => query.Candidate(i)).ToList();
+        var covered = candidates.Where(c => PasswordHash.FromPassword(c).Prefix < buckets).ToList();
+        var listed = covered.Where((_, i) => i % 3 == 0).Append(listedForm).ToList();
+        await new DatabaseBuilder(new FakeRangeSource(buckets, listed, fillerPerBucket: 2), DbPath, buckets) { BatchSize = 50_000 }.BuildAsync(null, default);
+
+        using var db = LeakDatabase.Open(DbPath);
+        var result = CombinationSearch.Run(db, query);
+        var oneByOne = candidates.Where(c => db.Check(c) == LookupResult.Found).ToList();
+        Assert.Equal(oneByOne, result.Found);
+        Assert.Contains(typed, result.Found);
+        Assert.Equal(candidates.Count, result.Tried);
+        Assert.True(result.NotCovered > 0);
+        Assert.True(result.ExpectedFalseMatches < 0.01);
+    }
 }
 
 public class DiskSpaceTests
@@ -602,5 +625,29 @@ public class PasswordStrengthTests
     {
         Assert.DoesNotContain("ab", PasswordPatterns.BaseVariants("ab12"));   // a 2-letter word is not looked up
         Assert.All(PasswordPatterns.BaseVariants("Abc!123"), v => Assert.True(v.Length >= 4));
+    }
+}
+
+public class CombinationQueryTests
+{
+    [Fact]
+    public void Candidates_are_numbered_shorter_first()
+    {
+        var q = new CombinationQuery("x", 0, 2, "ab");
+        Assert.Equal(7, q.Count);
+        Assert.Equal(["x", "xa", "xb", "xaa", "xab", "xba", "xbb"], Enumerable.Range(0, 7).Select(i => q.Candidate(i)));
+        var both = new CombinationQuery("x", 1, 2, "ab");
+        Assert.Equal(21, both.Count);
+        Assert.Equal("ax", both.Candidate(7));
+        Assert.Equal("bxbb", both.Candidate(20));
+        Assert.Equal(21, Enumerable.Range(0, 21).Select(i => both.Candidate(i)).Distinct().Count());
+    }
+
+    [Fact]
+    public void Count_says_when_a_search_is_too_big()
+    {
+        Assert.Equal(111_111, new CombinationQuery("juventus", 0, 5, CombinationQuery.Digits).Count);
+        Assert.True(new CombinationQuery("x", 5, 5, CombinationQuery.Letters + CombinationQuery.Digits + CombinationQuery.Symbols).Count > CombinationSearch.MaxCombinations);
+        Assert.Equal(long.MaxValue, new CombinationQuery("x", 30, 30, CombinationQuery.Letters).Count);
     }
 }
