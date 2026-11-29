@@ -20,6 +20,7 @@ public partial class ShellViewModel : ViewModelBase
     [ObservableProperty] public partial AppRelease? NewRelease { get; set; }
 
     private CheckViewModel? _check;
+    private GeneratorViewModel? _generator;
 
     public ShellViewModel()
     {
@@ -34,6 +35,7 @@ public partial class ShellViewModel : ViewModelBase
     public void ShowWelcome() => CurrentPage = new WelcomeViewModel(this);
     public void ShowCheck() => CurrentPage = Check;
     public void ShowSettings() => CurrentPage = new SettingsViewModel(this);
+    public void ShowGenerator() => CurrentPage = _generator ??= new GeneratorViewModel(this);
 
     /// <summary>The app always downloads the complete database. The essential one (fewer passwords) is only in the command line.</summary>
     public void StartDownload()
@@ -77,7 +79,11 @@ public partial class ShellViewModel : ViewModelBase
     }
 
     /// <summary>Wipes anything sensitive held in memory by the pages (window minimized or closing).</summary>
-    public void ClearSensitive() => _check?.ClearPassword();
+    public void ClearSensitive()
+    {
+        _check?.ClearPassword();
+        _generator?.ClearPassword();
+    }
 
     public void OpenNewRelease() => UiServices.OpenLink(NewRelease?.Url ?? AppUpdateService.ReleasesPage);
 }

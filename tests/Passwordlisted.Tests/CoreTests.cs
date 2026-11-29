@@ -706,3 +706,142 @@ public class CandidatePatternTests
         Assert.True(CandidatePattern.Parse(".{5}x.{5}").Count > CombinationSearch.MaxCombinations);
     }
 }
+
+public class PasswordGeneratorTests
+{
+    [Theory]
+    [InlineData(CharacterKinds.All)]
+    [InlineData(CharacterKinds.Uppercase | CharacterKinds.Lowercase | CharacterKinds.Digits)]
+    [InlineData(CharacterKinds.Lowercase)]
+    [InlineData(CharacterKinds.Digits | CharacterKinds.Symbols)]
+    public void Characters_have_the_length_and_every_kind_asked_for(CharacterKinds kinds)
+    {
+        for (var i = 0; i < 2000; i++)
+        {
+            var p = PasswordGenerator.Characters(16, kinds);
+            Assert.Equal(16, p.Length);
+            Assert.Equal(kinds.HasFlag(CharacterKinds.Uppercase), p.Any(char.IsAsciiLetterUpper));
+            Assert.Equal(kinds.HasFlag(CharacterKinds.Lowercase), p.Any(char.IsAsciiLetterLower));
+            Assert.Equal(kinds.HasFlag(CharacterKinds.Digits), p.Any(char.IsAsciiDigit));
+            Assert.Equal(kinds.HasFlag(CharacterKinds.Symbols), p.Any(c => PasswordGenerator.Symbols.Contains(c)));
+        }
+    }
+
+    [Fact]
+    public void All_kinds_meet_the_2004_rules()
+    {
+        for (var i = 0; i < 1000; i++)
+            Assert.True(PasswordStrength.Of(PasswordGenerator.Characters(8, CharacterKinds.All)).MeetsOldRules);
+    }
+
+    [Fact]
+    public void Look_alike_characters_can_be_left_out()
+    {
+        for (var i = 0; i < 2000; i++)
+            Assert.DoesNotContain(PasswordGenerator.Characters(32, CharacterKinds.All, excludeLookAlike: true), c => PasswordGenerator.LookAlike.Contains(c));
+    }
+
+    [Fact]
+    public void Chosen_symbols_only_and_always_one()
+    {
+        for (var i = 0; i < 2000; i++)
+        {
+            var p = PasswordGenerator.Characters(16, CharacterKinds.All, symbols: "!@ab1 !");
+            Assert.All(p.Where(c => !char.IsAsciiLetterOrDigit(c)), c => Assert.Contains(c, "!@"));
+            Assert.Contains(p, c => c is '!' or '@');
+        }
+    }
+
+    [Theory]
+    [InlineData("!#$", "!#$")]
+    [InlineData("a!b!c 1#", "!#")]
+    [InlineData("é€!", "!")]
+    [InlineData("", "")]
+    [InlineData(null, "")]
+    public void Typed_symbols_are_cleaned(string? typed, string expected) =>
+        Assert.Equal(expected, PasswordGenerator.CleanSymbols(typed));
+
+    [Fact]
+    public void No_usable_symbol_means_no_symbols()
+    {
+        var p = PasswordGenerator.Characters(16, CharacterKinds.All, symbols: "abc");
+        Assert.All(p, c => Assert.True(char.IsAsciiLetterOrDigit(c)));
+    }
+
+    [Fact]
+    public void Hex_is_hexadecimal_digits()
+    {
+        var p = PasswordGenerator.Hex(40);
+        Assert.Equal(40, p.Length);
+        Assert.All(p, c => Assert.Contains(c, PasswordGenerator.HexDigits));
+    }
+
+    [Fact]
+    public void Words_with_separator_capitals_and_digit()
+    {
+        string[] list = ["alfa", "bravo", "charlie", "delta"];
+        var plain = PasswordGenerator.Words(list, 5, "-");
+        Assert.Equal(5, plain.Split('-').Length);
+        Assert.All(plain.Split('-'), w => Assert.Contains(w, list));
+
+        var both = PasswordGenerator.Words(list, 4, ".", capitalize: true, addDigit: true);
+        Assert.True(char.IsAsciiDigit(both[^1]));
+        Assert.All(both[..^1].Split('.'), w => Assert.True(char.IsAsciiLetterUpper(w[0])));
+        Assert.True(PasswordStrength.Of(both).MeetsOldRules);
+    }
+
+    [Fact]
+    public void Characters_are_spread_evenly()
+    {
+        // One kind only, so that no password is drawn again: 26 letters, 208,000 draws, each about
+        // 8,000 times (standard deviation about 88). With several kinds, the passwords lacking one are
+        // drawn again and the smaller kinds (digits) come out a little more often: that is expected.
+        var counts = new Dictionary<char, int>();
+        for (var i = 0; i < 13000; i++)
+            foreach (var c in PasswordGenerator.Characters(16, CharacterKinds.Lowercase))
+                counts[c] = counts.GetValueOrDefault(c) + 1;
+        Assert.Equal(26, counts.Count);
+        var expected = 208000.0 / 26;
+        Assert.All(counts.Values, n => Assert.InRange(n, expected * 0.95, expected * 1.05));
+    }
+
+    [Fact]
+    public void Bits()
+    {
+        Assert.Equal(16 * Math.Log2(26 + 26 + 10 + 12), PasswordGenerator.CharactersBits(16, CharacterKinds.All), 6);
+        Assert.Equal(6 * Math.Log2(7776), PasswordGenerator.WordsBits(7776, 6), 6);
+    }
+}
+
+public class WordListTests
+{
+    private static string ListPath(string code)
+    {
+        var dir = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(dir, "Passwordlisted.slnx"))) dir = Path.GetDirectoryName(dir)!;
+        return Path.Combine(dir, "src", "Passwordlisted.App", "Words", code + ".txt");
+    }
+
+    [Theory]
+    [InlineData("en", 7000)]
+    [InlineData("it", 3000)]
+    [InlineData("sr", 3000)]
+    public void Lists_are_plain_lowercase_words_without_repeats(string code, int atLeast)
+    {
+        var words = File.ReadAllLines(ListPath(code)).Where(l => l.Length > 0).ToArray();
+        Assert.True(words.Length >= atLeast, $"{code}: {words.Length} words");
+        Assert.All(words, w => Assert.Matches("^[a-z]{3,9}$", w));
+        Assert.Equal(words.Length, words.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("sr")]
+    public void Six_words_meet_the_2025_length(string code)
+    {
+        // The shortest possible password of six words with a separator: still 15 characters or more.
+        var words = File.ReadAllLines(ListPath(code)).Where(l => l.Length > 0).ToArray();
+        Assert.True(6 * words.Min(w => w.Length) + 5 >= PasswordStrength.RecommendedLength);
+    }
+}

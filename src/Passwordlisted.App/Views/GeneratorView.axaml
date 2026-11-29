@@ -1,0 +1,270 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Passwordlisted.App.ViewModels"
+             xmlns:l="using:Passwordlisted.App.Services"
+             xmlns:c="using:Passwordlisted.App.Controls"
+             x:Class="Passwordlisted.App.Views.GeneratorView"
+             x:DataType="vm:GeneratorViewModel">
+  <UserControl.Resources>
+    <!-- A NIST rule the password meets: opens the page that explains it -->
+    <ControlTheme x:Key="NistBadge" TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource CleanIconBg}"/>
+      <Setter Property="BorderBrush" Value="#3300FF66"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Padding" Value="7,3"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{StaticResource CleanIcon}"/>
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="#FFFFFF"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- Opens and closes the options of one password -->
+    <ControlTheme x:Key="OptionsToggle" TargetType="ToggleButton">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Border2}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{StaticResource Muted2}"/>
+      </Style>
+      <Style Selector="^:checked /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{StaticResource AccentTintBorder}"/>
+        <Setter Property="Background" Value="{StaticResource AccentTint}"/>
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="#FFFFFF"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- One generated password: the text, a new one, copy -->
+    <DataTemplate x:Key="PasswordRow" x:DataType="vm:GeneratedPassword">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <Border Classes="field" MinHeight="52" CornerRadius="4" Background="{StaticResource SurfaceSunken}" BorderBrush="{StaticResource Border2}" BorderThickness="1" Padding="16,8,4,8">
+          <Grid ColumnDefinitions="*,Auto">
+            <SelectableTextBlock Text="{Binding Password}" Classes="mono" FontSize="18" Foreground="{StaticResource Text1}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Theme="{StaticResource PlainButton}" Width="40" Height="40" Padding="0" VerticalAlignment="Center"
+                    Command="{Binding GenerateCommand}" AutomationProperties.Name="{l:T Generator_Again}" ToolTip.Tip="{l:T Generator_Again}">
+              <c:StrokeIcon Data="{x:Static c:Icons.Refresh}" Stroke="{StaticResource Muted}" Width="18" Height="18"/>
+            </Button>
+          </Grid>
+        </Border>
+        <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" MinHeight="52" MinWidth="124" CornerRadius="4" Padding="18,0" FontSize="15" Command="{Binding CopyCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <c:StrokeIcon Data="{x:Static c:Icons.Copy}" Stroke="{StaticResource Accent}" Width="17" Height="17" VerticalAlignment="Center" IsVisible="{Binding !Copied}"/>
+            <c:StrokeIcon Data="{x:Static c:Icons.Check}" Stroke="{StaticResource Accent}" Width="17" Height="17" VerticalAlignment="Center" IsVisible="{Binding Copied}"/>
+            <TextBlock Text="{l:T Generator_Copy}" VerticalAlignment="Center" IsVisible="{Binding !Copied}"/>
+            <TextBlock Text="{l:T Generator_Copied}" VerticalAlignment="Center" IsVisible="{Binding Copied}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </DataTemplate>
+    <!-- The NIST rules a password meets, only those it meets -->
+    <DataTemplate x:Key="Compliance" x:DataType="vm:GeneratedPassword">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Theme="{StaticResource NistBadge}" IsVisible="{Binding Meets2025}" ToolTip.Tip="{l:T Generator_NistTip}"
+                Command="{Binding $parent[UserControl].((vm:GeneratorViewModel)DataContext).OpenRulesCommand}" CommandParameter="nist-2025"
+                AutomationProperties.Name="{l:T Generator_Nist2025}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <c:StrokeIcon Data="{x:Static c:Icons.Check}" Stroke="{StaticResource CleanIcon}" Width="13" Height="13" StrokeThickness="2.6" VerticalAlignment="Center"/>
+            <TextBlock Text="{l:T Generator_Nist2025}" Classes="mono" FontSize="12" Foreground="{StaticResource CleanTitle}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Theme="{StaticResource NistBadge}" IsVisible="{Binding Meets2004}" ToolTip.Tip="{l:T Generator_NistTip}"
+                Command="{Binding $parent[UserControl].((vm:GeneratorViewModel)DataContext).OpenRulesCommand}" CommandParameter="nist-2004"
+                AutomationProperties.Name="{l:T Generator_Nist2004}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <c:StrokeIcon Data="{x:Static c:Icons.Check}" Stroke="{StaticResource CleanIcon}" Width="13" Height="13" StrokeThickness="2.6" VerticalAlignment="Center"/>
+            <TextBlock Text="{l:T Generator_Nist2004}" Classes="mono" FontSize="12" Foreground="{StaticResource CleanTitle}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Border.options">
+      <Setter Property="Background" Value="{StaticResource SurfaceSunken}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Border1}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="16,14"/>
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="32,16">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Button Theme="{StaticResource SecondaryButton}" Width="44" Height="44" Padding="0" Command="{Binding BackCommand}"
+                AutomationProperties.Name="{l:T Settings_Back}" ToolTip.Tip="{l:T Settings_Back}">
+          <c:StrokeIcon Data="{x:Static c:Icons.Back}" Stroke="{StaticResource Text2}" Width="18" Height="18" StrokeThickness="2.2"/>
+        </Button>
+        <TextBlock Text="{l:T Generator_Title}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer>
+      <StackPanel Width="680" Spacing="22" Margin="32,28" HorizontalAlignment="Center">
+        <TextBlock Text="{l:T Generator_Lead}" Classes="lead" FontSize="16" TextWrapping="Wrap"/>
+
+        <!-- Three passwords, one per situation, the most modern first; each one with its own options -->
+        <Border Classes="diag">
+          <StackPanel Spacing="22" Margin="20,18,20,20">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{l:T Generator_Words}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
+                  <TextBlock Text="{l:T Generator_Words_Help}" Classes="small" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ContentControl Grid.Column="1" Content="{Binding Words}" ContentTemplate="{StaticResource Compliance}" VerticalAlignment="Bottom"/>
+              </Grid>
+              <ContentControl Content="{Binding Words}" ContentTemplate="{StaticResource PasswordRow}"/>
+              <ToggleButton Theme="{StaticResource OptionsToggle}" IsChecked="{Binding Words.ShowOptions}" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{l:T Generator_Options}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:StrokeIcon Data="{x:Static c:Icons.Settings}" Stroke="{StaticResource Muted}" Width="15" Height="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T Generator_Options}" FontSize="13" VerticalAlignment="Center"/>
+                  <c:StrokeIcon Data="{x:Static c:Icons.ChevronDown}" Stroke="{StaticResource Muted}" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding !Words.ShowOptions}"/>
+                  <c:StrokeIcon Data="{x:Static c:Icons.ChevronUp}" Stroke="{StaticResource Muted}" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding Words.ShowOptions}"/>
+                </StackPanel>
+              </ToggleButton>
+              <Border Classes="options" IsVisible="{Binding Words.ShowOptions}">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="Auto,*,48" ColumnSpacing="16">
+                    <TextBlock Text="{l:T Generator_WordCount}" FontSize="14.5" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+                    <Slider Grid.Column="1" Minimum="{Binding MinWords}" Maximum="{Binding MaxWords}" Value="{Binding WordCount}"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" AutomationProperties.Name="{l:T Generator_WordCount}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding WordCount}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{l:T Generator_Separator}" FontSize="14.5" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Separators}" SelectedItem="{Binding Separator}" MinWidth="80"
+                              AutomationProperties.Name="{l:T Generator_Separator}"/>
+                    <TextBlock Grid.Column="3" Text="{l:T Generator_WordLanguage}" FontSize="14.5" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="4" ItemsSource="{Binding WordLanguages}" SelectedIndex="{Binding WordLanguageIndex}" MinWidth="140"
+                              AutomationProperties.Name="{l:T Generator_WordLanguage}"/>
+                  </Grid>
+                  <WrapPanel ItemSpacing="22" LineSpacing="6">
+                    <CheckBox IsChecked="{Binding Capitalize}" Content="{l:T Generator_Capitalize}"/>
+                    <CheckBox IsChecked="{Binding AddDigit}" Content="{l:T Generator_AddDigit}"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{l:T Generator_Mixed}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
+                  <TextBlock Text="{l:T Generator_Mixed_Help}" Classes="small" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ContentControl Grid.Column="1" Content="{Binding Mixed}" ContentTemplate="{StaticResource Compliance}" VerticalAlignment="Bottom"/>
+              </Grid>
+              <ContentControl Content="{Binding Mixed}" ContentTemplate="{StaticResource PasswordRow}"/>
+              <ToggleButton Theme="{StaticResource OptionsToggle}" IsChecked="{Binding Mixed.ShowOptions}" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{l:T Generator_Options}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:StrokeIcon Data="{x:Static c:Icons.Settings}" Stroke="{StaticResource Muted}" Width="15" Height="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T Generator_Options}" FontSize="13" VerticalAlignment="Center"/>
+                  <c:StrokeIcon Data="{x:Static c:Icons.ChevronDown}" Stroke="{StaticResource Muted}" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding !Mixed.ShowOptions}"/>
+                  <c:StrokeIcon Data="{x:Static c:Icons.ChevronUp}" Stroke="{StaticResource Muted}" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding Mixed.ShowOptions}"/>
+                </StackPanel>
+              </ToggleButton>
+              <Border Classes="options" IsVisible="{Binding Mixed.ShowOptions}">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="Auto,*,48" ColumnSpacing="16">
+                    <TextBlock Text="{l:T Generator_Length}" FontSize="14.5" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+                    <Slider Grid.Column="1" Minimum="{Binding MinLength}" Maximum="{Binding MaxLength}" Value="{Binding MixedLength}"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" AutomationProperties.Name="{l:T Generator_Length}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding MixedLength}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <WrapPanel ItemSpacing="22" LineSpacing="6" IsEnabled="{Binding KindsEnabled}">
+                    <CheckBox IsChecked="{Binding UseUppercase}" Content="A-Z"/>
+                    <CheckBox IsChecked="{Binding UseLowercase}" Content="a-z"/>
+                    <CheckBox IsChecked="{Binding UseDigits}" Content="0-9"/>
+                  </WrapPanel>
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsEnabled="{Binding KindsEnabled}">
+                    <CheckBox IsChecked="{Binding UseSymbols}" Content="{l:T Generator_Symbols}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Text="{Binding Symbols}" Classes="mono" FontSize="14" IsEnabled="{Binding UseSymbols}"
+                             AutomationProperties.Name="{l:T Generator_Symbols}" VerticalContentAlignment="Center"/>
+                    <Button Grid.Column="2" Theme="{StaticResource LinkButton}" Command="{Binding ResetSymbolsCommand}" Content="{l:T Generator_SymbolsReset}"
+                            FontSize="13" VerticalAlignment="Center" IsEnabled="{Binding UseSymbols}"/>
+                  </Grid>
+                  <CheckBox IsChecked="{Binding UseHex}" Content="{l:T Generator_Hex}"/>
+                  <CheckBox IsChecked="{Binding MixedExcludeLookAlike}" Content="{l:T Generator_ExcludeLookAlike}"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{l:T Generator_NoSymbols}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
+                  <TextBlock Text="{l:T Generator_NoSymbols_Help}" Classes="small" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ContentControl Grid.Column="1" Content="{Binding NoSymbols}" ContentTemplate="{StaticResource Compliance}" VerticalAlignment="Bottom"/>
+              </Grid>
+              <ContentControl Content="{Binding NoSymbols}" ContentTemplate="{StaticResource PasswordRow}"/>
+              <ToggleButton Theme="{StaticResource OptionsToggle}" IsChecked="{Binding NoSymbols.ShowOptions}" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{l:T Generator_Options}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:StrokeIcon Data="{x:Static c:Icons.Settings}" Stroke="{StaticResource Muted}" Width="15" Height="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T Generator_Options}" FontSize="13" VerticalAlignment="Center"/>
+                  <c:StrokeIcon Data="{x:Static c:Icons.ChevronDown}" Stroke="{StaticResource Muted}" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding !NoSymbols.ShowOptions}"/>
+                  <c:StrokeIcon Data="{x:Static c:Icons.ChevronUp}" Stroke="{StaticResource Muted}" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding NoSymbols.ShowOptions}"/>
+                </StackPanel>
+              </ToggleButton>
+              <Border Classes="options" IsVisible="{Binding NoSymbols.ShowOptions}">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="Auto,*,48" ColumnSpacing="16">
+                    <TextBlock Text="{l:T Generator_Length}" FontSize="14.5" Foreground="{StaticResource Text1}" VerticalAlignment="Center"/>
+                    <Slider Grid.Column="1" Minimum="{Binding MinLength}" Maximum="{Binding MaxLength}" Value="{Binding NoSymbolsLength}"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" AutomationProperties.Name="{l:T Generator_Length}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding NoSymbolsLength}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <CheckBox IsChecked="{Binding NoSymbolsExcludeLookAlike}" Content="{l:T Generator_ExcludeLookAlike}"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- What was checked, and what to do next -->
+        <StackPanel Spacing="10">
+          <c:RequirementMark IsMet="{Binding IsChecked}" Text="{Binding LeakText}"/>
+          <TextBlock Text="{l:T Generator_Next}" FontSize="14.5" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <Button Theme="{StaticResource SecondaryButton}" Command="{Binding GenerateAllCommand}" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:StrokeIcon Data="{x:Static c:Icons.Refresh}" Stroke="{StaticResource Text2}" Width="16" Height="16" VerticalAlignment="Center"/>
+            <TextBlock Text="{l:T Generator_AgainAll}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

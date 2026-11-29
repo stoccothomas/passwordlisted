@@ -45,6 +45,12 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 - When the password as typed is not in the lists, the app also looks up its simple form
   (`Password2024!` and `P@ssw0rd` become `Password`) and says whether it is in the lists. For a pattern
   of your own, use the [advanced search](#advanced-search).
+- Password generator in the app: three new passwords at once, one per situation, each checked
+  against the leaked lists before it is shown. Random words, easy to remember (Italian, English or
+  Serbian lists); letters, digits and symbols, with the symbols you choose; letters and digits only,
+  for systems that refuse symbols. Each one shows the NIST rules it meets; a click on the tick opens
+  [the rules in plain words](docs/password-rules.md). The options are kept for the next time, the
+  passwords never.
 - Command line for scripts (`passwordlisted check`), sharing the same database.
 - Advanced search (`passwordlisted-search`, a separate program): every password that fits a
   pattern, such as `juventus\d*` (juventus followed by up to 5 digits), tried offline. See
@@ -326,3 +332,9 @@ stays open and *"Original project by Stocco Thomas, TECH.TEAM Informatica"* stay
 
 Password data: [Pwned Passwords](https://haveibeenpwned.com/Passwords) by Have I Been Pwned,
 licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Word lists of the generator: English, the [EFF large wordlist](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt)
+(CC BY 3.0); Italian, from the [diceware](https://github.com/ulif/diceware) Italian list (CC BY 4.0) filtered
+with [Morph-it!](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it); Serbian, from
+[srLex 1.3](http://hdl.handle.net/11356/1233) (CC BY-SA 4.0). Details in
+[src/Passwordlisted.App/Words/README.md](src/Passwordlisted.App/Words/README.md).

@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 
 namespace Passwordlisted.App.Services;
@@ -62,6 +63,14 @@ public static class UiServices
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
+        }
+    }
+
+    public static async Task CopyAsync(string text)
+    {
+        if (TopLevel?.Clipboard is { } clipboard)
+        {
+            try { await clipboard.SetTextAsync(text); } catch (Exception) { /* clipboard owned by another app */ }
         }
     }
 

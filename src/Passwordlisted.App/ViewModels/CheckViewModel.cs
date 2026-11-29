@@ -228,6 +228,9 @@ public partial class CheckViewModel : ViewModelBase
     private void OpenSettings() => _shell.ShowSettings();
 
     [RelayCommand]
+    private void OpenGenerator() => _shell.ShowGenerator();
+
+    [RelayCommand]
     private void OpenUpdate()
     {
         if (!_shell.Db.IsDownloading) _shell.OpenUpdateDialog();

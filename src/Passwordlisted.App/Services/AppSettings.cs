@@ -20,6 +20,8 @@ public sealed class AppSettings
     public int MinOccurrences { get; set; } = 1;
     /// <summary>Database file in another place, for example a network share. Empty = this computer's data folder.</summary>
     public string DatabasePath { get; set; } = "";
+    /// <summary>The options of the password generator, as the user left them. Never a generated password.</summary>
+    public GeneratorSettings Generator { get; set; } = new();
 
     public static AppSettings Load()
     {
@@ -47,4 +49,27 @@ public sealed class AppSettings
         {
         }
     }
+}
+
+/// <summary>The options of the three generated passwords.</summary>
+public sealed class GeneratorSettings
+{
+    public int WordCount { get; set; } = 6;
+    /// <summary>Language of the words. Empty = the language of the program, when it has a list.</summary>
+    public string WordLanguage { get; set; } = "";
+    public string Separator { get; set; } = "-";
+    public bool Capitalize { get; set; }
+    public bool AddDigit { get; set; }
+
+    public int MixedLength { get; set; } = 16;
+    public bool UseUppercase { get; set; } = true;
+    public bool UseLowercase { get; set; } = true;
+    public bool UseDigits { get; set; } = true;
+    public bool UseSymbols { get; set; } = true;
+    public string Symbols { get; set; } = PasswordGenerator.Symbols;
+    public bool UseHex { get; set; }
+    public bool MixedExcludeLookAlike { get; set; }
+
+    public int NoSymbolsLength { get; set; } = 16;
+    public bool NoSymbolsExcludeLookAlike { get; set; }
 }

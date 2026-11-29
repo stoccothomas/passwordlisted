@@ -40,6 +40,12 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
 - Se la password scritta non è nelle liste, l'app cerca anche la sua forma semplice
   (`Password2024!` e `P@ssw0rd` diventano `Password`) e dice se è nelle liste. Per uno schema
   tuo c'è la [ricerca avanzata](#ricerca-avanzata).
+- Generatore di password nell'app: tre password nuove alla volta, una per situazione, ognuna cercata
+  nelle liste trapelate prima di comparire. Parole a caso, facili da ricordare (in italiano, inglese
+  o serbo); lettere, numeri e simboli, con i simboli che scegli tu; solo lettere e numeri, per i
+  sistemi che rifiutano i simboli. Ognuna mostra le regole NIST che rispetta. Un clic sulla spunta
+  apre [le regole spiegate semplici](docs/regole-password.md). Le opzioni restano per la volta dopo,
+  le password mai.
 - Riga di comando per gli script: `echo 'Rovigo2024!' | passwordlisted check`.
 - Database di [Pwned Passwords](https://haveibeenpwned.com/Passwords) (Have I Been Pwned, licenza
   CC BY 4.0) scaricato una volta e compresso: circa 5,9 GB in versione completa, 1,5 GB in
@@ -170,5 +176,11 @@ Due limiti da conoscere:
   intero. I numeri sono nel [README inglese](README.md#passwords-with-accented-or-non-latin-letters).
 - Come in ogni controllo, circa un'impronta su 2 milioni che non è nelle liste viene segnalata come
   trapelata.
+
+Liste di parole del generatore: inglese, la [lista grande della EFF](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt)
+(CC BY 3.0); italiano, dalla lista italiana di [diceware](https://github.com/ulif/diceware) (CC BY 4.0)
+filtrata con [Morph-it!](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it); serbo, da
+[srLex 1.3](http://hdl.handle.net/11356/1233) (CC BY-SA 4.0). I dettagli sono in
+[src/Passwordlisted.App/Words/README.md](src/Passwordlisted.App/Words/README.md).
 
 Documentazione completa in inglese: [README.md](README.md).
