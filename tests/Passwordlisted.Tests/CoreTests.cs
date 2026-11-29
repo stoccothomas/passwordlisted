@@ -590,6 +590,14 @@ public class PasswordStrengthTests
     }
 
     [Fact]
+    public void Base_variants_try_the_most_likely_form_first()
+    {
+        var v = PasswordPatterns.BaseVariants("V@n3$$@7").ToList();
+        Assert.True(v.IndexOf("Vanessa") < v.IndexOf("Vanessat"));   // the final 7 was added, not a t
+        Assert.Equal("Password", PasswordPatterns.BaseVariants("Password2024!!!!")[0]);
+    }
+
+    [Fact]
     public void Base_variants_skip_short_pieces()
     {
         Assert.DoesNotContain("ab", PasswordPatterns.BaseVariants("ab12"));   // a 2-letter word is not looked up

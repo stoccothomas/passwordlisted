@@ -50,7 +50,7 @@ public partial class CheckViewModel : ViewModelBase
     public partial string Password { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsVariantFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText),
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsVariantFound), nameof(VariantFoundTitle), nameof(VariantFoundText), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText),
         nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong), nameof(StrengthVerdict), nameof(StrengthAdvice))]
     public partial CheckState State { get; set; }
 
@@ -70,6 +70,7 @@ public partial class CheckViewModel : ViewModelBase
             _shell.Settings.SearchVariants = value;
             _shell.Settings.Save();
             OnPropertyChanged();
+            _foundVariant = null;
             State = CheckState.Idle; // the last answer was for the other setting
         }
     }
@@ -77,6 +78,12 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsIdle => State == CheckState.Idle;
     public bool IsFound => State == CheckState.Found;
     public bool IsVariantFound => State == CheckState.VariantFound;
+
+    /// <summary>The variant found in the lists, shown in the result. It is part of the password: it is
+    /// forgotten as soon as the password changes or is cleared.</summary>
+    private string? _foundVariant;
+    public string VariantFoundTitle => Loc.Instance.Format("Check_VariantFound_Title", _foundVariant);
+    public string VariantFoundText => Loc.Instance.Format("Check_VariantFound_Text", _foundVariant);
     public bool IsNotFound => State == CheckState.NotFound;
     public bool IsNotCovered => State == CheckState.NotCovered;
     public bool IsUnavailable => State == CheckState.Unavailable;
@@ -182,6 +189,7 @@ public partial class CheckViewModel : ViewModelBase
 
     partial void OnPasswordChanged(string value)
     {
+        _foundVariant = null;
         State = CheckState.Idle;
         IsBuiltOnLeaked = false;
         Strength = PasswordStrength.Of(value);
@@ -208,8 +216,13 @@ public partial class CheckViewModel : ViewModelBase
             // Only a password not in the lists needs this: a few more lookups in the same database, offline.
             if (State == CheckState.NotFound)
             {
-                IsBuiltOnLeaked = PasswordPatterns.BaseVariants(Password).Any(v => _shell.Db.Check(v) == LookupResult.Found);
-                if (IsBuiltOnLeaked && SearchVariants) State = CheckState.VariantFound;
+                var found = PasswordPatterns.BaseVariants(Password).FirstOrDefault(v => _shell.Db.Check(v) == LookupResult.Found);
+                IsBuiltOnLeaked = found is not null;
+                if (found is not null && SearchVariants)
+                {
+                    _foundVariant = found;
+                    State = CheckState.VariantFound;
+                }
             }
         }
         catch (DatabaseUnavailableException)

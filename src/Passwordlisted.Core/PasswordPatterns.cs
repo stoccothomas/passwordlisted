@@ -205,7 +205,8 @@ public static partial class PasswordPatterns
         // Every look-alike turned back into a letter, after taking off 0 to 4 digits added at the end:
         // "V@n3$$@7" becomes "Vanessa", "Ch33$37" becomes "Cheese" (its last 3 stands for an e).
         var trailingDigits = password.Length - password.TrimEnd("0123456789".ToCharArray()).Length;
-        for (var k = 0; k <= Math.Min(trailingDigits, 4); k++)
+        // Fewer digits taken off first, all of them kept last: a final digit is more often added than a letter.
+        foreach (var k in Enumerable.Range(1, Math.Min(trailingDigits, 4)).Append(0))
         {
             var allPlain = UnleetAll(password[..^k]);
             forms.Add(allPlain);

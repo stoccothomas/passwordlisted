@@ -162,9 +162,9 @@
                 <Border Classes="tag"><TextBlock Text="{l:T Check_DiagTag}"/></Border>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                   <TextBlock Text="[~]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Warn}"/>
-                  <TextBlock Grid.Column="1" Text="{l:T Check_VariantFound_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
+                  <TextBlock Grid.Column="1" Text="{Binding VariantFoundTitle}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
                 </Grid>
-                <TextBlock Text="{l:T Check_VariantFound_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding VariantFoundText}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
               </StackPanel>
             </DockPanel>
           </Border>

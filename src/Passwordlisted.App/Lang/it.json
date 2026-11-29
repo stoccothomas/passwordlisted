@@ -187,6 +187,6 @@
   "OldRules_MissingText": "Un sistema con le regole del 2004 la rifiuterebbe: mancano {0}. Non la rende più debole, conta solo se il sistema lo chiede.",
   "Check_SearchVariants": "Cerca anche le varianti (senza numeri o simboli aggiunti, @ al posto della a…)",
   "Check_SearchVariants_Help": "Utile se usi varianti della stessa password: scopri se la base da cui parti è già nelle liste.",
-  "Check_VariantFound_Title": "Esiste almeno una variante nelle liste trapelate",
-  "Check_VariantFound_Text": "Questa password esatta non c'è, ma una sua forma più semplice sì. Chi attacca parte dalle liste e prova proprio queste varianti: cambiala anche se non compare uguale."
+  "Check_VariantFound_Title": "La variante \"{0}\" è nelle liste trapelate",
+  "Check_VariantFound_Text": "La password che hai scritto non c'è, ma \"{0}\" sì. Chi attacca parte dalle liste e prova proprio queste varianti: cambiala anche se non compare uguale."
 }
