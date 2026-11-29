@@ -55,6 +55,8 @@
         </UniformGrid>
 
         <StackPanel Spacing="12" HorizontalAlignment="Center">
+          <TextBlock Text="{l:T Welcome_Outdated}" IsVisible="{Binding HasOutdatedDatabase}" Classes="body"
+                     Foreground="{StaticResource Warn}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="560"/>
           <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="32,0" FontSize="16" HorizontalAlignment="Center"
                   Command="{Binding DownloadCommand}">
             <StackPanel Orientation="Horizontal" Spacing="10">

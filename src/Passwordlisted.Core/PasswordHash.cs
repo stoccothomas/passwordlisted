@@ -2,15 +2,17 @@
 // Original project by Stocco Thomas, TECH.TEAM Informatica
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace Passwordlisted.Core;
 
 /// <summary>
-/// The SHA-1 of a password, split the way the database stores it:
-/// the first 20 bits select a bucket (the same 5 hex chars used by the
-/// Pwned Passwords range API), the next 32 bits are the fingerprint kept in that bucket.
+/// The NTLM hash of a password (MD4 of its UTF-16LE text, the hash Windows and Active Directory store),
+/// split the way the database stores it: the first 20 bits select a bucket (the same 5 hex chars used
+/// by the Pwned Passwords range API), the next 32 bits are the fingerprint kept in that bucket.
+/// Up to version 0.3 the database used SHA-1: same passwords, different hash.
 /// </summary>
 public readonly record struct PasswordHash(int Prefix, uint Fingerprint)
 {
@@ -20,19 +22,31 @@ public readonly record struct PasswordHash(int Prefix, uint Fingerprint)
     public static PasswordHash FromPassword(string password)
     {
         ArgumentNullException.ThrowIfNull(password);
-        var bytes = Encoding.UTF8.GetBytes(password);
-        Span<byte> sha1 = stackalloc byte[20];
-        SHA1.HashData(bytes, sha1);
-        CryptographicOperations.ZeroMemory(bytes);
-        return FromSha1(sha1);
+        Span<byte> ntlm = stackalloc byte[Md4.HashSize];
+        Ntlm(password, ntlm);
+        return FromHash(ntlm);
     }
 
-    public static PasswordHash FromSha1(ReadOnlySpan<byte> sha1)
+    /// <summary>NT hash: MD4 of the UTF-16LE code units, exactly as Windows computes it.</summary>
+    public static void Ntlm(string password, Span<byte> destination)
     {
-        if (sha1.Length < 7) throw new ArgumentException("SHA-1 too short", nameof(sha1));
+        ArgumentNullException.ThrowIfNull(password);
+        if (BitConverter.IsLittleEndian)
+        {
+            Md4.HashData(MemoryMarshal.AsBytes(password.AsSpan()), destination);
+            return;
+        }
+        var bytes = Encoding.Unicode.GetBytes(password);
+        Md4.HashData(bytes, destination);
+        CryptographicOperations.ZeroMemory(bytes);
+    }
+
+    public static PasswordHash FromHash(ReadOnlySpan<byte> hash)
+    {
+        if (hash.Length < 7) throw new ArgumentException("Hash too short", nameof(hash));
         // 52 bits: bytes 0..6 (56 bits) minus the last 4 bits.
         ulong top = 0;
-        for (var i = 0; i < 7; i++) top = (top << 8) | sha1[i];
+        for (var i = 0; i < 7; i++) top = (top << 8) | hash[i];
         top >>= 4;
         var prefix = (int)(top >> 32);
         var fingerprint = (uint)(top & 0xFFFFFFFF);
@@ -44,7 +58,7 @@ public readonly record struct PasswordHash(int Prefix, uint Fingerprint)
 
     public static string FormatPrefix(int prefix) => prefix.ToString("X5");
 
-    /// <summary>Fingerprint from the first 8 hex characters of a 35-char range suffix.</summary>
+    /// <summary>Fingerprint from the first 8 hex characters of a range suffix (27 characters for NTLM).</summary>
     public static uint FingerprintFromSuffix(ReadOnlySpan<char> suffix)
     {
         if (suffix.Length < 8) throw new FormatException("Suffix too short");

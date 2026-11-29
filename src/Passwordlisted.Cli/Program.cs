@@ -39,7 +39,7 @@ internal static class Cli
               Shows the database date, edition, size and file path.
 
           passwordlisted download [--essential] [--buckets N] [--db FILE]
-              Downloads or updates the database (about 43 GB of traffic). An existing
+              Downloads or updates the database (about 34 GB of traffic). An existing
               database is deleted first. Resumable: press Ctrl+C to pause, run it again.
               --essential  keep only passwords seen at least 10 times (about 1.5 GB)
 

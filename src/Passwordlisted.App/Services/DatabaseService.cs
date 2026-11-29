@@ -33,7 +33,7 @@ public sealed partial class DatabaseService : ObservableObject
     public static DatabaseService Instance { get; } = new();
 
     /// <summary>Approximate sizes, measured on the Pwned Passwords data in November 2026.</summary>
-    public const double DownloadGigabytes = 43;
+    public const double DownloadGigabytes = 34; // NTLM ranges: about 79% of the SHA-1 ones
     public const double FullEditionGigabytes = 5.9;
     public const double EssentialEditionGigabytes = 1.5;
     public const int EssentialMinOccurrences = 10;
@@ -48,6 +48,8 @@ public sealed partial class DatabaseService : ObservableObject
     [ObservableProperty] public partial bool IsUpdate { get; private set; }
     [ObservableProperty] public partial int BuildMinOccurrences { get; private set; } = 1;
     [ObservableProperty] public partial bool IsBusyCopying { get; private set; }
+    /// <summary>The database file was made by 0.3 or earlier (SHA-1): it has to be downloaded again.</summary>
+    [ObservableProperty] public partial bool HasOutdatedDatabase { get; private set; }
 
     public event Action? DatabaseChanged;
 
@@ -69,6 +71,7 @@ public sealed partial class DatabaseService : ObservableObject
 
     public void Initialize()
     {
+        DatabaseBuilder.DeleteOutdatedPartial(AppPaths.DatabasePath);
         Refresh();
         if (State == BuildState.Idle && HasPartialDownload) State = BuildState.Paused;
     }
@@ -87,6 +90,7 @@ public sealed partial class DatabaseService : ObservableObject
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
         }
         Database = snapshot;
+        HasOutdatedDatabase = snapshot is null && DatabaseFormat.IsSha1Database(AppPaths.DatabasePath);
         OnPropertyChanged(nameof(HasDatabase));
         OnPropertyChanged(nameof(DatabasePath));
         OnPropertyChanged(nameof(IsCustomLocation));
@@ -200,6 +204,10 @@ public sealed partial class DatabaseService : ObservableObject
         Refresh();
         return null;
     }
+
+    /// <summary>Why a file chosen by the user cannot be used, in the user's language.</summary>
+    public static string InvalidFileText(string path) =>
+        Loc.Instance[DatabaseFormat.IsSha1Database(path) ? "Database_Outdated" : "Import_Invalid"];
 
     public Task ExportAsync(string destination) =>
         Task.Run(() => File.Copy(AppPaths.DatabasePath, destination, overwrite: true));

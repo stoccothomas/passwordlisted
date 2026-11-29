@@ -113,6 +113,8 @@
   "Settings_LicenseLink": "Testo della licenza",
   "Error_DiskSpace": "Spazio su disco insufficiente: servono circa {0:0.0} GB, ne restano liberi {1:0.0}. Libera spazio, poi riprova.",
   "Import_Invalid": "Questo file non è un database Passwordlisted completo.",
+  "Database_Outdated": "Questo file è stato creato da Passwordlisted 0.3 o da una versione precedente, in un formato che questa versione non legge più. Scarica di nuovo il database.",
+  "Welcome_Outdated": "Il database su questo computer è stato creato da Passwordlisted 0.3 o da una versione precedente, in un formato che questa versione non legge più: va scaricato di nuovo.",
   "Import_Done": "Database importato.",
   "Export_Done": "Database esportato. Copialo sull'altro computer e importalo dalla schermata di benvenuto.",
   "FileType_Database": "Database Passwordlisted",

@@ -41,6 +41,9 @@ public partial class WelcomeViewModel : ViewModelBase
 
     public bool HasPartial => _shell.Db.HasPartialDownload;
 
+    /// <summary>A database from 0.3 or earlier is on disk: say why it has to be downloaded again.</summary>
+    public bool HasOutdatedDatabase => _shell.Db.HasOutdatedDatabase;
+
     public string DownloadButtonText => HasPartial ? Loc.Instance["Welcome_Resume"] : Loc.Instance["Welcome_Download"];
     public string Step1Text => Loc.Instance.Format("Welcome_Step1_Text", DatabaseService.DownloadGigabytes);
 
@@ -63,6 +66,6 @@ public partial class WelcomeViewModel : ViewModelBase
         if (path is null) return;
         var error = await _shell.Db.ImportAsync(path);
         if (error is null) _shell.ShowCheck();
-        else Error = Loc.Instance["Import_Invalid"];
+        else Error = DatabaseService.InvalidFileText(path);
     }
 }

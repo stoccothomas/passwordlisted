@@ -148,7 +148,7 @@ public partial class SettingsViewModel : ViewModelBase
         var path = await UiServices.PickDatabaseToOpenAsync();
         if (path is null) return;
         var error = await _shell.Db.ImportAsync(path);
-        Message = error is null ? Loc.Instance["Import_Done"] : Loc.Instance["Import_Invalid"];
+        Message = error is null ? Loc.Instance["Import_Done"] : DatabaseService.InvalidFileText(path);
         OnPropertyChanged(nameof(DatabaseText));
     }
 
@@ -197,7 +197,7 @@ public partial class SettingsViewModel : ViewModelBase
         var path = await UiServices.PickDatabaseToOpenAsync("Picker_UseExisting");
         if (path is null) return;
         var error = _shell.Db.UseExistingDatabase(path, _shell.Settings);
-        LocationMessage = error is null ? Loc.Instance["Settings_Location_Using"] : Loc.Instance["Import_Invalid"];
+        LocationMessage = error is null ? Loc.Instance["Settings_Location_Using"] : DatabaseService.InvalidFileText(path);
     }
 
     [RelayCommand]

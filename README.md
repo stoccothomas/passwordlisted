@@ -39,7 +39,7 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 - Two editions of the database:
   - **Complete**: every leaked password, about 2 billion, about **5.9 GB** on disk;
   - **Essential**: passwords seen at least 10 times, about **1.5 GB**. Command line only (`passwordlisted download --essential`); the app downloads the complete one.
-  Both need about **43 GB** of download, once.
+  Both need about **34 GB** of download, once.
 - Resumable download: pause, close, continue later. An update deletes the old database first, so it never needs space for two copies.
 - Updates only when you ask. "Check for updates at startup" is off by default.
 - Export the database to a USB drive and import it on a computer that never goes online.
@@ -51,7 +51,7 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
   who controls the download swap in a modified program.
 - No password, hash or history is ever stored. The password field is wiped when the window is
   minimized, and a pasted password is removed from the clipboard after 30 seconds.
-- Interface in English and Italian; more languages are one JSON file each (`src/Passwordlisted.App/Lang`).
+- Interface in English, Italian and Serbian; more languages are one JSON file each (`src/Passwordlisted.App/Lang`).
 
 ## Command line
 
@@ -100,15 +100,21 @@ released under the GPL too.
 
 1. **Download.** The 2^20 hash ranges of the Pwned Passwords API are downloaded in parallel. Only
    5-character hash prefixes are ever sent, never a password or a full hash.
-2. **Compress.** For each SHA-1 the first 20 bits select a bucket, the next 32 bits are kept as a
+2. **Compress.** The database uses the NTLM hashes of the passwords, the hash Windows and Active
+   Directory store. For each hash the first 20 bits select a bucket, the next 32 bits are kept as a
    fingerprint. Each bucket's sorted fingerprints are stored as Rice-coded gaps: about 22.5 bits per
-   password instead of 160, with no loss compared to the 32-bit fingerprints.
+   password instead of 128, with no loss compared to the 32-bit fingerprints.
 3. **Check.** The password is hashed locally, one bucket (about 5 KB) is read and decoded.
    The chance that a password not in the lists is reported as leaked is about 1 in 2 million.
 4. **Update.** Pwned Passwords has no version number: Passwordlisted compares a random sample of
    buckets with the online data and offers a new download if they differ.
 
 The file format is documented in `src/Passwordlisted.Core/DatabaseFormat.cs`.
+
+Up to version 0.3 the database used SHA-1 hashes. Have I Been Pwned publishes the same passwords in
+both formats; version 0.4 moved to NTLM so that one database can also serve to check the hashes of an
+Active Directory. A database made by 0.3 is not readable by 0.4 and must be downloaded again: the app
+says so and offers the download.
 
 ## Verification
 

@@ -21,7 +21,11 @@ public static class DatabaseFormat
 {
     public const int HeaderSize = 64;
     public const uint Magic = 0x444C5750; // "PWLD"
-    public const uint Version = 2;
+    /// <summary>3: NTLM hashes (0.4 and later). 2: SHA-1 hashes (0.3 and earlier), no longer readable.</summary>
+    public const uint Version = 3;
+    public const uint Sha1Version = 2;
+    public const string OutdatedMessage =
+        "This database was made by Passwordlisted 0.3 or earlier, with a different hash: download it again.";
     public const long IndexSize = (PasswordHash.BucketCount + 1L) * 8;
 
     public sealed record Header(
@@ -50,12 +54,28 @@ public static class DatabaseFormat
         BinaryPrimitives.WriteInt32LittleEndian(buffer[48..], header.MinOccurrences);
     }
 
+    /// <summary>True when the file is a database made by 0.3 or earlier (SHA-1), which must be downloaded again.</summary>
+    public static bool IsSha1Database(string path)
+    {
+        try
+        {
+            using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Span<byte> head = stackalloc byte[8];
+            return f.Read(head) == 8 && BinaryPrimitives.ReadUInt32LittleEndian(head) == Magic &&
+                   BinaryPrimitives.ReadUInt32LittleEndian(head[4..]) == Sha1Version;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     public static Header ReadHeader(ReadOnlySpan<byte> buffer)
     {
         if (buffer.Length < HeaderSize) throw new InvalidDataException("File too short");
         if (BinaryPrimitives.ReadUInt32LittleEndian(buffer) != Magic)
             throw new InvalidDataException("Not a Passwordlisted database");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(buffer[4..]) != Version)
+        var version = BinaryPrimitives.ReadUInt32LittleEndian(buffer[4..]);
+        if (version == Sha1Version)
+            throw new InvalidDataException(OutdatedMessage);
+        if (version != Version)
             throw new InvalidDataException("Unsupported database version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(buffer[32..]) != PasswordHash.PrefixBits ||
             BinaryPrimitives.ReadUInt32LittleEndian(buffer[36..]) != 32)
@@ -72,3 +92,4 @@ public static class DatabaseFormat
         return new Header(created, entries, indexOffset, covered, minOccurrences, complete);
     }
 }
+

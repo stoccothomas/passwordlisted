@@ -3,37 +3,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text;
 using Passwordlisted.Core;
 
 /// <summary>
 /// Compares the offline database with the online Have I Been Pwned range API, password by password.
-/// Ground truth = the online answer for the exact full SHA-1. Only 5-character prefixes go online.
+/// Ground truth = the online answer for the exact full NTLM hash. Only 5-character prefixes go online.
 ///
-/// Word list lines are hashed as raw bytes, exactly as they are in the file: old lists such as
-/// rockyou.txt contain Latin-1 bytes that are not valid UTF-8, and Have I Been Pwned hashed them as-is.
+/// NTLM hashes text (UTF-16), not bytes: word list lines that are not valid UTF-8 (old lists such as
+/// rockyou.txt contain Latin-1 bytes) have no single NTLM hash and are skipped and counted.
 /// With --sample all, every line is checked: hashes are grouped by bucket, each bucket is downloaded
 /// once and decoded once.
 /// </summary>
 internal static class Verifier
 {
-    /// <summary>A hashed password: the full SHA-1 as three integers, no references (14 million of them stay cheap).</summary>
-    private readonly record struct Item(ulong Hi, ulong Mid, uint Lo, bool IsRandom) : IComparable<Item>
+    private const int SuffixLength = 27;
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
+    /// <summary>A hashed password: the full NTLM hash as two integers, no references (14 million of them stay cheap).</summary>
+    private readonly record struct Item(ulong Hi, ulong Lo, bool IsRandom) : IComparable<Item>
     {
         public int Prefix => (int)(Hi >> 44);
         public uint Fingerprint => (uint)(Hi >> 12);
-        public int CompareTo(Item other) => Hi != other.Hi ? Hi.CompareTo(other.Hi) : Mid != other.Mid ? Mid.CompareTo(other.Mid) : Lo.CompareTo(other.Lo);
+        public int CompareTo(Item other) => Hi != other.Hi ? Hi.CompareTo(other.Hi) : Lo.CompareTo(other.Lo);
 
-        /// <summary>The 35 hex characters after the 5-character prefix, as the range API lists them.</summary>
+        /// <summary>The 27 hex characters after the 5-character prefix, as the NTLM range lists them.</summary>
         public string Suffix
         {
             get
             {
-                Span<byte> sha = stackalloc byte[20];
-                System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(sha, Hi);
-                System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(sha[8..], Mid);
-                System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(sha[16..], Lo);
-                return Convert.ToHexString(sha)[5..];
+                Span<byte> hash = stackalloc byte[16];
+                BinaryPrimitives.WriteUInt64BigEndian(hash, Hi);
+                BinaryPrimitives.WriteUInt64BigEndian(hash[8..], Lo);
+                return Convert.ToHexString(hash)[5..];
             }
         }
     }
@@ -56,18 +60,17 @@ internal static class Verifier
         var list = new List<Item>();
         if (wordlist is not null)
         {
-            long totalLines = 0;
-            if (sample == 0)
+            long totalLines = 0, notUtf8 = 0;
+            var lines = sample == 0 ? Lines(wordlist).Select(l => { totalLines++; return l; }) : ReservoirSample(wordlist, sample, out totalLines);
+            foreach (var line in lines)
             {
-                foreach (var line in Lines(wordlist)) { list.Add(ToItem(line, false)); totalLines++; }
+                if (ToItem(line, false) is { } item) list.Add(item);
+                else notUtf8++;
             }
-            else
-            {
-                list.AddRange(ReservoirSample(wordlist, sample, out totalLines).Select(l => ToItem(l, false)));
-            }
-            Console.Error.WriteLine($"word list: {wordlist}: {totalLines:N0} lines, checking {list.Count:N0}");
+            Console.Error.WriteLine($"word list: {wordlist}: {totalLines:N0} lines, checking {list.Count:N0}" +
+                                    (notUtf8 > 0 ? $" ({notUtf8:N0} lines skipped: not valid UTF-8)" : ""));
         }
-        for (var i = 0; i < randomCount; i++) list.Add(ToItem(RandomBytes(16), true));
+        for (var i = 0; i < randomCount; i++) list.Add(ToItem(RandomBytes(16), true)!.Value);
         var items = list.ToArray();
         list = null;
         Array.Sort(items);
@@ -90,7 +93,7 @@ internal static class Verifier
         {
             var prefix = items[run.Start].Prefix;
             var covered = prefix < db.Header.CoveredBuckets;
-            var online = await FetchRange(http, PasswordHash.FormatPrefix(prefix));
+            var online = await FetchRange(http, prefix);
             var local = covered ? db.ReadBucket(prefix) : [];
             for (var k = run.Start; k < run.End; k++)
             {
@@ -136,29 +139,30 @@ internal static class Verifier
         return missed == 0 ? 0 : 1;
     }
 
-    private static Item ToItem(byte[] password, bool isRandom)
+    /// <summary>The NTLM hash of a line, or null when the line is not valid UTF-8.</summary>
+    private static Item? ToItem(byte[] password, bool isRandom)
     {
-        Span<byte> sha = stackalloc byte[20];
-        SHA1.HashData(password, sha);
-        return new Item(
-            System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(sha),
-            System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(sha[8..]),
-            System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(sha[16..]),
-            isRandom);
+        string text;
+        try { text = StrictUtf8.GetString(password); }
+        catch (DecoderFallbackException) { return null; }
+        Span<byte> hash = stackalloc byte[16];
+        PasswordHash.Ntlm(text, hash);
+        return new Item(BinaryPrimitives.ReadUInt64BigEndian(hash), BinaryPrimitives.ReadUInt64BigEndian(hash[8..]), isRandom);
     }
 
-    private static async Task<Dictionary<string, long>> FetchRange(HttpClient http, string prefix)
+    private static async Task<Dictionary<string, long>> FetchRange(HttpClient http, int prefix)
     {
         for (var attempt = 0; ; attempt++)
         {
             try
             {
-                var body = await http.GetStringAsync(PwnedPasswordsRangeSource.BaseUrl + prefix);
+                var body = await http.GetStringAsync(PwnedPasswordsRangeSource.RangeUrl(prefix));
                 var dict = new Dictionary<string, long>(2048);
                 foreach (var line in body.Split('\n'))
                 {
                     var t = line.Trim();
-                    if (t.Length > 36 && t[35] == ':' && long.TryParse(t.AsSpan(36), out var c)) dict[t[..35]] = c;
+                    if (t.Length > SuffixLength + 1 && t[SuffixLength] == ':' && long.TryParse(t.AsSpan(SuffixLength + 1), out var c))
+                        dict[t[..SuffixLength]] = c;
                 }
                 return dict;
             }

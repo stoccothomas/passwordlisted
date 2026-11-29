@@ -18,12 +18,15 @@ public interface IRangeSource
 
 /// <summary>
 /// Pwned Passwords range API by Have I Been Pwned (https://haveibeenpwned.com/Passwords),
-/// data licensed CC BY 4.0. Only the 5-character prefix of a hash bucket is ever sent:
+/// data licensed CC BY 4.0, NTLM hashes. Only the 5-character prefix of a hash bucket is ever sent:
 /// never a password, never a full hash.
 /// </summary>
 public sealed class PwnedPasswordsRangeSource : IRangeSource, IDisposable
 {
     public const string BaseUrl = "https://api.pwnedpasswords.com/range/";
+
+    /// <summary>The NTLM range of a bucket: the same passwords as the SHA-1 ranges, hashed as Windows does.</summary>
+    public static string RangeUrl(int prefix) => BaseUrl + PasswordHash.FormatPrefix(prefix) + "?mode=ntlm";
     private readonly HttpClient _http;
     private readonly bool _ownsClient;
 
@@ -48,7 +51,7 @@ public sealed class PwnedPasswordsRangeSource : IRangeSource, IDisposable
 
     public async Task<(uint[] Fingerprints, long Bytes)> GetBucketAsync(int prefix, int minOccurrences, CancellationToken ct)
     {
-        var url = BaseUrl + PasswordHash.FormatPrefix(prefix);
+        var url = RangeUrl(prefix);
         Exception? last = null;
         for (var attempt = 0; attempt < 6; attempt++)
         {

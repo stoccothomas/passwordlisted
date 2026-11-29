@@ -51,10 +51,40 @@ public sealed class DatabaseBuilder
     }
 
     public string PartialPath => PartialPathFor(_targetPath);
-    private string StatePath => _targetPath + ".partial.state";
+    private string StatePath => StatePathFor(_targetPath);
+
+    /// <summary>
+    /// Resume state layout (little endian): magic, next bucket, total buckets, creation ticks, minimum
+    /// occurrences, then length and count of every bucket. The magic changed with the NTLM database (0.4):
+    /// a download started by an older version is not resumed.
+    /// </summary>
+    public const uint StateMagic = 0x33535750; // "PWS3"
+    public const int StateHeaderSize = 24;
 
     public static string PartialPathFor(string targetPath) => targetPath + ".partial";
-    public static bool HasPartial(string targetPath) => File.Exists(targetPath + ".partial") && File.Exists(targetPath + ".partial.state");
+    public static string StatePathFor(string targetPath) => targetPath + ".partial.state";
+
+    /// <summary>A download that this version can resume.</summary>
+    public static bool HasPartial(string targetPath) =>
+        File.Exists(PartialPathFor(targetPath)) && File.Exists(StatePathFor(targetPath)) && HasCurrentStateMagic(StatePathFor(targetPath));
+
+    /// <summary>Deletes a download left by an older version, which can no longer be resumed.</summary>
+    public static void DeleteOutdatedPartial(string targetPath)
+    {
+        var any = File.Exists(PartialPathFor(targetPath)) || File.Exists(StatePathFor(targetPath));
+        if (any && !HasPartial(targetPath)) DeletePartial(targetPath);
+    }
+
+    private static bool HasCurrentStateMagic(string statePath)
+    {
+        try
+        {
+            using var f = new FileStream(statePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Span<byte> head = stackalloc byte[4];
+            return f.Read(head) == 4 && BinaryPrimitives.ReadUInt32LittleEndian(head) == StateMagic;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
 
     /// <summary>Approximate size of a finished database (November 2026 data, plus 15% for growth).</summary>
     public static long EstimatedDatabaseBytes(int minOccurrences, int buckets = PasswordHash.BucketCount)
@@ -92,8 +122,8 @@ public sealed class DatabaseBuilder
 
     public static void DeletePartial(string targetPath)
     {
-        TryDelete(targetPath + ".partial");
-        TryDelete(targetPath + ".partial.state");
+        TryDelete(PartialPathFor(targetPath));
+        TryDelete(StatePathFor(targetPath));
     }
 
     public async Task BuildAsync(IProgress<BuildProgress>? progress, CancellationToken ct)
@@ -213,17 +243,17 @@ public sealed class DatabaseBuilder
         {
             var bytes = File.ReadAllBytes(StatePath);
             var n = lengths.Length;
-            if (bytes.Length != 20 + n * 8) return Restart();
-            var next = BinaryPrimitives.ReadInt32LittleEndian(bytes);
-            var total = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4));
-            var created = new DateTime(BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(8)), DateTimeKind.Utc);
-            var minOcc = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(16));
+            if (bytes.Length != StateHeaderSize + n * 8 || BinaryPrimitives.ReadUInt32LittleEndian(bytes) != StateMagic) return Restart();
+            var next = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4));
+            var total = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
+            var created = new DateTime(BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(12)), DateTimeKind.Utc);
+            var minOcc = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(20));
             if (total != n || next < 0 || next > n || minOcc != _minOccurrences) return Restart();
             long dataBytes = 0;
             for (var i = 0; i < n; i++)
             {
-                lengths[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(20 + i * 8));
-                counts[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(24 + i * 8));
+                lengths[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(StateHeaderSize + i * 8));
+                counts[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(StateHeaderSize + 4 + i * 8));
                 if (i < next) dataBytes += lengths[i];
             }
             if (new FileInfo(PartialPath).Length < DatabaseFormat.HeaderSize + dataBytes) return Restart();
@@ -247,15 +277,16 @@ public sealed class DatabaseBuilder
 
     private void SaveResumeState(int[] lengths, int[] counts, int nextBucket, DateTime createdUtc)
     {
-        var bytes = new byte[20 + lengths.Length * 8];
-        BinaryPrimitives.WriteInt32LittleEndian(bytes, nextBucket);
-        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), lengths.Length);
-        BinaryPrimitives.WriteInt64LittleEndian(bytes.AsSpan(8), createdUtc.Ticks);
-        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(16), _minOccurrences);
+        var bytes = new byte[StateHeaderSize + lengths.Length * 8];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes, StateMagic);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), nextBucket);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8), lengths.Length);
+        BinaryPrimitives.WriteInt64LittleEndian(bytes.AsSpan(12), createdUtc.Ticks);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(20), _minOccurrences);
         for (var i = 0; i < lengths.Length; i++)
         {
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(20 + i * 8), lengths[i]);
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(24 + i * 8), counts[i]);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(StateHeaderSize + i * 8), lengths[i]);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(StateHeaderSize + 4 + i * 8), counts[i]);
         }
         var tmp = StatePath + ".tmp";
         File.WriteAllBytes(tmp, bytes);

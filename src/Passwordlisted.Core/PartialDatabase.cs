@@ -46,13 +46,13 @@ public static class PartialDatabase
     /// <summary>Passwords already downloaded, or null when there is no partial download.</summary>
     public static long? DownloadedEntries(string targetPath)
     {
-        var statePath = targetPath + ".partial.state";
+        var statePath = DatabaseBuilder.StatePathFor(targetPath);
         if (!TryReadState(targetPath, out var next, out _, out _)) return null;
         try
         {
             var bytes = File.ReadAllBytes(statePath);
             long sum = 0;
-            for (var i = 0; i < next; i++) sum += BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(24 + i * 8));
+            for (var i = 0; i < next; i++) sum += BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(DatabaseBuilder.StateHeaderSize + 4 + i * 8));
             return sum;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
@@ -63,17 +63,18 @@ public static class PartialDatabase
         next = 0;
         total = 0;
         lengths = [];
-        var statePath = targetPath + ".partial.state";
+        var statePath = DatabaseBuilder.StatePathFor(targetPath);
         if (!File.Exists(statePath) || !File.Exists(DatabaseBuilder.PartialPathFor(targetPath))) return false;
         byte[] bytes;
         try { bytes = File.ReadAllBytes(statePath); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
-        if (bytes.Length < 20) return false;
-        next = BinaryPrimitives.ReadInt32LittleEndian(bytes);
-        total = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4));
-        if (total < 1 || bytes.Length != 20 + total * 8 || next < 0 || next > total) return false;
+        const int h = DatabaseBuilder.StateHeaderSize;
+        if (bytes.Length < h || BinaryPrimitives.ReadUInt32LittleEndian(bytes) != DatabaseBuilder.StateMagic) return false;
+        next = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4));
+        total = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
+        if (total < 1 || bytes.Length != h + (long)total * 8 || next < 0 || next > total) return false;
         lengths = new int[next];
-        for (var i = 0; i < next; i++) lengths[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(20 + i * 8));
+        for (var i = 0; i < next; i++) lengths[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(h + i * 8));
         return true;
     }
 }

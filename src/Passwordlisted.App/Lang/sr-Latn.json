@@ -113,6 +113,8 @@
   "Settings_LicenseLink": "Tekst licence",
   "Error_DiskSpace": "Nema dovoljno prostora na disku: potrebno je oko {0:0.0} GB, slobodno je {1:0.0} GB. Oslobodite prostor, pa pokušajte ponovo.",
   "Import_Invalid": "Ova datoteka nije kompletna Passwordlisted baza podataka.",
+  "Database_Outdated": "Ovu datoteku je napravio Passwordlisted 0.3 ili stariji, u formatu koji ova verzija više ne čita: bazu podataka treba ponovo preuzeti.",
+  "Welcome_Outdated": "Bazu podataka na ovom računaru je napravio Passwordlisted 0.3 ili stariji, u formatu koji ova verzija više ne čita: treba je ponovo preuzeti.",
   "Import_Done": "Baza podataka je uvezena.",
   "Export_Done": "Baza podataka je izvezena. Kopirajte je na drugi računar i uvezite je sa početnog ekrana.",
   "FileType_Database": "Passwordlisted baza podataka",

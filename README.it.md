@@ -28,11 +28,13 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
 
 ## In breve
 
-- Programma per Windows, macOS e Linux, con interfaccia in inglese e italiano.
+- Programma per Windows, macOS e Linux, con interfaccia in inglese, italiano e serbo.
 - Riga di comando per gli script: `echo 'Rovigo2024!' | passwordlisted check`.
 - Database di [Pwned Passwords](https://haveibeenpwned.com/Passwords) (Have I Been Pwned, licenza
   CC BY 4.0) scaricato una volta e compresso: circa 5,9 GB in versione completa, 1,5 GB in
-  versione essenziale. Il download è di circa 43 GB, una volta sola.
+  versione essenziale. Il download è di circa 34 GB, una volta sola.
+- Dalla versione 0.4 il database usa le impronte NTLM, le stesse che conservano Windows e Active
+  Directory. Il database scaricato con la 0.3 va scaricato di nuovo.
 - Internet solo quando lo chiedi tu: primo download e aggiornamenti.
 - Database anche in una cartella di rete: un computer lo scarica e lo aggiorna, gli altri lo
   leggono da lì.

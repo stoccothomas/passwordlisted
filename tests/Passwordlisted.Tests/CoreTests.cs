@@ -56,19 +56,63 @@ internal sealed class FakeRangeSource : IRangeSource
 
 public class PasswordHashTests
 {
-    [Fact]
-    public void Splits_sha1_into_prefix_and_fingerprint()
+    [Theory]
+    // RFC 1320, appendix A.5
+    [InlineData("", "31D6CFE0D16AE931B73C59D7E0C089C0")]
+    [InlineData("a", "BDE52CB31DE33E46245E05FBDBD6FB24")]
+    [InlineData("abc", "A448017AAF21D8525FC10AE87AA6729D")]
+    [InlineData("message digest", "D9130A8164549FE818874806E1C7014B")]
+    [InlineData("abcdefghijklmnopqrstuvwxyz", "D79E1C308AA5BBCDEEA8ED63DF412DA9")]
+    [InlineData("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", "043F8582F241DB351CE627E153E7F0E4")]
+    [InlineData("12345678901234567890123456789012345678901234567890123456789012345678901234567890", "E33B4DDC9C38F2199C3E7B164FCC0536")]
+    public void Md4_matches_rfc_test_vectors(string input, string expected)
     {
-        // SHA-1("password") = 5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8
+        var hash = new byte[16];
+        Md4.HashData(Encoding.ASCII.GetBytes(input), hash);
+        Assert.Equal(expected, Convert.ToHexString(hash));
+    }
+
+    [Fact]
+    public void Md4_handles_every_padding_length()
+    {
+        // Lengths around the 56- and 64-byte block boundaries must not throw and must all differ.
+        var seen = new HashSet<string>();
+        var hash = new byte[16];
+        for (var n = 0; n <= 200; n++)
+        {
+            Md4.HashData(new byte[n], hash);
+            Assert.True(seen.Add(Convert.ToHexString(hash)));
+        }
+    }
+
+    [Fact]
+    public void Splits_ntlm_into_prefix_and_fingerprint()
+    {
+        // NTLM("password") = 8846F7EAEE8FB117AD06BDD830B7586C
         var h = PasswordHash.FromPassword("password");
-        Assert.Equal("5BAA6", h.PrefixHex);
-        Assert.Equal(0x1E4C9B93u, h.Fingerprint);
+        Assert.Equal("8846F", h.PrefixHex);
+        Assert.Equal(0x7EAEE8FBu, h.Fingerprint);
+    }
+
+    [Theory]
+    // Hashes listed by the Pwned Passwords NTLM range API (checked on 29 November 2026).
+    [InlineData("password", "8846F7EAEE8FB117AD06BDD830B7586C")]
+    [InlineData("Gonçalves", "CEF198099D37F92B1ECC8F762D1653A7")]
+    [InlineData("Пароль123", "D94170C841C202D8A662C7855DA40BEA")]
+    [InlineData("contraseña", "305A42A96D4DF77C1F0434F63A28239A")]
+    public void Ntlm_matches_have_i_been_pwned(string password, string expected)
+    {
+        var hash = new byte[16];
+        PasswordHash.Ntlm(password, hash);
+        Assert.Equal(expected, Convert.ToHexString(hash));
     }
 
     [Fact]
     public void Fingerprint_from_range_suffix_matches_hash()
     {
-        var full = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes("Rovigo2024!")));
+        var bytes = new byte[16];
+        PasswordHash.Ntlm("Rovigo2024!", bytes);
+        var full = Convert.ToHexString(bytes);
         var h = PasswordHash.FromPassword("Rovigo2024!");
         Assert.Equal(full[..5], h.PrefixHex);
         Assert.Equal(h.Fingerprint, PasswordHash.FingerprintFromSuffix(full[5..]));
@@ -135,7 +179,10 @@ public class DatabaseTests : IDisposable
 
         using var db = LeakDatabase.Open(DbPath);
         foreach (var pw in Leaked) Assert.Equal(LookupResult.Found, db.Check(pw));
-        Assert.Equal(LookupResult.NotFound, db.Check("correct horse battery staple 9!"));
+        // A password that is not leaked, in a bucket the test database covers.
+        var other = Enumerable.Range(0, 1000).Select(i => "correct horse battery staple " + i)
+            .First(p => PasswordHash.FromPassword(p).Prefix < buckets);
+        Assert.Equal(LookupResult.NotFound, db.Check(other));
         Assert.False(File.Exists(DbPath + ".partial"));
     }
 
@@ -145,7 +192,7 @@ public class DatabaseTests : IDisposable
         var source = new FakeRangeSource(16, [], fillerPerBucket: 5);
         await new DatabaseBuilder(source, DbPath, 16).BuildAsync(null, default);
         using var db = LeakDatabase.Open(DbPath);
-        var h = PasswordHash.FromPassword("password"); // prefix 5BAA6, far beyond 16
+        var h = PasswordHash.FromPassword("password"); // prefix 8846F, far beyond 16
         Assert.Equal(LookupResult.NotCovered, db.Check(h));
     }
 
@@ -207,6 +254,36 @@ public class DatabaseTests : IDisposable
 
         File.WriteAllText(DbPath, "not a database");
         Assert.False(LeakDatabase.TryValidate(DbPath, out _));
+    }
+
+    [Fact]
+    public async Task Sha1_database_and_download_from_0_3_are_recognised_and_not_used()
+    {
+        var source = new FakeRangeSource(8, [], fillerPerBucket: 3);
+        await new DatabaseBuilder(source, DbPath, 8).BuildAsync(null, default);
+        Assert.False(DatabaseFormat.IsSha1Database(DbPath));
+
+        // Same file with the 0.3 version number.
+        var bytes = File.ReadAllBytes(DbPath);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), DatabaseFormat.Sha1Version);
+        File.WriteAllBytes(DbPath, bytes);
+        Assert.True(DatabaseFormat.IsSha1Database(DbPath));
+        Assert.Equal(DatabaseFormat.OutdatedMessage, Assert.Throws<InvalidDataException>(() => LeakDatabase.Open(DbPath)).Message);
+        Assert.False(LeakDatabase.TryValidate(DbPath, out _));
+
+        // A 0.3 resume state (no magic, 20-byte header) is neither resumed nor read.
+        const int buckets = 100;
+        var target = Path.Combine(_dir, "old.pwld");
+        File.WriteAllBytes(DatabaseBuilder.PartialPathFor(target), new byte[DatabaseFormat.HeaderSize + 1000]);
+        var state = new byte[20 + buckets * 8];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(state, 50);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(state.AsSpan(4), buckets);
+        File.WriteAllBytes(DatabaseBuilder.StatePathFor(target), state);
+        Assert.False(DatabaseBuilder.HasPartial(target));
+        Assert.Null(PartialDatabase.CoveredFraction(target));
+        DatabaseBuilder.DeleteOutdatedPartial(target);
+        Assert.False(File.Exists(DatabaseBuilder.PartialPathFor(target)));
+        Assert.False(File.Exists(DatabaseBuilder.StatePathFor(target)));
     }
 
     [Fact]
