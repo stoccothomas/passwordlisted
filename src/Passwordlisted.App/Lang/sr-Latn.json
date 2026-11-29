@@ -161,7 +161,7 @@
   "Missing_Length": "najmanje {0} znakova",
   "Missing_LastJoiner": " i ",
   "Check_NotFound_Text": "Nijedna lista ukradenih lozinki je ne sadrži.",
-  "Strength_Title": "Jačina",
+  "Strength_Title": "Pravila iz 2025.",
   "Strength_Weak": "Slaba",
   "Strength_Fair": "Osrednja",
   "Strength_Strong": "Jaka",
@@ -171,7 +171,7 @@
   "Pattern_Keyboard": "Sadrži susedne tastere, kao qwerty ili asdf.",
   "Pattern_Repeat": "Ponavlja iste znakove, kao aaa ili 123123.",
   "Pattern_Date": "Sadrži godinu ili datum, među prvim pokušajima napadača.",
-  "Strength_Subtitle": "Aktuelna pravila (NIST 2025): važna je dužina",
+  "Strength_Subtitle": "NIST SP 800-63B-4: važna je dužina, a ne vrsta znakova",
   "Strength_NoPatterns": "Bez nizova, datuma i ponavljanja",
   "Strength_TooShort": "Ima {0} znakova: potrebno je najmanje {1}. Rečenicu od nekoliko reči je lako zapamtiti, a teško pogoditi.",
   "Strength_TooShortWithoutPatterns": "Bez predvidljivih delova ostaje {0} znakova: potrebno je najmanje {1}.",
@@ -179,10 +179,10 @@
   "Strength_AllGoodCheckLeak": "Dugačka i bez predvidljivih delova. Pritisnite Proveri da saznate da li je procurela.",
   "Strength_Lowercase": "Mala slova",
   "Missing_Lowercase": "mala slova",
-  "OldRules_Title": "Stara pravila",
-  "OldRules_Subtitle": "Mnogi sajtovi i sistemi i dalje traže velika i mala slova, brojeve i simbole",
+  "OldRules_Title": "Pravila iz 2004.",
+  "OldRules_Subtitle": "NIST SP 800-63: velika i mala slova, brojevi i simboli. Mnogi sistemi ih i dalje traže",
   "OldRules_Accepted": "Prihvaćena",
   "OldRules_Missing_Short": "Nije prihvaćena",
   "OldRules_AcceptedText": "Odgovara i sistemima koji traže velika i mala slova, brojeve i simbole.",
-  "OldRules_MissingText": "Sistem sa starim pravilima bi je odbio: nedostaju joj {0}. To je ne čini slabijom, važno je samo ako sistem to traži."
+  "OldRules_MissingText": "Sistem sa pravilima iz 2004. bi je odbio: nedostaju joj {0}. To je ne čini slabijom, važno je samo ako sistem to traži."
 }

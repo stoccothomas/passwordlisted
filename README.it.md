@@ -30,11 +30,12 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
 
 - Programma per Windows, macOS e Linux, con interfaccia in inglese, italiano e serbo.
 - Controllo della robustezza mentre scrivi la password, separato da quello delle liste rubate, in due riquadri:
-  - **regole attuali** ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), 2025):
+  - **regole 2025** ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), luglio 2025):
     debole, discreta o robusta in base alla lunghezza, almeno 15 caratteri senza contare sequenze
     (abcd, 123), tasti vicini (qwerty), ripetizioni e date. Una password trapelata è debole, anche
     con qualche ritocco (`Password2024!`, `P@ssw0rd`): le varianti si cercano nello stesso database;
-  - **regole vecchie**, chieste ancora da molti sistemi: maiuscole, minuscole, numeri, simboli,
+  - **regole 2004** ([NIST SP 800-63](https://csrc.nist.gov/pubs/sp/800/63/upd1/final), settembre 2004,
+    appendice A), chieste ancora da molti sistemi: maiuscole, minuscole, numeri, simboli,
     8 caratteri. Non misurano la robustezza: dicono solo se quei sistemi la accetteranno.
 - Riga di comando per gli script: `echo 'Rovigo2024!' | passwordlisted check`.
 - Database di [Pwned Passwords](https://haveibeenpwned.com/Passwords) (Have I Been Pwned, licenza

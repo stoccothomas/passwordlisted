@@ -216,7 +216,7 @@
              that still asks for uppercase letters, digits and symbols will accept it. -->
         <Border Classes="diag" IsVisible="{Binding HasPassword}">
           <StackPanel Spacing="12" Margin="20,16,20,18">
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
               <StackPanel Spacing="2">
                 <TextBlock Text="{l:T Strength_Title}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
                 <TextBlock Text="{l:T Strength_Subtitle}" Classes="small"/>
@@ -254,7 +254,7 @@
 
         <Border Classes="diag" IsVisible="{Binding HasPassword}">
           <StackPanel Spacing="12" Margin="20,16,20,18">
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
               <StackPanel Spacing="2">
                 <TextBlock Text="{l:T OldRules_Title}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
                 <TextBlock Text="{l:T OldRules_Subtitle}" Classes="small" TextWrapping="Wrap"/>

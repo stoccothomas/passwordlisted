@@ -161,7 +161,7 @@
   "Missing_Length": "almeno {0} caratteri",
   "Missing_LastJoiner": " e ",
   "Check_NotFound_Text": "Nessuna delle liste di password rubate la contiene.",
-  "Strength_Title": "Robustezza",
+  "Strength_Title": "Regole 2025",
   "Strength_Weak": "Debole",
   "Strength_Fair": "Discreta",
   "Strength_Strong": "Robusta",
@@ -171,7 +171,7 @@
   "Pattern_Keyboard": "Contiene tasti vicini sulla tastiera, come qwerty o asdf.",
   "Pattern_Repeat": "Ripete gli stessi caratteri, come aaa o 123123.",
   "Pattern_Date": "Contiene un anno o una data, fra i primi tentativi di chi attacca.",
-  "Strength_Subtitle": "Regole attuali (NIST 2025): conta la lunghezza",
+  "Strength_Subtitle": "NIST SP 800-63B-4: conta la lunghezza, non il tipo di caratteri",
   "Strength_NoPatterns": "Niente sequenze, date o ripetizioni",
   "Strength_TooShort": "Ha {0} caratteri: ne servono almeno {1}. Una frase di più parole si ricorda facilmente ed è difficile da indovinare.",
   "Strength_TooShortWithoutPatterns": "Senza le parti prevedibili restano {0} caratteri: ne servono almeno {1}.",
@@ -179,10 +179,10 @@
   "Strength_AllGoodCheckLeak": "Lunga e senza parti prevedibili. Premi Controlla per sapere se è trapelata.",
   "Strength_Lowercase": "Minuscole",
   "Missing_Lowercase": "lettere minuscole",
-  "OldRules_Title": "Regole vecchie",
-  "OldRules_Subtitle": "Molti siti e sistemi chiedono ancora maiuscole, minuscole, numeri e simboli",
+  "OldRules_Title": "Regole 2004",
+  "OldRules_Subtitle": "NIST SP 800-63: maiuscole, minuscole, numeri e simboli. Molti sistemi le chiedono ancora",
   "OldRules_Accepted": "Accettata",
   "OldRules_Missing_Short": "Non accettata",
   "OldRules_AcceptedText": "Va bene anche per i sistemi che chiedono maiuscole, minuscole, numeri e simboli.",
-  "OldRules_MissingText": "Un sistema con le regole vecchie la rifiuterebbe: mancano {0}. Non la rende più debole, conta solo se il sistema lo chiede."
+  "OldRules_MissingText": "Un sistema con le regole del 2004 la rifiuterebbe: mancano {0}. Non la rende più debole, conta solo se il sistema lo chiede."
 }

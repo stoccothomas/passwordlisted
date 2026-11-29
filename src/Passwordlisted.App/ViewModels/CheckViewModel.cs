@@ -68,9 +68,9 @@ public partial class CheckViewModel : ViewModelBase
     public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", Download.PercentText); // same figure as the bar
 
     // Strength, the second purpose of the screen, in two panels apart from the leak result.
-    // Current rules (NIST SP 800-63B-4, 2025): length, at least 15 characters once the predictable pieces
+    // 2025 rules (NIST SP 800-63B-4, July 2025): length, at least 15 characters once the predictable pieces
     // (sequences, keyboard runs, repeats, dates) are left out, and not leaked, not even with a few changes.
-    // Old rules, still enforced by many systems: uppercase and lowercase letters, digits, symbols, 8 characters.
+    // 2004 rules (NIST SP 800-63, September 2004, Appendix A), still enforced by many systems: uppercase and lowercase letters, digits, symbols, 8 characters.
     // They are no measure of strength: the panel only says whether such a system will accept the password.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPassword), nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong), nameof(StrengthVerdict), nameof(StrengthAdvice),
