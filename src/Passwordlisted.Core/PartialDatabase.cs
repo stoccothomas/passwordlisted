@@ -37,7 +37,13 @@ public static class PartialDatabase
         return RiceCoding.Contains(blob, hash.Fingerprint) ? LookupResult.Found : LookupResult.NotFound;
     }
 
-    public static LookupResult? Check(string targetPath, string password) => Check(targetPath, PasswordHash.FromPassword(password));
+    /// <summary>Checks a password, with the same double lookup as <see cref="LeakDatabase.Check(string)"/>.</summary>
+    public static LookupResult? Check(string targetPath, string password)
+    {
+        var result = Check(targetPath, PasswordHash.FromPassword(password));
+        if (result is null or LookupResult.Found || PasswordHash.Utf8ReadAsWindows1252(password) is not { } form) return result;
+        return Check(targetPath, PasswordHash.FromPassword(form)) is { } second ? LeakDatabase.Either(result.Value, second) : null;
+    }
 
     /// <summary>Fraction of the buckets already usable, or null when there is no partial download.</summary>
     public static double? CoveredFraction(string targetPath) =>

@@ -41,6 +41,37 @@ public readonly record struct PasswordHash(int Prefix, uint Fingerprint)
         CryptographicOperations.ZeroMemory(bytes);
     }
 
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
+    // Windows-1252, bytes 0x80 to 0x9F. The five bytes the code page leaves undefined
+    // (81, 8D, 8F, 90, 9D) become the control character with the same number, as Windows does.
+    private const string Windows1252High =
+        "\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F" +
+        "\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178";
+
+    /// <summary>
+    /// The password as it reads when its UTF-8 bytes are taken for Windows-1252 text
+    /// ("kuddüs" becomes "kuddÃ¼s"), or null when the password is plain ASCII and the two are the same.
+    /// In the NTLM list of Pwned Passwords many passwords with accented or non-Latin letters are
+    /// found only under the hash of this form, while the SHA-1 list has the hash of the password as
+    /// typed (see the README): a check of the password's own NTLM hash alone reports them as not found.
+    /// </summary>
+    public static string? Utf8ReadAsWindows1252(string password)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        if (Ascii.IsValid(password)) return null;
+        byte[] utf8;
+        try { utf8 = StrictUtf8.GetBytes(password); }
+        catch (EncoderFallbackException) { return null; } // unpaired surrogate: the text has no UTF-8 bytes
+        var form = string.Create(utf8.Length, utf8, static (chars, bytes) =>
+        {
+            for (var i = 0; i < bytes.Length; i++)
+                chars[i] = bytes[i] is >= 0x80 and <= 0x9F ? Windows1252High[bytes[i] - 0x80] : (char)bytes[i];
+        });
+        CryptographicOperations.ZeroMemory(utf8);
+        return form;
+    }
+
     public static PasswordHash FromHash(ReadOnlySpan<byte> hash)
     {
         if (hash.Length < 7) throw new ArgumentException("Hash too short", nameof(hash));

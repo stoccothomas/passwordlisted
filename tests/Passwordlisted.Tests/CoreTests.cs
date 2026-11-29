@@ -107,6 +107,84 @@ public class PasswordHashTests
         Assert.Equal(expected, Convert.ToHexString(hash));
     }
 
+    [Theory]
+    // UTF-8 bytes read as Windows-1252: C3 BC, C3 A0, E2 82 AC, and C3 81 (0x81 is undefined in the
+    // code page and stays the control character U+0081).
+    [InlineData("kuddüs198485", "kuddÃ¼s198485")]
+    [InlineData("città", "cittÃ\u00A0")]
+    [InlineData("100€", "100â‚¬")]
+    [InlineData("Ángel", "Ã\u0081ngel")]
+    [InlineData("пароль", "Ð¿Ð°Ñ€Ð¾Ð»ÑŒ")]
+    public void Utf8_read_as_windows_1252_maps_each_byte_to_a_character(string password, string expected)
+    {
+        Assert.Equal(expected, PasswordHash.Utf8ReadAsWindows1252(password));
+    }
+
+    [Fact]
+    public void Utf8_read_as_windows_1252_keeps_every_continuation_byte_distinct()
+    {
+        // Every UTF-8 lead and continuation byte goes through the table: the result must turn back
+        // into the same bytes when each character is mapped to its Windows-1252 byte.
+        var back = new Dictionary<char, byte>();
+        for (var b = 0x80; b <= 0xFF; b++)
+        {
+            var form = PasswordHash.Utf8ReadAsWindows1252("a" + (char)b)!; // U+0080..U+00FF: bytes C2/C3 + 80..BF
+            Assert.Equal(3, form.Length);
+            back[form[2]] = Encoding.UTF8.GetBytes(((char)b).ToString())[1];
+        }
+        Assert.Equal(64, back.Count); // 64 different continuation bytes, 64 different characters
+        Assert.Equal(0x20AC, PasswordHash.Utf8ReadAsWindows1252("\u0080")![1]); // C2 80 -> Â €
+    }
+
+    [Fact]
+    public void Utf8_read_as_windows_1252_is_null_when_there_is_nothing_to_look_up()
+    {
+        Assert.Null(PasswordHash.Utf8ReadAsWindows1252("Rovigo2024!"));
+        Assert.Null(PasswordHash.Utf8ReadAsWindows1252(""));
+        Assert.Null(PasswordHash.Utf8ReadAsWindows1252("abc\uD83D")); // unpaired surrogate: no UTF-8 bytes
+    }
+
+    [Fact]
+    public void Utf8_read_as_windows_1252_has_the_hash_listed_by_have_i_been_pwned()
+    {
+        // Checked on 29 November 2026: the NTLM range API lists the second hash and not the first,
+        // while the SHA-1 range API lists the SHA-1 of the password as typed.
+        var hash = new byte[16];
+        PasswordHash.Ntlm("kuddüs198485", hash);
+        Assert.Equal("1D1EC1CEBA98E91DF2ED534CDF8F447F", Convert.ToHexString(hash));
+        PasswordHash.Ntlm(PasswordHash.Utf8ReadAsWindows1252("kuddüs198485")!, hash);
+        Assert.Equal("81B18336E12676FC38DAD6277E2B43BC", Convert.ToHexString(hash));
+    }
+
+    [Theory]
+    [InlineData("mario.rossi:1105:NO LM-HASH**********************:8846F7EAEE8FB117AD06BDD830B7586C:::", "mario.rossi")]
+    [InlineData("mario.rossi:8846f7eaee8fb117ad06bdd830b7586c", "mario.rossi")]
+    [InlineData("mario.rossi:$NT$8846F7EAEE8FB117AD06BDD830B7586C", "mario.rossi")]
+    [InlineData("  8846F7EAEE8FB117AD06BDD830B7586C\r", "")]
+    public void Account_hash_lines_are_read_in_the_dsinternals_formats(string line, string account)
+    {
+        var parsed = AccountHash.Parse(line);
+        Assert.Equal(AccountHashKind.Hash, parsed.Kind);
+        Assert.Equal(account, parsed.Account);
+        Assert.Equal(PasswordHash.FromPassword("password"), parsed.ToPasswordHash());
+        Assert.False(parsed.IsEmptyPassword);
+    }
+
+    [Fact]
+    public void Account_hash_lines_without_a_usable_hash_are_told_apart()
+    {
+        Assert.Equal(AccountHashKind.NoHash, AccountHash.Parse("guest:501:NO LM-HASH**********************:NO NT-HASH**********************:::").Kind);
+        Assert.Equal(AccountHashKind.NoHash, AccountHash.Parse("guest:").Kind);
+        Assert.Equal(AccountHashKind.Invalid, AccountHash.Parse("SamAccountName: guest").Kind);
+        Assert.Equal(AccountHashKind.Invalid, AccountHash.Parse("guest:501:8846F7EAEE8FB117AD06BDD830B7586C").Kind);
+        Assert.Equal(AccountHashKind.Invalid, AccountHash.Parse("guest:8846F7EAEE8FB117AD06BDD830B7586").Kind);
+        Assert.Equal(AccountHashKind.Invalid, AccountHash.Parse("guest:8846F7EAEE8FB117AD06BDD830B7586Z").Kind);
+        Assert.True(AccountHash.Parse("admin:500:NO LM-HASH**********************:31D6CFE0D16AE931B73C59D7E0C089C0:::").IsEmptyPassword);
+        var empty = new byte[16];
+        PasswordHash.Ntlm("", empty);
+        Assert.Equal(PasswordHash.FromHash(empty), AccountHash.Parse("31D6CFE0D16AE931B73C59D7E0C089C0").ToPasswordHash());
+    }
+
     [Fact]
     public void Fingerprint_from_range_suffix_matches_hash()
     {
@@ -187,6 +265,85 @@ public class DatabaseTests : IDisposable
     }
 
     [Fact]
+    public async Task Password_listed_only_in_its_windows_1252_form_is_found()
+    {
+        const string typed = "kuddüs198485";
+        var listed = PasswordHash.Utf8ReadAsWindows1252(typed)!;
+        var right = PasswordHash.FromPassword(typed);       // prefix 1D1EC
+        var wrong = PasswordHash.FromPassword(listed);      // prefix 81B18
+        Assert.True(right.Prefix < wrong.Prefix);
+
+        var buckets = wrong.Prefix + 1;
+        await new DatabaseBuilder(new FakeRangeSource(buckets, [listed], fillerPerBucket: 2), DbPath, buckets) { BatchSize = 50_000 }.BuildAsync(null, default);
+        using (var db = LeakDatabase.Open(DbPath))
+        {
+            Assert.Equal(LookupResult.NotFound, db.Check(right)); // a hash is looked up as it is
+            Assert.Equal(LookupResult.Found, db.Check(typed));
+            Assert.Equal(LookupResult.Found, db.Check(listed));
+            // Not listed in either form, both buckets covered by the test database.
+            var other = Enumerable.Range(0, 1000).Select(i => "kuddüs" + i).First(p =>
+                PasswordHash.FromPassword(p).Prefix < buckets && PasswordHash.FromPassword(PasswordHash.Utf8ReadAsWindows1252(p)!).Prefix < buckets);
+            Assert.Equal(LookupResult.NotFound, db.Check(other));
+        }
+
+        // A test database that stops before the second bucket cannot say "not found".
+        var shorter = Path.Combine(_dir, "short.pwld");
+        await new DatabaseBuilder(new FakeRangeSource(right.Prefix + 1, [], fillerPerBucket: 2), shorter, right.Prefix + 1) { BatchSize = 50_000 }.BuildAsync(null, default);
+        using var partial = LeakDatabase.Open(shorter);
+        Assert.Equal(LookupResult.NotFound, partial.Check(right));
+        Assert.Equal(LookupResult.NotCovered, partial.Check(typed));
+    }
+
+    [Fact]
+    public async Task Account_audit_checks_hashes_and_groups_equal_ones()
+    {
+        var buckets = CoveringBuckets();
+        await new DatabaseBuilder(new FakeRangeSource(buckets, Leaked, fillerPerBucket: 2), DbPath, buckets) { BatchSize = 50_000 }.BuildAsync(null, default);
+        using var db = LeakDatabase.Open(DbPath);
+
+        static string Nt(string password)
+        {
+            var hash = new byte[16];
+            PasswordHash.Ntlm(password, hash);
+            return Convert.ToHexString(hash);
+        }
+        var safe = Enumerable.Range(0, 1000).Select(i => "correct horse battery staple " + i)
+            .First(p => PasswordHash.FromPassword(p).Prefix < buckets);
+        var beyond = Enumerable.Range(0, 1000).Select(i => "beyond " + i)
+            .First(p => PasswordHash.FromPassword(p).Prefix >= buckets);
+        string[] lines =
+        [
+            "",
+            $"Administrator:500:NO LM-HASH**********************:{Nt("password")}:::",
+            "Guest:501:NO LM-HASH**********************:NO NT-HASH**********************:::",
+            $"mario.rossi:1105:NO LM-HASH**********************:{Nt(safe)}:::",
+            $"anna.bianchi:{Nt("password").ToLowerInvariant()}",
+            $"luca.verdi:$NT${Nt(safe)}",
+            $"svc.backup:1108:NO LM-HASH**********************:{Nt("")}:::",
+            $"svc.print:1109:NO LM-HASH**********************:{Nt("")}:::",
+            "SamAccountName: something else",
+            Nt("qwerty"),
+            $"far.away:{Nt(beyond)}",
+            "   ",
+        ];
+        var entries = AccountAudit.Run(db, lines);
+
+        Assert.Equal(
+        [
+            new AccountAuditEntry(2, "Administrator", AccountResult.Leaked, 1),
+            new AccountAuditEntry(3, "Guest", AccountResult.NoHash, null),
+            new AccountAuditEntry(4, "mario.rossi", AccountResult.NotFound, 2),
+            new AccountAuditEntry(5, "anna.bianchi", AccountResult.Leaked, 1),
+            new AccountAuditEntry(6, "luca.verdi", AccountResult.NotFound, 2),
+            new AccountAuditEntry(7, "svc.backup", AccountResult.EmptyPassword, 3),
+            new AccountAuditEntry(8, "svc.print", AccountResult.EmptyPassword, 3),
+            new AccountAuditEntry(9, "SamAccountName", AccountResult.Invalid, null),
+            new AccountAuditEntry(10, "", AccountResult.Leaked, null),
+            new AccountAuditEntry(11, "far.away", AccountResult.NotCovered, null),
+        ], entries);
+    }
+
+    [Fact]
     public async Task Passwords_outside_coverage_are_reported_as_not_covered()
     {
         var source = new FakeRangeSource(16, [], fillerPerBucket: 5);
@@ -239,6 +396,30 @@ public class DatabaseTests : IDisposable
         Assert.Equal(LookupResult.NotYetDownloaded, PartialDatabase.Check(DbPath, new PasswordHash(400, 1)));
         Assert.Equal(LookupResult.NotYetDownloaded, PartialDatabase.Check(DbPath, PasswordHash.FromPassword("password")));
         Assert.Null(PartialDatabase.Check(Path.Combine(_dir, "none.pwld"), PasswordHash.FromPassword("password")));
+        Assert.Null(PartialDatabase.Check(Path.Combine(_dir, "none.pwld"), "città"));
+    }
+
+    [Fact]
+    public async Task Double_lookup_works_while_the_database_downloads()
+    {
+        // 400 of 1000 buckets downloaded. Three passwords with an accented letter, chosen by their hashes.
+        const int buckets = 1000, downloaded = 400;
+        static int Right(string p) => PasswordHash.FromPassword(p).Prefix;
+        static int Wrong(string p) => PasswordHash.FromPassword(PasswordHash.Utf8ReadAsWindows1252(p)!).Prefix;
+        var candidates = Enumerable.Range(0, 2_000_000).Select(i => "città" + i);
+        var listedLate = candidates.First(p => Wrong(p) < downloaded && Right(p) >= downloaded);   // found before its own bucket arrives
+        var waiting = candidates.First(p => Wrong(p) < downloaded && Right(p) >= downloaded && p != listedLate);
+        var halfKnown = candidates.First(p => Right(p) < downloaded && Wrong(p) >= downloaded);
+
+        var source = new FakeRangeSource(buckets, [PasswordHash.Utf8ReadAsWindows1252(listedLate)!], fillerPerBucket: 30) { FailAfterCalls = 450 };
+        var builder = new DatabaseBuilder(source, DbPath, buckets) { BatchSize = 100, Parallelism = 4 };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => builder.BuildAsync(null, default));
+        Assert.Equal((double)downloaded / buckets, PartialDatabase.CoveredFraction(DbPath));
+
+        Assert.Equal(LookupResult.Found, PartialDatabase.Check(DbPath, listedLate));
+        Assert.Equal(LookupResult.NotYetDownloaded, PartialDatabase.Check(DbPath, waiting));
+        Assert.Equal(LookupResult.NotFound, PartialDatabase.Check(DbPath, PasswordHash.FromPassword(halfKnown)));
+        Assert.Equal(LookupResult.NotYetDownloaded, PartialDatabase.Check(DbPath, halfKnown));
     }
 
     [Fact]

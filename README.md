@@ -36,6 +36,8 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 
 - Desktop app for Windows, macOS and Linux ([Avalonia](https://avaloniaui.net/), .NET 10).
 - Command line for scripts (`passwordlisted check`), sharing the same database.
+- Check of an Active Directory domain (`passwordlisted audit-ntlm`): which accounts have a leaked
+  password, without knowing any password. See [Active Directory](#active-directory).
 - Two editions of the database:
   - **Complete**: every leaked password, about 2 billion, about **5.9 GB** on disk;
   - **Essential**: passwords seen at least 10 times, about **1.5 GB**. Command line only (`passwordlisted download --essential`); the app downloads the complete one.
@@ -58,6 +60,7 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 ```sh
 echo 'Rovigo2024!' | passwordlisted check          # prints "leaked" or "not-found"
 passwordlisted check --json < passwords.txt        # one JSON object per line
+passwordlisted audit-ntlm < accounts.txt           # accounts of an Active Directory, see below
 read -rs PW; printf '%s\n' "$PW" | passwordlisted check --quiet && echo "not leaked"
 passwordlisted status
 passwordlisted download [--essential]
@@ -77,6 +80,72 @@ its hash would not match the one Have I Been Pwned computed. With PowerShell 5, 
 Exit codes: `0` none leaked, `1` at least one leaked, `2` error (including lines not checked), `3` not covered by a partial database.
 When several apply, the first in this order wins: `1`, `2`, `3`. A file with one leaked password and one line not checked exits with `1`.
 
+## Active Directory
+
+`passwordlisted audit-ntlm` tells which accounts of a domain have a password that is in the leaked
+lists, without knowing any password. For each account Active Directory keeps the NT hash of the
+password, which is the NTLM hash the database is made of: the command looks the hashes up as they are.
+
+It is a job for the administrator of the domain, with the consent of whoever owns it. An NT hash is
+as secret as the password: it is enough to sign in as the account (pass-the-hash). Work on an
+administration computer, keep the exported file only for the time of the check and never send it
+anywhere. Passwordlisted reads the hashes from standard input, works offline, and never prints or
+stores them.
+
+1. **Get the database** on the computer where you run the check: `passwordlisted download`, or a
+   copy made elsewhere (`--db FILE`, a network share, the app's Export and Import).
+2. **Export the accounts.** [DSInternals](https://github.com/MichaelGrafnetter/DSInternals), an open
+   source PowerShell module, reads them from a domain controller by replication. It needs an
+   account allowed to replicate the secret data of the domain (the *Replicating Directory Changes
+   All* right), normally a Domain Admin.
+
+   ```powershell
+   Install-Module DSInternals
+   Get-ADReplAccount -All -Server DC1 -ExportFormat HashcatNT |
+       Where-Object SamAccountType -eq User |
+       Where-Object Enabled -eq $true |
+       Out-File accounts.txt -Encoding ascii
+   ```
+
+   The file has one line per account, `name:NT-hash`. Computer accounts are left out: Windows
+   gives them long random passwords.
+3. **Check.**
+
+   ```powershell
+   Get-Content accounts.txt | .\passwordlisted.exe audit-ntlm
+   ```
+
+   ```text
+   Administrator   not-found
+   mario.rossi     leaked          same-password-1
+   anna.bianchi    leaked          same-password-1
+   svc.backup      empty
+   luca.verdi      not-found
+   ```
+
+4. **Delete the export**: `Remove-Item accounts.txt`.
+
+| Result | Meaning |
+|---|---|
+| `leaked` | The password is in the leaked lists: have it changed. |
+| `not-found` | The password is not in the lists. It says nothing else about how strong it is. |
+| `empty` | The account has an empty password. |
+| `no-hash` | The account has no NT hash, so there is nothing to check. |
+| `invalid` | The line is not in a known format and was not checked. |
+| `same-password-1`, `-2`... | Accounts with the same number have the same password. |
+
+Output is `name`, a tab, the result and, for accounts that share a password, a tab and the group.
+`--json` prints one object per account, `--quiet` only sets the exit code: `0` no account leaked,
+`1` at least one leaked or with an empty password, `2` error (including lines not read).
+A summary goes to standard error. Besides `HashcatNT` the command reads the DSInternals formats
+`PWDump`, `JohnNT` and `NTHash` (the hash alone: accounts are then called `line 1`, `line 2`...).
+
+Two limits to know:
+
+- A password with accented or non-Latin letters can come out `not-found` even though it is in the
+  lists: see [Passwords with accented or non-Latin letters](#passwords-with-accented-or-non-latin-letters).
+- As for every check, about 1 hash in 2 million that is not in the lists is reported as leaked.
+
 ## Library
 
 The engine is a separate .NET library, `Passwordlisted.Core.dll`, with no user interface and no
@@ -92,7 +161,8 @@ if (db.Check(password) == LookupResult.Found)
 }
 ```
 
-`DatabaseBuilder` downloads or updates a database, `UpdateChecker` looks for new data.
+`DatabaseBuilder` downloads or updates a database, `UpdateChecker` looks for new data,
+`AccountAudit` checks the NT hashes of the accounts of an Active Directory.
 The library is licensed GPLv3 like the rest of the project: a program that includes it must be
 released under the GPL too.
 
@@ -105,7 +175,8 @@ released under the GPL too.
    fingerprint. Each bucket's sorted fingerprints are stored as Rice-coded gaps: about 22.5 bits per
    password instead of 128, with no loss compared to the 32-bit fingerprints.
 3. **Check.** The password is hashed locally, one bucket (about 5 KB) is read and decoded.
-   The chance that a password not in the lists is reported as leaked is about 1 in 2 million.
+   The chance that a password not in the lists is reported as leaked is about 1 in 2 million
+   for each hash looked up.
 4. **Update.** Pwned Passwords has no version number: Passwordlisted compares a random sample of
    buckets with the online data and offers a new download if they differ.
 
@@ -116,26 +187,52 @@ both formats; version 0.4 moved to NTLM so that one database can also serve to c
 Active Directory. A database made by 0.3 is not readable by 0.4 and must be downloaded again: the app
 says so and offers the download.
 
+### Passwords with accented or non-Latin letters
+
+Have I Been Pwned publishes the same passwords as SHA-1 and as NTLM hashes. Comparing the two lists
+on `rockyou.txt` (29 November 2026), we saw that most passwords with characters outside ASCII are in
+the NTLM list under a hash that is not the one Windows computes for them. It is the NTLM hash of the
+text obtained by reading the UTF-8 bytes of the password as Windows-1252: `kuddüs198485` is listed
+as `81B18336E12676FC38DAD6277E2B43BC`, the hash of `kuddÃ¼s198485`, and not as
+`1D1EC1CEBA98E91DF2ED534CDF8F447F`. The SHA-1 list has the SHA-1 of the password as typed.
+
+`rockyou.txt` has 14,314 lines of valid UTF-8 with such characters, all of them in the SHA-1 list.
+In the NTLM list 1,754 are under their own hash and 12,560 only under the other one.
+
+- **When you type the password** (the app, `passwordlisted check`, `LeakDatabase.Check(string)`),
+  Passwordlisted looks up both hashes. On `rockyou.txt` it finds all 14,314, as the SHA-1 database
+  of version 0.3 did.
+- **When only the hash is known** (`passwordlisted audit-ntlm`, `LeakDatabase.Check(PasswordHash)`),
+  the second hash cannot be computed. An account whose password has accented or non-Latin letters
+  can be reported as `not-found` although the password is in the lists. This holds for any tool
+  that compares the hashes of an Active Directory with the Pwned Passwords NTLM list. Passwords
+  made only of ASCII characters are not affected.
+
 ## Verification
 
 `passwordlisted verify` checks the offline database against the online Have I Been Pwned API,
-password by password (only 5-character hash prefixes are sent). Results on 28 November 2026,
-complete database (2,069,121,872 passwords, 5.86 GB), every line of `rockyou.txt`:
+hash by hash (only 5-character hash prefixes are sent). Results on 29 November 2026,
+complete database (2,072,956,703 passwords, 5.87 GB), every line of `rockyou.txt`:
 
-| | rockyou.txt (14,344,390 lines) | 100,000 random strings |
+| | rockyou.txt (14,344,172 lines) | 100,000 random strings |
 |---|---:|---:|
-| In Have I Been Pwned | 14,339,020 | 0 |
-| Found offline | 14,339,020 (100%) | 0 |
+| In the Have I Been Pwned NTLM list | 14,326,246 | 0 |
+| Found offline | 14,326,246 (100%) | 0 |
 | Missed offline | **0** | **0** |
 | False positives | 0 | 0 |
 
-The 5,370 rockyou lines that Have I Been Pwned does not list are mostly long strings
-(28 to 39 characters) and lines with leading or trailing spaces: they are absent from the source,
-and Passwordlisted correctly reports them as not found.
+The other 218 lines of `rockyou.txt` are not valid UTF-8, so they have no NTLM hash and are skipped.
 
 ```sh
 passwordlisted verify --wordlist rockyou.txt --sample all --random 100000
 ```
+
+`verify` proves that the database holds the NTLM list, nothing less and nothing more.
+`passwordlisted check` goes one step further for the
+[passwords with accented or non-Latin letters](#passwords-with-accented-or-non-latin-letters):
+on the same file it reports 14,338,805 lines as leaked, 12,560 more. They are the same lines the
+SHA-1 database of version 0.3 found. The 5,365 lines it reports as not found are absent from the
+SHA-1 list too: nearly all are long strings (28 characters or more) or have leading or trailing spaces.
 
 ## Build
 

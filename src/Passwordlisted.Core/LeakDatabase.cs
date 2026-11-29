@@ -78,7 +78,26 @@ public sealed class LeakDatabase : IDisposable
         }
     }
 
-    public LookupResult Check(string password) => Check(PasswordHash.FromPassword(password));
+    /// <summary>
+    /// Checks a password. One with non-ASCII characters is looked up twice: under its NTLM hash and
+    /// under the hash of <see cref="PasswordHash.Utf8ReadAsWindows1252"/>, the form under which many
+    /// of them are found in the Pwned Passwords NTLM list.
+    /// </summary>
+    public LookupResult Check(string password)
+    {
+        var result = Check(PasswordHash.FromPassword(password));
+        if (result == LookupResult.Found || PasswordHash.Utf8ReadAsWindows1252(password) is not { } form) return result;
+        return Either(result, Check(PasswordHash.FromPassword(form)));
+    }
+
+    /// <summary>
+    /// The answer for a password looked up under two hashes: found if either is found, not found
+    /// only if both are known to be absent, otherwise the reason one of them could not be answered.
+    /// </summary>
+    internal static LookupResult Either(LookupResult first, LookupResult second) =>
+        first == LookupResult.Found || second == LookupResult.Found ? LookupResult.Found
+        : first != LookupResult.NotFound ? first
+        : second;
 
     public LookupResult Check(PasswordHash hash)
     {

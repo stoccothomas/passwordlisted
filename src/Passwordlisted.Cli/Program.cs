@@ -30,6 +30,18 @@ internal static class Cli
               (partial test databases). The password is never printed.
               --json   one JSON object per line: {"line":1,"result":"leaked"}
               --quiet  print nothing, use only the exit code
+              A password with accented or non-Latin letters is looked up in two forms, see the README.
+
+          passwordlisted audit-ntlm [--json] [--quiet] [--db FILE]
+              Checks the passwords of an Active Directory without knowing them: reads from
+              standard input the NT hashes of the accounts, one account per line, in the
+              formats DSInternals exports: PWDump (name:rid:LM:NT:::), HashcatNT (name:NT),
+              JohnNT (name:$NT$NT) or NTHash (the hash alone).
+              Output: one line per account, "name<TAB>result", where the result is "leaked",
+              "not-found", "empty" (the account has an empty password), "no-hash" or "invalid".
+              Accounts with the same password get a third column: "same-password-1", "-2"...
+              The hashes are never printed or stored. Exit codes as for check; an empty
+              password counts as leaked.
 
           passwordlisted version [--check]
               Prints the version; with --check, looks for a newer release on GitHub (exit 1 if
@@ -68,6 +80,7 @@ internal static class Cli
           echo 'Rovigo2024!' | passwordlisted check         (macOS, Linux)
           echo Rovigo2024!| passwordlisted check            (Windows cmd: no quotes, no space before |)
           passwordlisted check --json < passwords.txt
+          passwordlisted audit-ntlm < accounts.txt
           read -rs PW; printf '%s\n' "$PW" | passwordlisted check --quiet && echo "not leaked"
         """;
 
@@ -100,6 +113,7 @@ internal static class Cli
             return args[0] switch
             {
                 "check" => Check(options),
+                "audit-ntlm" => AuditNtlm(options),
                 "status" => Status(options),
                 "download" => await DownloadAsync(options),
                 "update-check" => await UpdateCheckAsync(options),
@@ -209,6 +223,19 @@ internal static class Cli
         }
         stdout.Flush();
         return leaked ? ExitLeaked : invalid ? ExitError : notCovered ? ExitNotCovered : ExitClean;
+    }
+
+    private static int AuditNtlm(Options o)
+    {
+        if (!Console.IsInputRedirected)
+        {
+            // No prompt: a hash typed or pasted in a terminal stays in its scrollback.
+            Console.Error.WriteLine("passwordlisted: audit-ntlm reads the accounts from standard input, for example: passwordlisted audit-ntlm < accounts.txt");
+            return ExitError;
+        }
+        using var db = OpenDatabase(o);
+        if (db is null) return ExitError;
+        return Auditor.Run(db, ReadStandardInput(), Console.Out, Console.Error, o.Json, o.Quiet);
     }
 
     /// <summary>
