@@ -29,8 +29,9 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
 ## In breve
 
 - Programma per Windows, macOS e Linux, con interfaccia in inglese, italiano e serbo.
-- Consigli mentre scrivi la password: una barra e cinque caselle (maiuscole, numeri, simboli,
-  almeno 15 caratteri, non trapelata). Dopo il controllo l'app dice cosa manca. Tutto sul computer.
+- Controllo della robustezza, separato da quello delle liste rubate, mentre scrivi la password:
+  debole, discreta o robusta, quattro caselle (maiuscole, numeri, simboli, almeno 15 caratteri) e
+  quello che manca. Una password trapelata è sempre debole.
 - Riga di comando per gli script: `echo 'Rovigo2024!' | passwordlisted check`.
 - Database di [Pwned Passwords](https://haveibeenpwned.com/Passwords) (Have I Been Pwned, licenza
   CC BY 4.0) scaricato una volta e compresso: circa 5,9 GB in versione completa, 1,5 GB in

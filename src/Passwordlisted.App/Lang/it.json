@@ -155,13 +155,17 @@
   "Strength_Digit": "Numeri [0-9]",
   "Strength_Symbol": "Simboli [!@#]",
   "Strength_Length": "{0}+ caratteri",
-  "Strength_NotLeaked": "Non trapelata",
-  "Check_NotFound_Missing": "Buon segno, ma non basta. Per renderla difficile da indovinare mancano: {0}.",
-  "Check_NotFound_Strong": "Ottima password: è lunga e mescola maiuscole, numeri e simboli. Usala solo qui, non riciclarla per altri account.",
   "Missing_Uppercase": "lettere maiuscole",
   "Missing_Digit": "numeri",
   "Missing_Symbol": "simboli",
   "Missing_Length": "almeno {0} caratteri",
   "Missing_LastJoiner": " e ",
-  "Strength_Bar": "Robustezza della password"
+  "Check_NotFound_Text": "Nessuna delle liste di password rubate la contiene.",
+  "Strength_Title": "Robustezza",
+  "Strength_Weak": "Debole",
+  "Strength_Fair": "Discreta",
+  "Strength_Strong": "Robusta",
+  "Strength_Missing": "Per essere robusta le mancano: {0}.",
+  "Strength_AllGood": "Ha tutto: maiuscole, numeri, simboli e almeno 15 caratteri. Usala solo per questo account.",
+  "Strength_Leaked": "È nelle liste di password rubate: per quanto sia complessa, va cambiata."
 }

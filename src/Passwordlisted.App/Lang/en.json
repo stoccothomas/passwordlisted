@@ -155,13 +155,17 @@
   "Strength_Digit": "Numbers [0-9]",
   "Strength_Symbol": "Symbols [!@#]",
   "Strength_Length": "{0}+ characters",
-  "Strength_NotLeaked": "Not leaked",
-  "Check_NotFound_Missing": "Good sign, but not enough. To make it hard to guess it still needs: {0}.",
-  "Check_NotFound_Strong": "Great password: long, with uppercase letters, numbers and symbols. Use it here only, don't reuse it for other accounts.",
   "Missing_Uppercase": "uppercase letters",
   "Missing_Digit": "numbers",
   "Missing_Symbol": "symbols",
   "Missing_Length": "at least {0} characters",
   "Missing_LastJoiner": " and ",
-  "Strength_Bar": "Password strength"
+  "Check_NotFound_Text": "None of the lists of stolen passwords contains it.",
+  "Strength_Title": "Strength",
+  "Strength_Weak": "Weak",
+  "Strength_Fair": "Fair",
+  "Strength_Strong": "Strong",
+  "Strength_Missing": "To be strong it still needs: {0}.",
+  "Strength_AllGood": "It has it all: uppercase letters, numbers, symbols and at least 15 characters. Use it for this account only.",
+  "Strength_Leaked": "It is in the lists of stolen passwords: however complex it is, change it."
 }

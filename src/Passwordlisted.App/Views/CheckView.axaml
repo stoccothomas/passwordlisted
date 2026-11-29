@@ -114,28 +114,6 @@
             <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="28,0" FontSize="16"
                     Content="{l:T Check_Button}" Command="{Binding CheckCommand}"/>
           </Grid>
-          <!-- Composition advice, live while typing: a bar that fills one fifth per ticked box -->
-          <StackPanel Spacing="10" Margin="0,4,0,0" IsVisible="{Binding HasPassword}">
-            <ProgressBar Classes="strength" Classes.weak="{Binding IsWeak}" Classes.fair="{Binding IsFair}" Classes.strong="{Binding IsStrong}"
-                         Minimum="0" Maximum="100" Value="{Binding StrengthPercent}" Height="6" MinHeight="6"
-                         AutomationProperties.Name="{l:T Strength_Bar}"/>
-            <!-- One row, spread across the field like the bar above it -->
-            <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto">
-              <Grid.Styles>
-                <Style Selector="CheckBox">
-                  <Setter Property="IsHitTestVisible" Value="False"/>
-                  <Setter Property="Focusable" Value="False"/>
-                  <Setter Property="FontSize" Value="13.5"/>
-                  <Setter Property="Foreground" Value="{StaticResource Text2}"/>
-                </Style>
-              </Grid.Styles>
-              <CheckBox Grid.Column="0" IsChecked="{Binding HasUppercase, Mode=OneWay}" Content="{l:T Strength_Uppercase}"/>
-              <CheckBox Grid.Column="2" IsChecked="{Binding HasDigit, Mode=OneWay}" Content="{l:T Strength_Digit}"/>
-              <CheckBox Grid.Column="4" IsChecked="{Binding HasSymbol, Mode=OneWay}" Content="{l:T Strength_Symbol}"/>
-              <CheckBox Grid.Column="6" IsChecked="{Binding IsLongEnough, Mode=OneWay}" Content="{Binding LengthLabel}"/>
-              <CheckBox Grid.Column="8" IsChecked="{Binding IsNotLeaked, Mode=OneWay}" Content="{l:T Strength_NotLeaked}"/>
-            </Grid>
-          </StackPanel>
           <!-- While the database arrives: how many passwords the check covers right now -->
           <TextBlock DataContext="{Binding Download}" x:DataType="vm:DownloadViewModel" IsVisible="{Binding IsVisible}"
                      Text="{Binding SearchScopeText}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
@@ -182,7 +160,7 @@
                   <TextBlock Text="[OK]" Classes="mono" FontSize="16" FontWeight="Bold" Foreground="{StaticResource CleanIcon}"/>
                   <TextBlock Grid.Column="1" Text="{l:T Check_NotFound_Title}" Classes="mono" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource CleanTitle}" TextWrapping="Wrap"/>
                 </Grid>
-                <TextBlock Text="{Binding NotFoundText}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:T Check_NotFound_Text}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
               </StackPanel>
             </DockPanel>
           </Border>
@@ -232,6 +210,35 @@
             </DockPanel>
           </Border>
         </Panel>
+
+        <!-- Second purpose: strength, apart from the leak result. Live while typing. -->
+        <Border Classes="diag" IsVisible="{Binding HasPassword}">
+          <StackPanel Spacing="12" Margin="20,16,20,18">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{l:T Strength_Title}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{Binding StrengthVerdict}" Classes="mono strength" FontSize="14" FontWeight="Bold"
+                         Classes.weak="{Binding IsWeak}" Classes.fair="{Binding IsFair}" Classes.strong="{Binding IsStrong}"/>
+            </Grid>
+            <ProgressBar Classes="strength" Classes.weak="{Binding IsWeak}" Classes.fair="{Binding IsFair}" Classes.strong="{Binding IsStrong}"
+                         Minimum="0" Maximum="100" Value="{Binding StrengthPercent}" Height="6" MinHeight="6"
+                         AutomationProperties.Name="{l:T Strength_Title}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto">
+              <Grid.Styles>
+                <Style Selector="CheckBox">
+                  <Setter Property="IsHitTestVisible" Value="False"/>
+                  <Setter Property="Focusable" Value="False"/>
+                  <Setter Property="FontSize" Value="13.5"/>
+                  <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+                </Style>
+              </Grid.Styles>
+              <CheckBox Grid.Column="0" IsChecked="{Binding HasUppercase, Mode=OneWay}" Content="{l:T Strength_Uppercase}"/>
+              <CheckBox Grid.Column="2" IsChecked="{Binding HasDigit, Mode=OneWay}" Content="{l:T Strength_Digit}"/>
+              <CheckBox Grid.Column="4" IsChecked="{Binding HasSymbol, Mode=OneWay}" Content="{l:T Strength_Symbol}"/>
+              <CheckBox Grid.Column="6" IsChecked="{Binding IsLongEnough, Mode=OneWay}" Content="{Binding LengthLabel}"/>
+            </Grid>
+            <TextBlock Text="{Binding StrengthAdvice}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

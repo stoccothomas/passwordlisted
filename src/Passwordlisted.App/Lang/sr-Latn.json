@@ -155,13 +155,17 @@
   "Strength_Digit": "Brojevi [0-9]",
   "Strength_Symbol": "Simboli [!@#]",
   "Strength_Length": "{0}+ znakova",
-  "Strength_NotLeaked": "Nije procurela",
-  "Check_NotFound_Missing": "Dobar znak, ali nije dovoljno. Da bi bila teška za pogađanje, nedostaju joj: {0}.",
-  "Check_NotFound_Strong": "Odlična lozinka: dugačka je i kombinuje velika slova, brojeve i simbole. Koristite je samo ovde, ne i za druge naloge.",
   "Missing_Uppercase": "velika slova",
   "Missing_Digit": "brojevi",
   "Missing_Symbol": "simboli",
   "Missing_Length": "najmanje {0} znakova",
   "Missing_LastJoiner": " i ",
-  "Strength_Bar": "Jačina lozinke"
+  "Check_NotFound_Text": "Nijedna lista ukradenih lozinki je ne sadrži.",
+  "Strength_Title": "Jačina",
+  "Strength_Weak": "Slaba",
+  "Strength_Fair": "Osrednja",
+  "Strength_Strong": "Jaka",
+  "Strength_Missing": "Da bi bila jaka, nedostaju joj: {0}.",
+  "Strength_AllGood": "Ima sve: velika slova, brojeve, simbole i najmanje 15 znakova. Koristite je samo za ovaj nalog.",
+  "Strength_Leaked": "Nalazi se na listama ukradenih lozinki: koliko god bila složena, promenite je."
 }

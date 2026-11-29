@@ -333,4 +333,13 @@
   <Style Selector="ProgressBar.strength.strong">
     <Setter Property="Foreground" Value="{StaticResource CleanIcon}"/>
   </Style>
+  <Style Selector="TextBlock.strength.weak">
+    <Setter Property="Foreground" Value="{StaticResource FoundIcon}"/>
+  </Style>
+  <Style Selector="TextBlock.strength.fair">
+    <Setter Property="Foreground" Value="{StaticResource Warn}"/>
+  </Style>
+  <Style Selector="TextBlock.strength.strong">
+    <Setter Property="Foreground" Value="{StaticResource CleanIcon}"/>
+  </Style>
 </Styles>
