@@ -166,7 +166,7 @@
   "Strength_Fair": "Osrednja",
   "Strength_Strong": "Jaka",
   "Strength_Leaked": "Nalazi se na listama ukradenih lozinki: njena dužina više nije važna.",
-  "Strength_BuiltOnLeaked": "To je procurela lozinka sa malim izmenama (dodati brojevi ili simboli, velika slova, @ umesto a): napadači pokušavaju upravo te varijante.",
+  "Strength_BuiltOnLeaked": "Njen jednostavni oblik je na listama procurelih lozinki (bez dodatih brojeva ili simbola, bez velikih slova, a umesto @): napadači polaze upravo odatle.",
   "Pattern_Sequence": "Sadrži niz, kao abcd ili 123.",
   "Pattern_Keyboard": "Sadrži susedne tastere, kao qwerty ili asdf.",
   "Pattern_Repeat": "Ponavlja iste znakove, kao aaa ili 123123.",
@@ -185,6 +185,6 @@
   "OldRules_Missing_Short": "Nije prihvaćena",
   "OldRules_AcceptedText": "Odgovara i sistemima koji traže velika i mala slova, brojeve i simbole.",
   "OldRules_MissingText": "Sistem sa pravilima iz 2004. bi je odbio: nedostaju joj {0}. To je ne čini slabijom, važno je samo ako sistem to traži.",
-  "Check_VariantFound_Title": "Varijanta \"{0}\" je na listama procurelih lozinki",
-  "Check_VariantFound_Text": "Lozinka koju ste uneli nije tamo, ali \"{0}\" jeste. Napadači polaze od lista i pokušavaju upravo te varijante: promenite je iako se ne pojavljuje u istom obliku."
+  "Check_VariantFound_Title": "Jednostavni oblik \"{0}\" je na listama procurelih lozinki",
+  "Check_VariantFound_Text": "Lozinka koju ste uneli nije tamo, ali njen jednostavni oblik \"{0}\" jeste. Napadači polaze od lista i pokušavaju upravo ovakve izmene: promenite je iako se ne pojavljuje u istom obliku."
 }

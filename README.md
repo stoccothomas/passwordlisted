@@ -38,12 +38,12 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 - Strength check in the app, apart from the leak check and live while you type, in two panels:
   - **2025 rules** ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), July 2025):
     weak, fair or strong by length, at least 15 characters once sequences (abcd, 123), keyboard
-    runs (qwerty), repeats and dates are left out. A leaked password is weak, and so is a leaked one
-    with a few changes (`Password2024!`, `P@ssw0rd`), looked up in the same database;
+    runs (qwerty), repeats and dates are left out. A leaked password is weak, and so is one
+    whose simple form has leaked (`Password2024!` and `P@ssw0rd` become `Password`);
   - **2004 rules** ([NIST SP 800-63](https://csrc.nist.gov/pubs/sp/800/63/upd1/final), September 2004,
     Appendix A), still enforced by many systems: uppercase and lowercase letters, numbers, symbols, 8 characters. Not a measure of strength: only whether such a system will accept it.
-- When the password as typed is not in the lists, the app also looks up its simpler forms
-  (`Password2024!` and `P@ssw0rd` become `Password`) and names the one it finds. For a pattern
+- When the password as typed is not in the lists, the app also looks up its simple form
+  (`Password2024!` and `P@ssw0rd` become `Password`) and says whether it is in the lists. For a pattern
   of your own, use the [advanced search](#advanced-search).
 - Command line for scripts (`passwordlisted check`), sharing the same database.
 - Advanced search (`passwordlisted-search`, a separate program): every password that fits a

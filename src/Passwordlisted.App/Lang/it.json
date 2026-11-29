@@ -166,7 +166,7 @@
   "Strength_Fair": "Discreta",
   "Strength_Strong": "Robusta",
   "Strength_Leaked": "È nelle liste di password rubate: non conta quanto sia lunga.",
-  "Strength_BuiltOnLeaked": "È una password trapelata con qualche ritocco (numeri o simboli aggiunti, maiuscole, @ al posto della a): chi attacca prova proprio queste varianti.",
+  "Strength_BuiltOnLeaked": "La sua forma semplice è nelle liste trapelate (senza numeri o simboli aggiunti, senza maiuscole, con la a al posto della @): chi attacca parte proprio da lì.",
   "Pattern_Sequence": "Contiene una sequenza, come abcd o 123.",
   "Pattern_Keyboard": "Contiene tasti vicini sulla tastiera, come qwerty o asdf.",
   "Pattern_Repeat": "Ripete gli stessi caratteri, come aaa o 123123.",
@@ -185,6 +185,6 @@
   "OldRules_Missing_Short": "Non accettata",
   "OldRules_AcceptedText": "Va bene anche per i sistemi che chiedono maiuscole, minuscole, numeri e simboli.",
   "OldRules_MissingText": "Un sistema con le regole del 2004 la rifiuterebbe: mancano {0}. Non la rende più debole, conta solo se il sistema lo chiede.",
-  "Check_VariantFound_Title": "La variante \"{0}\" è nelle liste trapelate",
-  "Check_VariantFound_Text": "La password che hai scritto non c'è, ma \"{0}\" sì. Chi attacca parte dalle liste e prova proprio queste varianti: cambiala anche se non compare uguale."
+  "Check_VariantFound_Title": "La forma semplice \"{0}\" è nelle liste trapelate",
+  "Check_VariantFound_Text": "La password che hai scritto non c'è, ma la sua forma semplice \"{0}\" sì. Chi attacca parte dalle liste e prova proprio queste modifiche: cambiala anche se non compare uguale."
 }

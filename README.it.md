@@ -32,13 +32,13 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
 - Controllo della robustezza mentre scrivi la password, separato da quello delle liste rubate, in due riquadri:
   - **regole 2025** ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), luglio 2025):
     debole, discreta o robusta in base alla lunghezza, almeno 15 caratteri senza contare sequenze
-    (abcd, 123), tasti vicini (qwerty), ripetizioni e date. Una password trapelata è debole, anche
-    con qualche ritocco (`Password2024!`, `P@ssw0rd`): le varianti si cercano nello stesso database;
+    (abcd, 123), tasti vicini (qwerty), ripetizioni e date. Una password trapelata è debole. Lo è
+    anche quando è trapelata la sua forma semplice (`Password2024!` e `P@ssw0rd` diventano `Password`);
   - **regole 2004** ([NIST SP 800-63](https://csrc.nist.gov/pubs/sp/800/63/upd1/final), settembre 2004,
     appendice A), chieste ancora da molti sistemi: maiuscole, minuscole, numeri, simboli,
     8 caratteri. Non misurano la robustezza: dicono solo se quei sistemi la accetteranno.
-- Se la password scritta non è nelle liste, l'app cerca anche le sue forme più semplici
-  (`Password2024!` e `P@ssw0rd` diventano `Password`) e dice quale ha trovato. Per uno schema
+- Se la password scritta non è nelle liste, l'app cerca anche la sua forma semplice
+  (`Password2024!` e `P@ssw0rd` diventano `Password`) e dice se è nelle liste. Per uno schema
   tuo c'è la [ricerca avanzata](#ricerca-avanzata).
 - Riga di comando per gli script: `echo 'Rovigo2024!' | passwordlisted check`.
 - Database di [Pwned Passwords](https://haveibeenpwned.com/Passwords) (Have I Been Pwned, licenza
