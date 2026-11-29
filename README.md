@@ -42,6 +42,9 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
     with a few changes (`Password2024!`, `P@ssw0rd`), looked up in the same database;
   - **2004 rules** ([NIST SP 800-63](https://csrc.nist.gov/pubs/sp/800/63/upd1/final), September 2004,
     Appendix A), still enforced by many systems: uppercase and lowercase letters, numbers, symbols, 8 characters. Not a measure of strength: only whether such a system will accept it.
+- When the password as typed is not in the lists, the app also looks up its simpler forms
+  (`Password2024!` and `P@ssw0rd` become `Password`) and names the one it finds. For a pattern
+  of your own, use the [advanced search](#advanced-search).
 - Command line for scripts (`passwordlisted check`), sharing the same database.
 - Advanced search (`passwordlisted-search`, a separate program): every password that fits a
   pattern, such as `juventus\d*` (juventus followed by up to 5 digits), tried offline. See

@@ -37,6 +37,9 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
   - **regole 2004** ([NIST SP 800-63](https://csrc.nist.gov/pubs/sp/800/63/upd1/final), settembre 2004,
     appendice A), chieste ancora da molti sistemi: maiuscole, minuscole, numeri, simboli,
     8 caratteri. Non misurano la robustezza: dicono solo se quei sistemi la accetteranno.
+- Se la password scritta non è nelle liste, l'app cerca anche le sue forme più semplici
+  (`Password2024!` e `P@ssw0rd` diventano `Password`) e dice quale ha trovato. Per uno schema
+  tuo c'è la [ricerca avanzata](#ricerca-avanzata).
 - Riga di comando per gli script: `echo 'Rovigo2024!' | passwordlisted check`.
 - Database di [Pwned Passwords](https://haveibeenpwned.com/Passwords) (Have I Been Pwned, licenza
   CC BY 4.0) scaricato una volta e compresso: circa 5,9 GB in versione completa, 1,5 GB in

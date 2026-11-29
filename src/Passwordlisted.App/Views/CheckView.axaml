@@ -114,10 +114,6 @@
             <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="28,0" FontSize="16"
                     Content="{l:T Check_Button}" Command="{Binding CheckCommand}"/>
           </Grid>
-          <CheckBox IsChecked="{Binding SearchVariants}" FontSize="13.5" Foreground="{StaticResource Text2}"
-                    ToolTip.Tip="{l:T Check_SearchVariants_Help}">
-            <TextBlock Text="{l:T Check_SearchVariants}" TextWrapping="Wrap"/>
-          </CheckBox>
           <!-- While the database arrives: how many passwords the check covers right now -->
           <TextBlock DataContext="{Binding Download}" x:DataType="vm:DownloadViewModel" IsVisible="{Binding IsVisible}"
                      Text="{Binding SearchScopeText}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
@@ -154,7 +150,7 @@
             </DockPanel>
           </Border>
 
-          <!-- Not as typed, but a simpler form is (only when variants are searched) -->
+          <!-- Not as typed, but a simpler form is -->
           <Border Classes="diag" IsVisible="{Binding IsVariantFound}">
             <DockPanel>
               <Rectangle DockPanel.Dock="Left" Width="3" Fill="{StaticResource Warn}"/>

@@ -185,8 +185,6 @@
   "OldRules_Missing_Short": "Not accepted",
   "OldRules_AcceptedText": "Fine also for systems that ask for uppercase and lowercase letters, numbers and symbols.",
   "OldRules_MissingText": "A system with the 2004 rules would refuse it: it lacks {0}. That does not make it weaker, it only matters if the system asks for it.",
-  "Check_SearchVariants": "Also search variants (without added numbers or symbols, @ for a…)",
-  "Check_SearchVariants_Help": "Useful if you use variants of the same password: find out whether the base you start from is already in the lists.",
   "Check_VariantFound_Title": "The variant \"{0}\" is in the leaked lists",
   "Check_VariantFound_Text": "The password you typed is not there, but \"{0}\" is. Attackers start from the lists and try exactly these variants: change it even if it does not appear as typed."
 }

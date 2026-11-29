@@ -13,7 +13,7 @@ using Passwordlisted.Core;
 
 namespace Passwordlisted.App.ViewModels;
 
-/// <summary>VariantFound: the password as typed is not in the lists, a simpler form of it is (only when asked).</summary>
+/// <summary>VariantFound: the password as typed is not in the lists, a simpler form of it is.</summary>
 public enum CheckState { Idle, Found, VariantFound, NotFound, NotCovered, NotYet, Unavailable }
 
 public partial class CheckViewModel : ViewModelBase
@@ -59,21 +59,6 @@ public partial class CheckViewModel : ViewModelBase
     public partial bool Reveal { get; set; }
 
     public bool ClearClipboardAfterPaste => _shell.Settings.ClearClipboardAfterPaste;
-
-    /// <summary>Also look for the simpler forms of the password. Remembered in the settings.</summary>
-    public bool SearchVariants
-    {
-        get => _shell.Settings.SearchVariants;
-        set
-        {
-            if (_shell.Settings.SearchVariants == value) return;
-            _shell.Settings.SearchVariants = value;
-            _shell.Settings.Save();
-            OnPropertyChanged();
-            _foundVariant = null;
-            State = CheckState.Idle; // the last answer was for the other setting
-        }
-    }
 
     public bool IsIdle => State == CheckState.Idle;
     public bool IsFound => State == CheckState.Found;
@@ -218,7 +203,7 @@ public partial class CheckViewModel : ViewModelBase
             {
                 var found = PasswordPatterns.BaseVariants(Password).FirstOrDefault(v => _shell.Db.Check(v) == LookupResult.Found);
                 IsBuiltOnLeaked = found is not null;
-                if (found is not null && SearchVariants)
+                if (found is not null)
                 {
                     _foundVariant = found;
                     State = CheckState.VariantFound;
