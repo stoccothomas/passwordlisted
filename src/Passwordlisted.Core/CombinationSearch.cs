@@ -82,28 +82,36 @@ public static class CombinationSearch
         });
 
         // 4. Back from hashes to candidates: the matched keys are few, the candidates are computed again.
+        //    With a partial database the same pass counts the candidates it cannot answer, as
+        //    LeakDatabase.Check would: not found in either form, and at least one form not covered.
         var matched = matches.ToHashSet();
         var found = new ConcurrentBag<(long Index, string Candidate)>();
-        if (matched.Count > 0)
+        var covered = db.Header.CoveredBuckets;
+        var partial = covered < PasswordHash.BucketCount && notCoveredKeys > 0;
+        long notCovered = 0;
+        if (matched.Count > 0 || partial)
         {
             Parallel.For(0, (count + 65535) / 65536, new ParallelOptions { CancellationToken = ct }, chunk =>
             {
                 var end = Math.Min(count, (chunk + 1) * 65536);
+                long chunkNotCovered = 0;
                 for (var i = chunk * 65536; i < end; i++)
                 {
                     var candidate = query.Candidate(i);
-                    var hit = matched.Contains(Key(PasswordHash.FromPassword(candidate)));
-                    if (!hit && twoForms && PasswordHash.Utf8ReadAsWindows1252(candidate) is { } form)
-                        hit = matched.Contains(Key(PasswordHash.FromPassword(form)));
-                    if (hit) found.Add((i, candidate));
+                    var first = PasswordHash.FromPassword(candidate);
+                    PasswordHash? second = twoForms && PasswordHash.Utf8ReadAsWindows1252(candidate) is { } form ? PasswordHash.FromPassword(form) : null;
+                    if (matched.Contains(Key(first)) || (second is { } s2 && matched.Contains(Key(s2))))
+                        found.Add((i, candidate));
+                    else if (partial && (first.Prefix >= covered || second?.Prefix >= covered))
+                        chunkNotCovered++;
                 }
+                Interlocked.Add(ref notCovered, chunkNotCovered);
             });
         }
         progress?.Report(1);
 
         // A fingerprint matches by chance with probability (fingerprints in the bucket) / 2^32.
         var expectedFalse = entriesInReadBuckets / 4294967296.0;
-        var notCovered = twoForms ? (notCoveredKeys + 1) / 2 : notCoveredKeys;
         // Overlapping alternatives ("(a|a)") make the same candidate twice: reported once.
         return new CombinationResult(found.OrderBy(f => f.Index).Select(f => f.Candidate).Distinct().ToList(), count, notCovered, expectedFalse);
     }

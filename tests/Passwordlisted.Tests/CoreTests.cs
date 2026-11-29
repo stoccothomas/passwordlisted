@@ -498,6 +498,7 @@ public class DatabaseTests : IDisposable
         Assert.Equal(oneByOne, result.Found);
         Assert.Contains(typed, result.Found);
         Assert.Equal(candidates.Count, result.Tried);
+        Assert.Equal(candidates.Count(c => db.Check(c) == LookupResult.NotCovered), result.NotCovered);
         Assert.True(result.NotCovered > 0);
         Assert.True(result.ExpectedFalseMatches < 0.01);
     }
