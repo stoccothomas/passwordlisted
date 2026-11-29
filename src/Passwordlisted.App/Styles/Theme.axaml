@@ -42,8 +42,6 @@
       <SolidColorBrush x:Key="CleanTitle" Color="#5CFF9D"/>
       <SolidColorBrush x:Key="CleanText" Color="#CBD5E1"/>
 
-      <SolidColorBrush x:Key="OfflineBg" Color="#1400FF66"/>
-      <SolidColorBrush x:Key="OfflineBorder" Color="#4D00FF66"/>
       <SolidColorBrush x:Key="OfflineText" Color="#00FF66"/>
 
       <!-- The system accent colour (any colour the user picked in Windows or macOS) would show up in switches,
