@@ -531,4 +531,52 @@ public class PasswordStrengthTests
         Assert.Equal(MissingTrait.None, PasswordStrength.Of("Qz7!vmfaxwkTrplo").Missing);
         Assert.Equal(MissingTrait.Symbol | MissingTrait.Length, PasswordStrength.Of("Qzvm7faxwkTr").Missing);
     }
+
+    [Theory]
+    [InlineData("Qz7!vmfaxwkTrplo", PatternKind.None)]
+    [InlineData("liberty-Mondo-Rovigo", PatternKind.None)]          // "erty" inside a word is not a keyboard run
+    [InlineData("first student", PatternKind.None)]                   // "rst", "stu": three letters are not a sequence
+    [InlineData("abcd1234", PatternKind.Sequence)]
+    [InlineData("zyxw", PatternKind.Sequence)]
+    [InlineData("Qwerty!x", PatternKind.Keyboard)]
+    [InlineData("1qaz2wsx", PatternKind.Keyboard)]
+    [InlineData("asdfgh", PatternKind.Keyboard)]
+    [InlineData("aaaQ", PatternKind.Repeat)]
+    [InlineData("xyxyxy", PatternKind.Repeat)]
+    [InlineData("Mario2024", PatternKind.Date)]
+    [InlineData("anna15081990", PatternKind.Date)]
+    [InlineData("anna15/08/90", PatternKind.Date)]
+    [InlineData("Password2024!!!!", PatternKind.Date | PatternKind.Repeat)]
+    public void Patterns_are_found(string password, PatternKind expected)
+    {
+        Assert.Equal(expected, PasswordPatterns.Find(password).Kinds);
+    }
+
+    [Fact]
+    public void Characters_in_a_pattern_do_not_count_as_length()
+    {
+        Assert.Equal(16, PasswordPatterns.Find("Qz7!vmfaxwkTrplo").RemainingLength);
+        Assert.Equal(8, PasswordPatterns.Find("Password2024!!!!").RemainingLength);   // 2024 and !!!! are predictable
+        Assert.Equal(0, PasswordPatterns.Find("qwerty123456").RemainingLength);
+    }
+
+    [Theory]
+    [InlineData("Password2024!!!!", "Password")]
+    [InlineData("P@ssw0rd", "Password")]
+    [InlineData("P@ssw0rd1", "password")]
+    [InlineData("@dmin2024", "admin")]
+    [InlineData("!!Juventus!!", "juventus")]
+    [InlineData("ROV1GO", "ROVIGO")]
+    public void Base_variants_undo_the_usual_changes(string password, string expected)
+    {
+        Assert.Contains(expected, PasswordPatterns.BaseVariants(password));
+        Assert.DoesNotContain(password, PasswordPatterns.BaseVariants(password));
+    }
+
+    [Fact]
+    public void Base_variants_skip_short_pieces()
+    {
+        Assert.DoesNotContain("ab", PasswordPatterns.BaseVariants("ab12"));   // a 2-letter word is not looked up
+        Assert.All(PasswordPatterns.BaseVariants("Abc!123"), v => Assert.True(v.Length >= 4));
+    }
 }

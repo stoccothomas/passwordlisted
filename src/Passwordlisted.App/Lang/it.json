@@ -166,6 +166,11 @@
   "Strength_Fair": "Discreta",
   "Strength_Strong": "Robusta",
   "Strength_Missing": "Per essere robusta le mancano: {0}.",
-  "Strength_AllGood": "Ha tutto: maiuscole, numeri, simboli e almeno 15 caratteri. Usala solo per questo account.",
-  "Strength_Leaked": "È nelle liste di password rubate: per quanto sia complessa, va cambiata."
+  "Strength_AllGood": "Ha tutto: maiuscole, numeri, simboli e almeno 15 caratteri, senza sequenze o date prevedibili. Usala solo per questo account.",
+  "Strength_Leaked": "È nelle liste di password rubate: per quanto sia complessa, va cambiata.",
+  "Strength_BuiltOnLeaked": "È una password trapelata con qualche ritocco (numeri o simboli aggiunti, maiuscole, @ al posto della a): chi attacca prova proprio queste varianti.",
+  "Pattern_Sequence": "Contiene una sequenza, come abcd o 123.",
+  "Pattern_Keyboard": "Contiene tasti vicini sulla tastiera, come qwerty o asdf.",
+  "Pattern_Repeat": "Ripete gli stessi caratteri, come aaa o 123123.",
+  "Pattern_Date": "Contiene un anno o una data, fra i primi tentativi di chi attacca."
 }

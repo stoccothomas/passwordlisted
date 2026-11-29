@@ -2,7 +2,10 @@
 // Original project by Stocco Thomas, TECH.TEAM Informatica
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Passwordlisted.App.Services;
@@ -64,13 +67,23 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsNotYet => State == CheckState.NotYet;
     public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", Download.PercentText); // same figure as the bar
 
-    // Strength, the second purpose of the screen, shown apart from the leak result: four boxes that tick
-    // themselves while the password is typed (as on Kaspersky's password checker) and a bar that fills a
-    // quarter per box. A leaked password is weak whatever it contains.
+    // Strength, the second purpose of the screen, shown apart from the leak result. While the password is
+    // typed: four boxes (as on Kaspersky's password checker) and the predictable pieces (sequences, keyboard
+    // runs, repeats, dates). After "Check": whether it is a leaked password with a few changes.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPassword), nameof(HasUppercase), nameof(HasDigit), nameof(HasSymbol), nameof(IsLongEnough),
         nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong), nameof(StrengthVerdict), nameof(StrengthAdvice))]
     public partial PasswordStrength Strength { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong), nameof(StrengthVerdict), nameof(StrengthAdvice))]
+    public partial PasswordPatterns.Result Patterns { get; private set; }
+
+    /// <summary>A simpler form of the password (without added digits or symbols, or with letters instead of
+    /// look-alike symbols) is in the leaked lists. Known only after "Check".</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong), nameof(StrengthVerdict), nameof(StrengthAdvice))]
+    public partial bool IsBuiltOnLeaked { get; private set; }
 
     public bool HasPassword => Password.Length > 0;
     public bool HasUppercase => Strength.HasUppercase;
@@ -79,29 +92,46 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsLongEnough => Strength.IsLongEnough;
     public string LengthLabel => Loc.Instance.Format("Strength_Length", PasswordStrength.RecommendedLength);
 
-    public int StrengthPercent => Strength.Score * 25;
-    public bool IsWeak => IsFound || Strength.Score <= 1;
-    public bool IsFair => !IsWeak && Strength.Score < 4;
-    public bool IsStrong => !IsWeak && Strength.Score == 4;
+    /// <summary>Predictable pieces only matter when the rest of the password is too short to carry it.</summary>
+    private bool HasWeakeningPatterns => Patterns.Kinds != PatternKind.None && Patterns.RemainingLength < PasswordStrength.RecommendedLength;
+
+    public bool IsWeak => IsFound || IsBuiltOnLeaked || Strength.Score <= 1;
+    public bool IsFair => !IsWeak && (Strength.Score < 4 || HasWeakeningPatterns);
+    public bool IsStrong => !IsWeak && !IsFair;
+
+    public int StrengthPercent => IsWeak ? Math.Min(Strength.Score, 1) * 25 : IsFair ? Math.Min(Strength.Score, 3) * 25 : 100;
 
     public string StrengthVerdict => Loc.Instance[IsStrong ? "Strength_Strong" : IsFair ? "Strength_Fair" : "Strength_Weak"];
 
-    /// <summary>One line under the boxes: what the password still lacks, or that it has it all.</summary>
-    public string StrengthAdvice
+    /// <summary>The lines under the boxes: why it is not strong, or that it has it all.</summary>
+    public IReadOnlyList<string> StrengthAdvice
     {
         get
         {
-            if (IsFound) return Loc.Instance["Strength_Leaked"];
+            var lines = new List<string>();
+            if (IsFound) lines.Add(Loc.Instance["Strength_Leaked"]);
+            else if (IsBuiltOnLeaked) lines.Add(Loc.Instance["Strength_BuiltOnLeaked"]);
+            if (HasWeakeningPatterns || IsFound || IsBuiltOnLeaked)
+            {
+                if (Patterns.Kinds.HasFlag(PatternKind.Sequence)) lines.Add(Loc.Instance["Pattern_Sequence"]);
+                if (Patterns.Kinds.HasFlag(PatternKind.Keyboard)) lines.Add(Loc.Instance["Pattern_Keyboard"]);
+                if (Patterns.Kinds.HasFlag(PatternKind.Repeat)) lines.Add(Loc.Instance["Pattern_Repeat"]);
+                if (Patterns.Kinds.HasFlag(PatternKind.Date)) lines.Add(Loc.Instance["Pattern_Date"]);
+            }
             var missing = Strength.Missing;
-            if (missing == MissingTrait.None) return Loc.Instance["Strength_AllGood"];
-            var items = new System.Collections.Generic.List<string>();
-            if (missing.HasFlag(MissingTrait.Uppercase)) items.Add(Loc.Instance["Missing_Uppercase"]);
-            if (missing.HasFlag(MissingTrait.Digit)) items.Add(Loc.Instance["Missing_Digit"]);
-            if (missing.HasFlag(MissingTrait.Symbol)) items.Add(Loc.Instance["Missing_Symbol"]);
-            if (missing.HasFlag(MissingTrait.Length)) items.Add(Loc.Instance.Format("Missing_Length", PasswordStrength.RecommendedLength));
-            var list = items.Count == 1 ? items[0]
-                : string.Join(", ", items.GetRange(0, items.Count - 1)) + Loc.Instance["Missing_LastJoiner"] + items[^1];
-            return Loc.Instance.Format("Strength_Missing", list);
+            if (missing != MissingTrait.None)
+            {
+                var items = new List<string>();
+                if (missing.HasFlag(MissingTrait.Uppercase)) items.Add(Loc.Instance["Missing_Uppercase"]);
+                if (missing.HasFlag(MissingTrait.Digit)) items.Add(Loc.Instance["Missing_Digit"]);
+                if (missing.HasFlag(MissingTrait.Symbol)) items.Add(Loc.Instance["Missing_Symbol"]);
+                if (missing.HasFlag(MissingTrait.Length)) items.Add(Loc.Instance.Format("Missing_Length", PasswordStrength.RecommendedLength));
+                var list = items.Count == 1 ? items[0]
+                    : string.Join(", ", items.GetRange(0, items.Count - 1)) + Loc.Instance["Missing_LastJoiner"] + items[^1];
+                lines.Add(Loc.Instance.Format("Strength_Missing", list));
+            }
+            if (lines.Count == 0) lines.Add(Loc.Instance["Strength_AllGood"]);
+            return lines;
         }
     }
 
@@ -110,7 +140,9 @@ public partial class CheckViewModel : ViewModelBase
     partial void OnPasswordChanged(string value)
     {
         State = CheckState.Idle;
+        IsBuiltOnLeaked = false;
         Strength = PasswordStrength.Of(value);
+        Patterns = PasswordPatterns.Find(value);
     }
 
     private bool CanCheck() => Password.Length > 0 && _shell.Db.CanCheck;
@@ -130,6 +162,9 @@ public partial class CheckViewModel : ViewModelBase
                 LookupResult.NotYetDownloaded => CheckState.NotYet,
                 _ => CheckState.NotCovered,
             };
+            // Only a password not in the lists needs this: a few more lookups in the same database, offline.
+            if (State == CheckState.NotFound)
+                IsBuiltOnLeaked = PasswordPatterns.BaseVariants(Password).Any(v => _shell.Db.Check(v) == LookupResult.Found);
         }
         catch (DatabaseUnavailableException)
         {

@@ -166,6 +166,11 @@
   "Strength_Fair": "Osrednja",
   "Strength_Strong": "Jaka",
   "Strength_Missing": "Da bi bila jaka, nedostaju joj: {0}.",
-  "Strength_AllGood": "Ima sve: velika slova, brojeve, simbole i najmanje 15 znakova. Koristite je samo za ovaj nalog.",
-  "Strength_Leaked": "Nalazi se na listama ukradenih lozinki: koliko god bila složena, promenite je."
+  "Strength_AllGood": "Ima sve: velika slova, brojeve, simbole i najmanje 15 znakova, bez predvidljivih nizova i datuma. Koristite je samo za ovaj nalog.",
+  "Strength_Leaked": "Nalazi se na listama ukradenih lozinki: koliko god bila složena, promenite je.",
+  "Strength_BuiltOnLeaked": "To je procurela lozinka sa malim izmenama (dodati brojevi ili simboli, velika slova, @ umesto a): napadači pokušavaju upravo te varijante.",
+  "Pattern_Sequence": "Sadrži niz, kao abcd ili 123.",
+  "Pattern_Keyboard": "Sadrži susedne tastere, kao qwerty ili asdf.",
+  "Pattern_Repeat": "Ponavlja iste znakove, kao aaa ili 123123.",
+  "Pattern_Date": "Sadrži godinu ili datum, među prvim pokušajima napadača."
 }

@@ -236,7 +236,16 @@
               <CheckBox Grid.Column="4" IsChecked="{Binding HasSymbol, Mode=OneWay}" Content="{l:T Strength_Symbol}"/>
               <CheckBox Grid.Column="6" IsChecked="{Binding IsLongEnough, Mode=OneWay}" Content="{Binding LengthLabel}"/>
             </Grid>
-            <TextBlock Text="{Binding StrengthAdvice}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding StrengthAdvice}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
         </Border>
       </StackPanel>
