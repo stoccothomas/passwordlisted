@@ -5,6 +5,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -21,6 +22,22 @@ public partial class CheckView : UserControl
     {
         InitializeComponent();
         PasswordBox.PastingFromClipboard += OnPaste;
+        PasswordBox.PropertyChanged += KeepRevealed;
+    }
+
+    /// <summary>
+    /// Avalonia hides a revealed password whenever the box loses focus (a click on Check, another
+    /// window), without telling the binding: the dots came back while the eye button still said
+    /// "hide". The user chose to see it, so it stays visible until they hide it or the window is
+    /// minimized (which wipes the field).
+    /// </summary>
+    private void KeepRevealed(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TextBox.RevealPasswordProperty && e.NewValue is false && DataContext is CheckViewModel { Reveal: true })
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (DataContext is CheckViewModel { Reveal: true }) PasswordBox.SetCurrentValue(TextBox.RevealPasswordProperty, true);
+            });
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
