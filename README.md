@@ -35,11 +35,13 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 ## Features
 
 - Desktop app for Windows, macOS and Linux ([Avalonia](https://avaloniaui.net/), .NET 10).
-- Strength check in the app, apart from the leak check and live while you type: weak, fair or
-  strong, four boxes (uppercase letters, numbers, symbols, at least 15 characters) and what the
-  password still lacks. It also spots sequences (abcd, 123), keyboard runs (qwerty), repeats and
-  dates, which do not count as length, and leaked passwords with a few changes (`Password2024!`,
-  `P@ssw0rd`), looked up in the same database. A leaked password is always weak.
+- Strength check in the app, apart from the leak check and live while you type, in two panels:
+  - **current rules** ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), 2025):
+    weak, fair or strong by length, at least 15 characters once sequences (abcd, 123), keyboard
+    runs (qwerty), repeats and dates are left out. A leaked password is weak, and so is a leaked one
+    with a few changes (`Password2024!`, `P@ssw0rd`), looked up in the same database;
+  - **old rules**, still enforced by many systems: uppercase and lowercase letters, numbers,
+    symbols, 8 characters. Not a measure of strength: only whether such a system will accept it.
 - Command line for scripts (`passwordlisted check`), sharing the same database.
 - Check of an Active Directory domain (`passwordlisted audit-ntlm`): which accounts have a leaked
   password, without knowing any password. See [Active Directory](#active-directory).
