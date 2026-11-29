@@ -55,6 +55,7 @@ public static class Icons
     public static Geometry EyeOff { get; } = Geometry.Parse("M3 3 L21 21 M10.6 10.6 A2 2 0 0 0 13.4 13.4 M9.4 5.2 C10.2 5.1 11.1 5 12 5 C18 5 21.5 12 21.5 12 C20.7 13.4 19.7 14.7 18.5 15.8 M6.2 6.7 C3.9 8.3 2.5 12 2.5 12 C2.5 12 6 19 12 19 C13.4 19 14.8 18.7 16 18.1");
     public static Geometry Warning { get; } = Geometry.Parse("M12 3 L21.5 20 L2.5 20 Z M12 10 L12 14 M12 17.5 L12 17.51");
     public static Geometry Check { get; } = Geometry.Parse("M20 6 L9 17 L4 12");
+    public static Geometry Forbidden { get; } = Geometry.Parse("M21 12 A9 9 0 1 1 3 12 A9 9 0 1 1 21 12 Z M5.6 5.6 L18.4 18.4");
     public static Geometry Info { get; } = Geometry.Parse("M21 12 A9 9 0 1 1 3 12 A9 9 0 1 1 21 12 Z M12 8 L12 12 M12 16 L12 16.01");
     public static Geometry Refresh { get; } = Geometry.Parse("M21 12 A9 9 0 1 1 18.4 5.6 M21 3 L21 9 L15 9");
     public static Geometry Download { get; } = Geometry.Parse("M12 4 L12 15 M7 10 L12 15 L17 10 M5 20 L19 20");

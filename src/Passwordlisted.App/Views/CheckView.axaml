@@ -243,16 +243,8 @@
                          Minimum="0" Maximum="100" Value="{Binding StrengthPercent}" Height="6" MinHeight="6"
                          AutomationProperties.Name="{l:T Strength_Title}"/>
             <Grid ColumnDefinitions="Auto,24,Auto,*">
-              <Grid.Styles>
-                <Style Selector="CheckBox">
-                  <Setter Property="IsHitTestVisible" Value="False"/>
-                  <Setter Property="Focusable" Value="False"/>
-                  <Setter Property="FontSize" Value="13.5"/>
-                  <Setter Property="Foreground" Value="{StaticResource Text2}"/>
-                </Style>
-              </Grid.Styles>
-              <CheckBox Grid.Column="0" IsChecked="{Binding IsLongEnough, Mode=OneWay}" Content="{Binding LengthLabel}"/>
-              <CheckBox Grid.Column="2" IsChecked="{Binding HasNoPatterns, Mode=OneWay}" Content="{l:T Strength_NoPatterns}"/>
+              <c:RequirementMark Grid.Column="0" IsMet="{Binding IsLongEnough}" Text="{Binding LengthLabel}"/>
+              <c:RequirementMark Grid.Column="2" IsMet="{Binding HasNoPatterns}" Text="{l:T Strength_NoPatterns}"/>
             </Grid>
             <ItemsControl ItemsSource="{Binding StrengthAdvice}">
               <ItemsControl.ItemsPanel>
@@ -278,19 +270,11 @@
                          Foreground="{StaticResource Muted}"/>
             </Grid>
             <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto">
-              <Grid.Styles>
-                <Style Selector="CheckBox">
-                  <Setter Property="IsHitTestVisible" Value="False"/>
-                  <Setter Property="Focusable" Value="False"/>
-                  <Setter Property="FontSize" Value="13.5"/>
-                  <Setter Property="Foreground" Value="{StaticResource Text2}"/>
-                </Style>
-              </Grid.Styles>
-              <CheckBox Grid.Column="0" IsChecked="{Binding HasUppercase, Mode=OneWay}" Content="{l:T Strength_Uppercase}"/>
-              <CheckBox Grid.Column="2" IsChecked="{Binding HasLowercase, Mode=OneWay}" Content="{l:T Strength_Lowercase}"/>
-              <CheckBox Grid.Column="4" IsChecked="{Binding HasDigit, Mode=OneWay}" Content="{l:T Strength_Digit}"/>
-              <CheckBox Grid.Column="6" IsChecked="{Binding HasSymbol, Mode=OneWay}" Content="{l:T Strength_Symbol}"/>
-              <CheckBox Grid.Column="8" IsChecked="{Binding HasOldRulesLength, Mode=OneWay}" Content="{Binding OldRulesLengthLabel}"/>
+              <c:RequirementMark Grid.Column="0" IsMet="{Binding HasUppercase}" Text="{l:T Strength_Uppercase}"/>
+              <c:RequirementMark Grid.Column="2" IsMet="{Binding HasLowercase}" Text="{l:T Strength_Lowercase}"/>
+              <c:RequirementMark Grid.Column="4" IsMet="{Binding HasDigit}" Text="{l:T Strength_Digit}"/>
+              <c:RequirementMark Grid.Column="6" IsMet="{Binding HasSymbol}" Text="{l:T Strength_Symbol}"/>
+              <c:RequirementMark Grid.Column="8" IsMet="{Binding HasOldRulesLength}" Text="{Binding OldRulesLengthLabel}"/>
             </Grid>
             <TextBlock Text="{Binding OldRulesAdvice}" FontSize="14.5" LineHeight="22" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
           </StackPanel>
