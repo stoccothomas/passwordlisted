@@ -47,11 +47,11 @@ internal static class Auditor
                           $"{Count(AccountResult.EmptyPassword)} with an empty password, {Count(AccountResult.NotFound)} not found, " +
                           $"{Count(AccountResult.NoHash)} without a hash" +
                           (notCovered > 0 ? $", {notCovered} not covered by this database" : "") +
-                          (invalid > 0 ? $". {invalid} lines not read" : ""));
+                          (invalid > 0 ? $". Lines not read: {invalid}" : ""));
             var sharing = entries.Count(e => e.SamePasswordGroup is not null);
             if (sharing > 0)
                 log.WriteLine($"passwordlisted: {sharing} accounts share their password with another one " +
-                              $"({entries.Max(e => e.SamePasswordGroup ?? 0)} groups)");
+                              $"(groups: {entries.Max(e => e.SamePasswordGroup ?? 0)})");
         }
         return Count(AccountResult.Leaked) + Count(AccountResult.EmptyPassword) > 0 ? ExitLeaked
             : Count(AccountResult.Invalid) > 0 ? ExitError
