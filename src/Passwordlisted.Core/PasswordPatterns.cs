@@ -42,10 +42,15 @@ public static partial class PasswordPatterns
         "1qaz", "2wsx", "3edc", "4rfv", "5tgb", "6yhn", "7ujm", "8ik,", "9ol.", "0p;/",
     ];
 
+    /// <summary>Only the first characters are analysed: enough for any password, and a huge paste stays fast.
+    /// The characters after them count as length.</summary>
+    public const int MaxAnalysedLength = 256;
+
     public static Result Find(string password)
     {
         ArgumentNullException.ThrowIfNull(password);
-        var text = password.ToLowerInvariant();
+        var analysed = password.Length > MaxAnalysedLength ? password[..MaxAnalysedLength] : password;
+        var text = analysed.ToLowerInvariant();
         var covered = new bool[text.Length];
         var kinds = PatternKind.None;
 
@@ -55,17 +60,26 @@ public static partial class PasswordPatterns
             for (var i = start; i < start + length; i++) covered[i] = true;
         }
 
-        FindRepeats(text, Mark);
+        FindRepeats(analysed, Mark); // case matters here: "aAa" is no repeat
         FindSequences(text, Mark);
         FindKeyboard(text, Mark);
         FindDates(text, Mark);
 
-        var coveredCount = covered.Count(c => c);
+        // Count characters as the user sees them: an emoji is two UTF-16 units but one character.
+        var starts = StringInfo.ParseCombiningCharacters(analysed);
+        var coveredCount = 0;
+        for (var e = 0; e < starts.Length; e++)
+        {
+            var end = e + 1 < starts.Length ? starts[e + 1] : analysed.Length;
+            for (var i = starts[e]; i < end; i++)
+                if (covered[i]) { coveredCount++; break; }
+        }
         var length = new StringInfo(password).LengthInTextElements;
         return new Result(kinds, Math.Max(0, length - coveredCount));
     }
 
-    /// <summary>The same character three times or more, or a chunk repeated (abab, 123123).</summary>
+    /// <summary>The same character or pair three times or more (aaa, ababab), or a longer chunk twice (123123).
+    /// A pair twice ("erer" in "coherer", "inin") is common in ordinary words and random strings: not counted.</summary>
     private static void FindRepeats(string text, Action<PatternKind, int, int> mark)
     {
         for (var i = 0; i < text.Length; i++)
@@ -77,7 +91,7 @@ public static partial class PasswordPatterns
                        string.CompareOrdinal(text, i, text, i + count * size, size) == 0)
                     count++;
                 var total = count * size;
-                if (count >= 2 && total >= 3 && (size > 1 || count >= 3))
+                if (count >= (size <= 2 ? 3 : 2))
                 {
                     mark(PatternKind.Repeat, i, total);
                     break;
@@ -187,7 +201,17 @@ public static partial class PasswordPatterns
         var core = TrimDecorations(password);
         var plain = Unleet(password);
         var plainCore = TrimDecorations(plain);
-        foreach (var v in new[] { core, plain, plainCore })
+        var forms = new List<string> { core, plain, plainCore };
+        // Every look-alike turned back into a letter, after taking off 0 to 4 digits added at the end:
+        // "V@n3$$@7" becomes "Vanessa", "Ch33$37" becomes "Cheese" (its last 3 stands for an e).
+        var trailingDigits = password.Length - password.TrimEnd("0123456789".ToCharArray()).Length;
+        for (var k = 0; k <= Math.Min(trailingDigits, 4); k++)
+        {
+            var allPlain = UnleetAll(password[..^k]);
+            forms.Add(allPlain);
+            forms.Add(TrimDecorations(allPlain));
+        }
+        foreach (var v in forms)
         {
             Add(v);
             Add(v.ToLowerInvariant());
@@ -203,6 +227,13 @@ public static partial class PasswordPatterns
         while (start < end && !char.IsLetter(s[start])) start++;
         while (end > start && !char.IsLetter(s[end - 1])) end--;
         return s[start..end];
+    }
+
+    /// <summary>Turns every look-alike symbol or digit back into a letter.</summary>
+    private static string UnleetAll(string s)
+    {
+        var upper = s.Where(char.IsLetter).Any() && s.Where(char.IsLetter).All(char.IsUpper);
+        return string.Concat(s.Select(c => LookAlikes.TryGetValue(c, out var l) ? (upper ? char.ToUpperInvariant(l) : l) : c));
     }
 
     /// <summary>Turns look-alike symbols back into letters, only between letters or at the start of a word,

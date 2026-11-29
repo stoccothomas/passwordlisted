@@ -549,6 +549,9 @@ public class PasswordStrengthTests
     [InlineData("asdfgh", PatternKind.Keyboard)]
     [InlineData("aaaQ", PatternKind.Repeat)]
     [InlineData("xyxyxy", PatternKind.Repeat)]
+    [InlineData("coherer-tininck", PatternKind.None)]                // a pair twice is ordinary
+    [InlineData("kxaAaqzv", PatternKind.None)]                        // case matters for repeats
+    [InlineData("ciao123ciao", PatternKind.Sequence)]
     [InlineData("Mario2024", PatternKind.Date)]
     [InlineData("anna15081990", PatternKind.Date)]
     [InlineData("anna15/08/90", PatternKind.Date)]
@@ -564,6 +567,10 @@ public class PasswordStrengthTests
         Assert.Equal(16, PasswordPatterns.Find("Qz7!vmfaxwkTrplo").RemainingLength);
         Assert.Equal(8, PasswordPatterns.Find("Password2024!!!!").RemainingLength);   // 2024 and !!!! are predictable
         Assert.Equal(0, PasswordPatterns.Find("qwerty123456").RemainingLength);
+        // An emoji is one character: three repeated emoji take three characters off, not six.
+        Assert.Equal(15, PasswordPatterns.Find("😀😀😀" + "Qz7!vmfaxwkTrpl").RemainingLength);
+        // Past the analysed part, characters only count as length.
+        Assert.Equal(1000, PasswordPatterns.Find(new string('k', 300) + new string('x', 700)).RemainingLength + 256);
     }
 
     [Theory]
@@ -573,6 +580,9 @@ public class PasswordStrengthTests
     [InlineData("@dmin2024", "admin")]
     [InlineData("!!Juventus!!", "juventus")]
     [InlineData("ROV1GO", "ROVIGO")]
+    [InlineData("V@n3$$@7", "Vanessa")]
+    [InlineData("Ch33$37", "Cheese")]
+    [InlineData("$0fi@", "sofia")]
     public void Base_variants_undo_the_usual_changes(string password, string expected)
     {
         Assert.Contains(expected, PasswordPatterns.BaseVariants(password));
