@@ -27,12 +27,14 @@ publish() { # rid, project, output
 }
 APP=src/Passwordlisted.App/Passwordlisted.App.csproj
 CLI=src/Passwordlisted.Cli/Passwordlisted.Cli.csproj
+SEARCH=src/Passwordlisted.Search/Passwordlisted.Search.csproj
 
 # Windows
 publish win-x64 "$APP" "$WORK/win-app"
 publish win-x64 "$CLI" "$WORK/win-cli"
+publish win-x64 "$SEARCH" "$WORK/win-cli"
 cp "$WORK/win-app/Passwordlisted.exe" "$DIST/Passwordlisted-Windows.exe"
-(cd "$WORK/win-cli" && zip -q "$DIST/passwordlisted-cli-Windows.zip" passwordlisted.exe)
+(cd "$WORK/win-cli" && zip -q "$DIST/passwordlisted-cli-Windows.zip" passwordlisted.exe passwordlisted-search.exe)
 
 # macOS (Apple Silicon and Intel)
 ICONSET="$WORK/Passwordlisted.iconset"; mkdir -p "$ICONSET"
@@ -73,7 +75,8 @@ done
 # the same file and the second publish would overwrite the first. tar keeps them as two entries.
 publish linux-x64 "$APP" "$WORK/linux-app"
 publish linux-x64 "$CLI" "$WORK/linux-cli"
-tar -czf "$DIST/Passwordlisted-Linux.tar.gz" -C "$WORK/linux-app" Passwordlisted -C "$WORK/linux-cli" passwordlisted
+publish linux-x64 "$SEARCH" "$WORK/linux-cli"
+tar -czf "$DIST/Passwordlisted-Linux.tar.gz" -C "$WORK/linux-app" Passwordlisted -C "$WORK/linux-cli" passwordlisted passwordlisted-search
 
 rm -rf "$WORK"
 (cd "$DIST" && shasum -a 256 * > SHA256SUMS.txt)

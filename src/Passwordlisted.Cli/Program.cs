@@ -159,31 +159,14 @@ internal static class Cli
         return ExitError;
     }
 
-    private static LeakDatabase? OpenDatabase(Options o)
-    {
-        if (!File.Exists(o.DbPath) && PartialDatabase.CoveredFraction(o.DbPath) is { } covered)
-        {
-            // The command line answers only with the complete database: no partial answers in scripts.
-            Console.Error.WriteLine($"passwordlisted: the database is still downloading ({covered * 100:0.#}% so far). " +
-                                    "The command line works when the download is complete.");
-            return null;
-        }
-        if (!File.Exists(o.DbPath))
-        {
-            Console.Error.WriteLine($"passwordlisted: no database at {o.DbPath}. Run 'passwordlisted download' or the app first.");
-            return null;
-        }
-        return LeakDatabase.Open(o.DbPath);
-    }
-
     private static int Check(Options o)
     {
-        using var db = OpenDatabase(o);
+        using var db = ConsoleSupport.OpenDatabase("passwordlisted", o.DbPath);
         if (db is null) return ExitError;
 
         IEnumerable<string> passwords = Console.IsInputRedirected
-            ? ReadStandardInput()
-            : PromptHidden() is { } typed ? [typed] : [];
+            ? ConsoleSupport.ReadStandardInput()
+            : ConsoleSupport.PromptHidden("Password") is { } typed ? [typed] : [];
 
         var leaked = false;
         var notCovered = false;
@@ -233,48 +216,14 @@ internal static class Cli
             Console.Error.WriteLine("passwordlisted: audit-ntlm reads the accounts from standard input, for example: passwordlisted audit-ntlm < accounts.txt");
             return ExitError;
         }
-        using var db = OpenDatabase(o);
+        using var db = ConsoleSupport.OpenDatabase("passwordlisted", o.DbPath);
         if (db is null) return ExitError;
-        return Auditor.Run(db, ReadStandardInput(), Console.Out, Console.Error, o.Json, o.Quiet);
-    }
-
-    /// <summary>
-    /// Reads standard input as UTF-8, the encoding Have I Been Pwned hashes. Console.In would use the
-    /// console code page on Windows (850, 437...) and turn "perché" into a different password.
-    /// A byte order mark is honoured and skipped: UTF-8 with BOM (Notepad) and UTF-16 (PowerShell 5 "&gt;")
-    /// are read correctly instead of turning the passwords into different strings.
-    /// </summary>
-    private static IEnumerable<string> ReadStandardInput()
-    {
-        using var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
-        string? line;
-        var first = true;
-        while ((line = reader.ReadLine()) is not null)
-        {
-            if (first && line.StartsWith('\uFEFF')) line = line[1..];
-            first = false;
-            yield return line.TrimEnd('\r');
-        }
-    }
-
-    private static string? PromptHidden()
-    {
-        Console.Error.Write("Password (hidden): ");
-        var sb = new StringBuilder();
-        while (true)
-        {
-            var key = Console.ReadKey(intercept: true);
-            if (key.Key == ConsoleKey.Enter) break;
-            if (key.Key == ConsoleKey.Backspace) { if (sb.Length > 0) sb.Length--; continue; }
-            if (!char.IsControl(key.KeyChar)) sb.Append(key.KeyChar);
-        }
-        Console.Error.WriteLine();
-        return sb.Length == 0 ? null : sb.ToString();
+        return Auditor.Run(db, ConsoleSupport.ReadStandardInput(), Console.Out, Console.Error, o.Json, o.Quiet);
     }
 
     private static int Status(Options o)
     {
-        using var db = OpenDatabase(o);
+        using var db = ConsoleSupport.OpenDatabase("passwordlisted", o.DbPath);
         if (db is null) return ExitError;
         var h = db.Header;
         Console.WriteLine($"file:        {db.Path}");
@@ -313,7 +262,7 @@ internal static class Cli
 
     private static async Task<int> UpdateCheckAsync(Options o)
     {
-        using var db = OpenDatabase(o);
+        using var db = ConsoleSupport.OpenDatabase("passwordlisted", o.DbPath);
         if (db is null) return ExitError;
         using var source = new PwnedPasswordsRangeSource();
         var available = await UpdateChecker.IsUpdateAvailableAsync(db, source, 24, CancellationToken.None);

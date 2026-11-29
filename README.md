@@ -43,6 +43,9 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
   - **2004 rules** ([NIST SP 800-63](https://csrc.nist.gov/pubs/sp/800/63/upd1/final), September 2004,
     Appendix A), still enforced by many systems: uppercase and lowercase letters, numbers, symbols, 8 characters. Not a measure of strength: only whether such a system will accept it.
 - Command line for scripts (`passwordlisted check`), sharing the same database.
+- Advanced search (`passwordlisted-search`, a separate program): every password that fits a
+  pattern, such as `juventus\d*` (juventus followed by up to 5 digits), tried offline. See
+  [Advanced search](#advanced-search).
 - Check of an Active Directory domain (`passwordlisted audit-ntlm`): which accounts have a leaked
   password, without knowing any password. See [Active Directory](#active-directory).
 - Two editions of the database:
@@ -86,6 +89,65 @@ its hash would not match the one Have I Been Pwned computed. With PowerShell 5, 
 
 Exit codes: `0` none leaked, `1` at least one leaked, `2` error (including lines not checked), `3` not covered by a partial database.
 When several apply, the first in this order wins: `1`, `2`, `3`. A file with one leaked password and one line not checked exits with `1`.
+
+## Advanced search
+
+Do you make variants of the same password: `juventus1`, `juventus2024!`, `Juventus99`? Then
+checking one is not enough, attackers try them all. `passwordlisted-search`, a separate program
+in the command line packages, tries every password that fits a pattern and lists those already
+in the leaked lists. Offline, on the same database.
+
+1. Open a terminal (on Windows: PowerShell or Command Prompt) in the folder of the program.
+2. Type `passwordlisted-search` and press Enter (on Windows: `.\passwordlisted-search.exe`).
+3. Type the pattern: it is not shown on screen. Press Enter.
+4. The program tells how many passwords that is and how long it will take. Answer `y` to start.
+5. It lists the ones in the leaked lists. Change every password you built that way.
+
+The pattern is typed at the prompt and never written on the command line: it holds part of
+your password, and the command line ends up in the shell history.
+
+**Recipes.** Replace `juventus` with your word.
+
+| Pattern | Means | Passwords tried |
+|---|---|---:|
+| `juventus\d*` | juventus followed by 0 to 5 digits: juventus, juventus7, juventus2024 | 111,111 |
+| `juventus\d{2}` | juventus followed by exactly 2 digits | 100 |
+| `juventus[0-9!@#$]*` | juventus followed by up to 5 characters among digits and `! @ # $` | 579,195 |
+| `juventus.{0,3}` | juventus followed by up to 3 characters of any kind | 866,496 |
+| `[jJ]uventus\d*` | as the first one, with a lowercase or uppercase j | 222,222 |
+| `juventus(19\|20)\d\d` | juventus followed by a year from 1900 to 2099 | 200 |
+| `\d{0,2}juventus\d*` | up to 2 digits before and up to 5 after | 12,333,321 |
+| `(juve\|juventus)\d*` | either word, followed by up to 5 digits | 222,222 |
+| `juventus!?` | juventus or juventus! | 2 |
+
+The characters `. * + ? ( ) [ ] { } | ^ $ \` have a special meaning. To use one of them as it is,
+put `\` before it: `juventus\.it`.
+
+On the complete database 111,111 passwords take about 2 seconds and 12 million about 17
+(8 cores, local SSD). The limit is 25 million passwords per search.
+
+**The pattern in full.** It is a regular expression that describes a finite list of passwords:
+classes `[abc]`, `[a-z]`, `[^...]`, `\d`, `\w`, `\s` (space), `\D`, `\W`, `\S`; `.` for any printable
+ASCII character, space included; groups `( )` and `(?: )`; alternatives `a|b`; quantifiers `?`,
+`{n}`, `{m,n}`. Quantifiers without an upper limit get one: `*` is `{0,5}`, `+` is `{1,5}`, `{m,}`
+is `{m,5}`. Not supported: lookarounds, backreferences, anchors other than `^` at the start and `$`
+at the end.
+
+**False matches.** Each password is looked up as `passwordlisted check` does, and like every lookup
+a match can be false, about once every 2 million passwords tried. The summary says how many to
+expect: about 6 in a search of 12 million. Offline they cannot be told apart from the real ones.
+
+In scripts the pattern comes from standard input and the search starts without asking:
+
+```sh
+echo 'juventus\d*' | passwordlisted-search          # macOS, Linux
+echo juventus\d*| passwordlisted-search             # Windows cmd
+echo 'juventus\d*' | passwordlisted-search --count  # only how many passwords
+```
+
+Options as in `passwordlisted`: `--db FILE`, `--json`, `--quiet`; also `--count` and `--yes` (start
+without asking). Exit codes as for `check`: `0` nothing found, `1` at least one found, `2` error,
+`3` not covered by a partial database. `passwordlisted-search --help` shows all of this.
 
 ## Active Directory
 

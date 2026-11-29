@@ -486,7 +486,7 @@ public class DatabaseTests : IDisposable
         const string typed = "kuddüs198485";
         var listedForm = PasswordHash.Utf8ReadAsWindows1252(typed)!;
         var buckets = PasswordHash.FromPassword(listedForm).Prefix + 1;
-        var query = new CombinationQuery("kuddüs1984", 1, 2, CombinationQuery.Digits);
+        var query = CandidatePattern.Parse(@"\d?kuddüs1984\d{0,2}");
         var candidates = Enumerable.Range(0, (int)query.Count).Select(i => query.Candidate(i)).ToList();
         var covered = candidates.Where(c => PasswordHash.FromPassword(c).Prefix < buckets).ToList();
         var listed = covered.Where((_, i) => i % 3 == 0).Append(listedForm).ToList();
@@ -628,26 +628,80 @@ public class PasswordStrengthTests
     }
 }
 
-public class CombinationQueryTests
+public class CandidatePatternTests
 {
-    [Fact]
-    public void Candidates_are_numbered_shorter_first()
+    private static List<string> All(string pattern)
     {
-        var q = new CombinationQuery("x", 0, 2, "ab");
-        Assert.Equal(7, q.Count);
-        Assert.Equal(["x", "xa", "xb", "xaa", "xab", "xba", "xbb"], Enumerable.Range(0, 7).Select(i => q.Candidate(i)));
-        var both = new CombinationQuery("x", 1, 2, "ab");
-        Assert.Equal(21, both.Count);
-        Assert.Equal("ax", both.Candidate(7));
-        Assert.Equal("bxbb", both.Candidate(20));
-        Assert.Equal(21, Enumerable.Range(0, 21).Select(i => both.Candidate(i)).Distinct().Count());
+        var p = CandidatePattern.Parse(pattern);
+        return Enumerable.Range(0, (int)p.Count).Select(i => p.Candidate(i)).ToList();
     }
 
     [Fact]
-    public void Count_says_when_a_search_is_too_big()
+    public void Candidates_are_numbered_fewer_repetitions_first()
     {
-        Assert.Equal(111_111, new CombinationQuery("juventus", 0, 5, CombinationQuery.Digits).Count);
-        Assert.True(new CombinationQuery("x", 5, 5, CombinationQuery.Letters + CombinationQuery.Digits + CombinationQuery.Symbols).Count > CombinationSearch.MaxCombinations);
-        Assert.Equal(long.MaxValue, new CombinationQuery("x", 30, 30, CombinationQuery.Letters).Count);
+        Assert.Equal(["x", "xa", "xb", "xaa", "xab", "xba", "xbb"], All("x[ab]{0,2}"));
+        var both = CandidatePattern.Parse("[ab]?x[ab]{0,2}");
+        Assert.Equal(21, both.Count);
+        Assert.Equal("ax", both.Candidate(7));
+        Assert.Equal("bxbb", both.Candidate(20));
+        Assert.Equal(21, All("[ab]?x[ab]{0,2}").Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(@"juventus\d{0,5}", 111_111)]
+    [InlineData(@"[jJ]uventus(19|20)\d\d[!$]?", 2 * 2 * 100 * 3)]
+    [InlineData(@"^juve(?:ntus)?$", 2)]
+    [InlineData(@"a.b", 95)]
+    [InlineData(@"[^0-9]", 85)]
+    [InlineData(@"\W", 95 - 63)]
+    [InlineData(@"\.\*\{\}", 1)]
+    [InlineData(@"x{3}", 1)]
+    [InlineData(@"a{1,3}b{2}", 3)]
+    [InlineData(@"città[àé]", 2)]
+    [InlineData("😀{2}", 1)]
+    [InlineData(@"a{b", 1)]                       // a '{' that is no quantifier is a literal
+    [InlineData(@"juventus\d*", 111_111)]        // * is {0,5}
+    [InlineData(@"x\d+", 111_110)]               // + is {1,5}
+    [InlineData(@"x\d{4,}", 110_000)]            // {m,} is {m,5}
+    [InlineData(@"x\d{7,}", 10_000_000)]         // ... or {m} when m is larger than 5
+    public void Count_is_the_number_of_passwords(string pattern, long count)
+    {
+        Assert.Equal(count, CandidatePattern.Parse(pattern).Count);
+        if (count < 100_000) Assert.Equal(count, All(pattern).Count);
+    }
+
+    [Fact]
+    public void Candidates_are_the_expected_strings()
+    {
+        Assert.Equal(["juventus2024", "Juventus1990!"], All(@"[jJ]uventus(19|20)\d\d!?").Where(c => c is "Juventus1990!" or "juventus2024"));
+        Assert.Equal(["juve", "juventus"], All("^juve(?:ntus)?$"));
+        Assert.Equal(["😀😀"], All("😀{2}"));
+        Assert.Equal(["a{b"], All("a{b"));
+        Assert.Equal([".*{}"], All(@"\.\*\{\}"));
+        Assert.Equal(["a b"], All(@"a\sb"));
+    }
+
+    [Theory]
+    [InlineData("a{5,2}", "smaller than the minimum")]
+    [InlineData("a{100}", "at most 64")]
+    [InlineData("(ab", "missing ')'")]
+    [InlineData("ab)", "without a matching '('")]
+    [InlineData("[ab", "missing ']'")]
+    [InlineData("[z-a]", "goes backwards")]
+    [InlineData("?a", "must follow something")]
+    [InlineData("(?=a)", "only plain groups")]
+    [InlineData("\\b", "not supported")]
+    [InlineData("a\\", "at the end")]
+    public void Patterns_without_a_finite_list_are_refused(string pattern, string message)
+    {
+        var ex = Assert.Throws<PatternException>(() => CandidatePattern.Parse(pattern));
+        Assert.Contains(message, ex.Message);
+    }
+
+    [Fact]
+    public void Huge_patterns_are_counted_without_overflow()
+    {
+        Assert.Equal(long.MaxValue, CandidatePattern.Parse(".{64}").Count);
+        Assert.True(CandidatePattern.Parse(".{5}x.{5}").Count > CombinationSearch.MaxCombinations);
     }
 }

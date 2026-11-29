@@ -7,84 +7,10 @@ using System.Text;
 
 namespace Passwordlisted.Core;
 
-/// <summary>
-/// What to try: a fixed part, with up to <see cref="MaxBefore"/> characters before it and up to
-/// <see cref="MaxAfter"/> after it, each taken from <see cref="Characters"/>.
-/// </summary>
-public sealed record CombinationQuery(string Fixed, int MaxBefore, int MaxAfter, string Characters)
-{
-    public const string Digits = "0123456789";
-    /// <summary>The printable ASCII symbols, space excluded.</summary>
-    public const string Symbols = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
-    public const string Letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-    /// <summary>How many candidates the query makes: every length of prefix and suffix, from 0 to the maximum.</summary>
-    public long Count
-    {
-        get
-        {
-            var before = SpaceSize(Characters.Length, MaxBefore);
-            var after = SpaceSize(Characters.Length, MaxAfter);
-            return before == long.MaxValue || after == long.MaxValue || before > long.MaxValue / after ? long.MaxValue : before * after;
-        }
-    }
-
-    /// <summary>1 + n + n² + … + n^max, or long.MaxValue when it does not fit.</summary>
-    internal static long SpaceSize(int n, int max)
-    {
-        long total = 0, power = 1;
-        for (var k = 0; k <= max; k++)
-        {
-            if (total > long.MaxValue - power) return long.MaxValue;
-            total += power;
-            if (k < max && n > 0 && power > long.MaxValue / n) return long.MaxValue;
-            power *= n;
-        }
-        return total;
-    }
-
-    /// <summary>The candidate with this number, from 0 to <see cref="Count"/> - 1: shorter prefixes and suffixes first.</summary>
-    public string Candidate(long index)
-    {
-        var suffixSpace = SpaceSize(Characters.Length, MaxAfter);
-        var (beforeLength, beforeValue) = Split(index / suffixSpace);
-        var (afterLength, afterValue) = Split(index % suffixSpace);
-        var sb = new StringBuilder(beforeLength + Fixed.Length + afterLength);
-        Append(sb, beforeLength, beforeValue);
-        sb.Append(Fixed);
-        Append(sb, afterLength, afterValue);
-        return sb.ToString();
-    }
-
-    private (int Length, long Value) Split(long index)
-    {
-        long power = 1;
-        var length = 0;
-        while (index >= power)
-        {
-            index -= power;
-            power *= Characters.Length;
-            length++;
-        }
-        return (length, index);
-    }
-
-    private void Append(StringBuilder sb, int length, long value)
-    {
-        Span<char> chars = stackalloc char[length];
-        for (var i = length - 1; i >= 0; i--)
-        {
-            chars[i] = Characters[(int)(value % Characters.Length)];
-            value /= Characters.Length;
-        }
-        sb.Append(chars);
-    }
-}
-
 public sealed record CombinationResult(IReadOnlyList<string> Found, long Tried, long NotCovered, double ExpectedFalseMatches);
 
 /// <summary>
-/// Tries every combination of a <see cref="CombinationQuery"/> against the database, offline.
+/// Tries every password a <see cref="CandidatePattern"/> describes against the database, offline.
 /// The hashes of all the candidates are computed and sorted first, then each bucket of the database is
 /// read once for all the candidates that fall in it: a few minutes at most instead of one disk read per
 /// candidate. Like every lookup, a match can be false, about once in 2 million candidates: the result
@@ -95,16 +21,15 @@ public static class CombinationSearch
     /// <summary>The largest search allowed: its sorted hashes take 8 bytes each, 200 MB at most.</summary>
     public const long MaxCombinations = 25_000_000;
 
-    public static CombinationResult Run(LeakDatabase db, CombinationQuery query, IProgress<double>? progress = null, CancellationToken ct = default)
+    public static CombinationResult Run(LeakDatabase db, CandidatePattern query, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(query);
         var count = query.Count;
         if (count > MaxCombinations) throw new ArgumentException($"Too many combinations: {count}");
-        if (query.Characters.Length == 0 && (query.MaxBefore > 0 || query.MaxAfter > 0)) throw new ArgumentException("No characters to try");
 
         // Non-ASCII candidates are looked up in two forms, like every typed password (see LeakDatabase.Check).
-        var twoForms = !Ascii.IsValid(query.Fixed) || !Ascii.IsValid(query.Characters);
+        var twoForms = !Ascii.IsValid(query.Source);
         var keys = new ulong[twoForms ? count * 2 : count];
 
         // 1. Hashes of every candidate, in parallel. Key = bucket (20 bits) then fingerprint (32 bits).
@@ -167,9 +92,10 @@ public static class CombinationSearch
                 for (var i = chunk * 65536; i < end; i++)
                 {
                     var candidate = query.Candidate(i);
-                    if (matched.Contains(Key(PasswordHash.FromPassword(candidate))) ||
-                        (twoForms && PasswordHash.Utf8ReadAsWindows1252(candidate) is { } form && matched.Contains(Key(PasswordHash.FromPassword(form)))))
-                        found.Add((i, candidate));
+                    var hit = matched.Contains(Key(PasswordHash.FromPassword(candidate)));
+                    if (!hit && twoForms && PasswordHash.Utf8ReadAsWindows1252(candidate) is { } form)
+                        hit = matched.Contains(Key(PasswordHash.FromPassword(form)));
+                    if (hit) found.Add((i, candidate));
                 }
             });
         }
@@ -178,7 +104,44 @@ public static class CombinationSearch
         // A fingerprint matches by chance with probability (fingerprints in the bucket) / 2^32.
         var expectedFalse = entriesInReadBuckets / 4294967296.0;
         var notCovered = twoForms ? (notCoveredKeys + 1) / 2 : notCoveredKeys;
-        return new CombinationResult(found.OrderBy(f => f.Index).Select(f => f.Candidate).ToList(), count, notCovered, expectedFalse);
+        // Overlapping alternatives ("(a|a)") make the same candidate twice: reported once.
+        return new CombinationResult(found.OrderBy(f => f.Index).Select(f => f.Candidate).Distinct().ToList(), count, notCovered, expectedFalse);
+    }
+
+    /// <summary>
+    /// How long <see cref="Run"/> should take on this computer with this database. Measured, not assumed:
+    /// a few thousand candidates are hashed and a few dozen buckets read (a database in a network share is
+    /// much slower than one on a local disk), then the cost is scaled to the whole search. About a second.
+    /// </summary>
+    public static TimeSpan Estimate(LeakDatabase db, CandidatePattern query)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(query);
+        var count = query.Count;
+        if (count == long.MaxValue) return TimeSpan.MaxValue;
+        var keys = Ascii.IsValid(query.Source) ? count : count * 2;
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var sample = (int)Math.Min(count, 20_000);
+        var step = Math.Max(1, count / sample);
+        for (var i = 0; i < sample; i++) _ = PasswordHash.FromPassword(query.Candidate(i * step % count));
+        var perCandidate = sw.Elapsed.TotalSeconds / sample;
+
+        var buckets = db.Header.CoveredBuckets;
+        sw.Restart();
+        const int bucketSample = 48;
+        for (var i = 0; i < bucketSample; i++) _ = db.ReadBucket((int)((long)i * buckets / bucketSample));
+        var perBucket = sw.Elapsed.TotalSeconds / bucketSample;
+
+        // Buckets holding at least one candidate, when the keys fall at random among them.
+        var touched = buckets * (1 - Math.Exp(-(double)keys / buckets));
+        var cores = Environment.ProcessorCount;
+        var seconds = 2 * keys * perCandidate / cores   // hashes, computed again at the end to name the matches
+                      + keys * 1e-7                      // sort
+                      + touched * perBucket / cores;     // bucket reads and decoding
+        // Calibrated on the complete database, 8 cores, local SSD: the parallel parts run faster than the
+        // single-threaded sample suggests (measured 0.5 to 0.6 of the sum above), plus a fixed start-up cost.
+        return TimeSpan.FromSeconds(0.3 + 0.6 * seconds);
     }
 
     private static ulong Key(PasswordHash h) => ((ulong)(uint)h.Prefix << 32) | h.Fingerprint;

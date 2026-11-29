@@ -43,6 +43,9 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
   versione essenziale. Il download è di circa 34 GB, una volta sola.
 - Dalla versione 0.4 il database usa le impronte NTLM, le stesse che conservano Windows e Active
   Directory. Il database scaricato con la 0.3 va scaricato di nuovo.
+- Ricerca avanzata (`passwordlisted-search`, un programma a parte): prova tutte le password che
+  rispettano uno schema, come `juventus\d*` (juventus seguita da fino a 5 cifre). Vedi
+  [Ricerca avanzata](#ricerca-avanzata).
 - Controllo di un dominio Active Directory dalla riga di comando: quali account hanno una password
   trapelata, senza conoscere nessuna password. Vedi [Controllo di Active Directory](#controllo-di-active-directory).
 - Internet solo quando lo chiedi tu: primo download e aggiornamenti.
@@ -50,6 +53,49 @@ Gratuito perché la sicurezza non deve essere appannaggio di pochi.
   leggono da lì.
 - Controllo delle nuove versioni del programma su GitHub, su richiesta.
 - Software libero, licenza GPLv3 con obbligo di attribuzione.
+
+## Ricerca avanzata
+
+Usi varianti della stessa password, come `juventus1`, `juventus2024!`, `Juventus99`? Allora non
+basta controllarne una: chi attacca le prova tutte. `passwordlisted-search` è un programma a parte,
+nei pacchetti della riga di comando. Prova tutte le password che rispettano uno schema e ti dice
+quali sono già nelle liste trapelate. Senza internet, sullo stesso database.
+
+1. Apri un terminale nella cartella del programma (su Windows: PowerShell o Prompt dei comandi).
+2. Scrivi `passwordlisted-search` e premi Invio (su Windows: `.\passwordlisted-search.exe`).
+3. Scrivi lo schema: non compare sullo schermo. Premi Invio.
+4. Il programma ti dice quante password sono e quanto ci metterà. Rispondi `y` per partire.
+5. Ti elenca quelle nelle liste trapelate. Cambia tutte le password costruite in quel modo.
+
+Lo schema si scrive quando il programma lo chiede, mai sulla riga di comando: contiene un pezzo
+della tua password. Quello che scrivi sulla riga di comando resta nella cronologia del terminale.
+
+**Esempi pronti.** Al posto di `juventus` metti la tua parola.
+
+| Schema | Significa | Password provate |
+|---|---|---:|
+| `juventus\d*` | juventus seguita da 0 a 5 cifre: juventus, juventus7, juventus2024 | 111.111 |
+| `juventus\d{2}` | juventus seguita da 2 cifre esatte | 100 |
+| `juventus[0-9!@#$]*` | juventus seguita da fino a 5 caratteri fra cifre e `! @ # $` | 579.195 |
+| `juventus.{0,3}` | juventus seguita da fino a 3 caratteri qualsiasi | 866.496 |
+| `[jJ]uventus\d*` | come la prima, con la j minuscola o maiuscola | 222.222 |
+| `juventus(19\|20)\d\d` | juventus seguita da un anno fra il 1900 e il 2099 | 200 |
+| `\d{0,2}juventus\d*` | fino a 2 cifre prima e fino a 5 dopo | 12.333.321 |
+| `(juve\|juventus)\d*` | una delle due parole, seguita da fino a 5 cifre | 222.222 |
+| `juventus!?` | juventus oppure juventus! | 2 |
+
+I caratteri `. * + ? ( ) [ ] { } | ^ $ \` hanno un significato speciale. Per usarne uno così com'è
+mettici davanti `\`: `juventus\.it`.
+
+Sul database completo 111.111 password richiedono circa 2 secondi, 12 milioni circa 17 (8 core,
+disco SSD). Il limite è 25 milioni di password per ricerca.
+
+Ogni password viene cercata come fa `passwordlisted check`. Come in ogni controllo, circa una volta
+ogni 2 milioni di password provate il risultato può essere falso: il riepilogo dice quanti falsi
+allarmi aspettarsi. Senza internet non si distinguono da quelli veri.
+
+La sintassi completa, le opzioni per gli script e i codici di uscita sono nella sezione
+[Advanced search](README.md#advanced-search) del README inglese e in `passwordlisted-search --help`.
 
 ## Controllo di Active Directory
 
