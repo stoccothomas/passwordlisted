@@ -175,7 +175,7 @@
   "Strength_NoPatterns": "Niente sequenze, date o ripetizioni",
   "Strength_TooShort": "Ha {0} caratteri: ne servono almeno {1}. Una frase di più parole si ricorda facilmente ed è difficile da indovinare.",
   "Strength_TooShortWithoutPatterns": "Senza le parti prevedibili restano {0} caratteri: ne servono almeno {1}.",
-  "Strength_AllGood": "Lunga, senza parti prevedibili e non trapelata. Usala solo per questo account.",
+  "Strength_AllGood": "Lunga, senza parti prevedibili e non trapelata. Usala solo per un account.",
   "Strength_AllGoodCheckLeak": "Lunga e senza parti prevedibili. Premi Controlla per sapere se è trapelata.",
   "Strength_Lowercase": "Minuscole",
   "Missing_Lowercase": "lettere minuscole",

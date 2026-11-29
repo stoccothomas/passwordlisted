@@ -175,7 +175,7 @@
   "Strength_NoPatterns": "Bez nizova, datuma i ponavljanja",
   "Strength_TooShort": "Ima {0} znakova: potrebno je najmanje {1}. Rečenicu od nekoliko reči je lako zapamtiti, a teško pogoditi.",
   "Strength_TooShortWithoutPatterns": "Bez predvidljivih delova ostaje {0} znakova: potrebno je najmanje {1}.",
-  "Strength_AllGood": "Dugačka, bez predvidljivih delova i nije procurela. Koristite je samo za ovaj nalog.",
+  "Strength_AllGood": "Dugačka, bez predvidljivih delova i nije procurela. Koristite je samo za jedan nalog.",
   "Strength_AllGoodCheckLeak": "Dugačka i bez predvidljivih delova. Pritisnite Proveri da saznate da li je procurela.",
   "Strength_Lowercase": "Mala slova",
   "Missing_Lowercase": "mala slova",
