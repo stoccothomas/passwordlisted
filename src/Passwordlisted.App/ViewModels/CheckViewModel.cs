@@ -46,7 +46,8 @@ public partial class CheckViewModel : ViewModelBase
     public partial string Password { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText), nameof(NotFoundText))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsFound), nameof(IsNotFound), nameof(IsNotCovered), nameof(IsNotYet), nameof(IsUnavailable), nameof(NotYetText), nameof(NotFoundText),
+        nameof(IsNotLeaked), nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong))]
     public partial CheckState State { get; set; }
 
     [ObservableProperty]
@@ -63,16 +64,52 @@ public partial class CheckViewModel : ViewModelBase
     public bool IsNotYet => State == CheckState.NotYet;
     public string NotYetText => Loc.Instance.Format("Check_NotYet_Text", Download.PercentText); // same figure as the bar
 
-    /// <summary>Length of the password last checked: the advice about length is only for short ones.</summary>
-    private int _checkedLength;
+    // Composition advice, as on Kaspersky's password checker: four boxes that tick themselves while the
+    // password is typed, a fifth for the leak check once it has run, and a bar that fills one fifth per box.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPassword), nameof(HasUppercase), nameof(HasDigit), nameof(HasSymbol), nameof(IsLongEnough),
+        nameof(StrengthPercent), nameof(IsWeak), nameof(IsFair), nameof(IsStrong))]
+    public partial PasswordStrength Strength { get; private set; }
 
-    public const int RecommendedLength = 15;
+    public bool HasPassword => Password.Length > 0;
+    public bool HasUppercase => Strength.HasUppercase;
+    public bool HasDigit => Strength.HasDigit;
+    public bool HasSymbol => Strength.HasSymbol;
+    public bool IsLongEnough => Strength.IsLongEnough;
+    public bool IsNotLeaked => State == CheckState.NotFound;
+    public string LengthLabel => Loc.Instance.Format("Strength_Length", PasswordStrength.RecommendedLength);
 
-    public string NotFoundText => Loc.Instance[_checkedLength >= RecommendedLength ? "Check_NotFound_Text_Long" : "Check_NotFound_Text"];
+    public int StrengthPercent => (Strength.Score + (IsNotLeaked ? 1 : 0)) * 20;
+    /// <summary>A leaked password is weak whatever it contains.</summary>
+    public bool IsWeak => IsFound || StrengthPercent <= 40;
+    public bool IsFair => !IsWeak && StrengthPercent < 100;
+    public bool IsStrong => !IsWeak && StrengthPercent == 100;
+
+    /// <summary>The advice shown after "not found": what the password still lacks, or that it has it all.</summary>
+    public string NotFoundText
+    {
+        get
+        {
+            var missing = Strength.Missing;
+            if (missing == MissingTrait.None) return Loc.Instance["Check_NotFound_Strong"];
+            var items = new System.Collections.Generic.List<string>();
+            if (missing.HasFlag(MissingTrait.Uppercase)) items.Add(Loc.Instance["Missing_Uppercase"]);
+            if (missing.HasFlag(MissingTrait.Digit)) items.Add(Loc.Instance["Missing_Digit"]);
+            if (missing.HasFlag(MissingTrait.Symbol)) items.Add(Loc.Instance["Missing_Symbol"]);
+            if (missing.HasFlag(MissingTrait.Length)) items.Add(Loc.Instance.Format("Missing_Length", PasswordStrength.RecommendedLength));
+            var list = items.Count == 1 ? items[0]
+                : string.Join(", ", items.GetRange(0, items.Count - 1)) + Loc.Instance["Missing_LastJoiner"] + items[^1];
+            return Loc.Instance.Format("Check_NotFound_Missing", list);
+        }
+    }
 
     public string RevealLabel => Reveal ? Loc.Instance["Check_Hide"] : Loc.Instance["Check_Show"];
 
-    partial void OnPasswordChanged(string value) => State = CheckState.Idle;
+    partial void OnPasswordChanged(string value)
+    {
+        State = CheckState.Idle;
+        Strength = PasswordStrength.Of(value);
+    }
 
     private bool CanCheck() => Password.Length > 0 && _shell.Db.CanCheck;
 
@@ -82,7 +119,6 @@ public partial class CheckViewModel : ViewModelBase
         if (!_shell.Db.CanCheck || Password.Length == 0) return;
         try
         {
-            _checkedLength = new System.Globalization.StringInfo(Password).LengthInTextElements;
             State = _shell.Db.Check(Password) switch
             {
                 LookupResult.Found => CheckState.Found,

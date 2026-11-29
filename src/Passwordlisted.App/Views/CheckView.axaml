@@ -114,6 +114,28 @@
             <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="28,0" FontSize="16"
                     Content="{l:T Check_Button}" Command="{Binding CheckCommand}"/>
           </Grid>
+          <!-- Composition advice, live while typing: a bar that fills one fifth per ticked box -->
+          <StackPanel Spacing="10" Margin="0,4,0,0" IsVisible="{Binding HasPassword}">
+            <ProgressBar Classes="strength" Classes.weak="{Binding IsWeak}" Classes.fair="{Binding IsFair}" Classes.strong="{Binding IsStrong}"
+                         Minimum="0" Maximum="100" Value="{Binding StrengthPercent}" Height="6" MinHeight="6"
+                         AutomationProperties.Name="{l:T Strength_Bar}"/>
+            <!-- One row, spread across the field like the bar above it -->
+            <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto">
+              <Grid.Styles>
+                <Style Selector="CheckBox">
+                  <Setter Property="IsHitTestVisible" Value="False"/>
+                  <Setter Property="Focusable" Value="False"/>
+                  <Setter Property="FontSize" Value="13.5"/>
+                  <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+                </Style>
+              </Grid.Styles>
+              <CheckBox Grid.Column="0" IsChecked="{Binding HasUppercase, Mode=OneWay}" Content="{l:T Strength_Uppercase}"/>
+              <CheckBox Grid.Column="2" IsChecked="{Binding HasDigit, Mode=OneWay}" Content="{l:T Strength_Digit}"/>
+              <CheckBox Grid.Column="4" IsChecked="{Binding HasSymbol, Mode=OneWay}" Content="{l:T Strength_Symbol}"/>
+              <CheckBox Grid.Column="6" IsChecked="{Binding IsLongEnough, Mode=OneWay}" Content="{Binding LengthLabel}"/>
+              <CheckBox Grid.Column="8" IsChecked="{Binding IsNotLeaked, Mode=OneWay}" Content="{l:T Strength_NotLeaked}"/>
+            </Grid>
+          </StackPanel>
           <!-- While the database arrives: how many passwords the check covers right now -->
           <TextBlock DataContext="{Binding Download}" x:DataType="vm:DownloadViewModel" IsVisible="{Binding IsVisible}"
                      Text="{Binding SearchScopeText}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>

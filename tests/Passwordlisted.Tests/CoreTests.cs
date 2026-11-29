@@ -502,3 +502,33 @@ public class DiskSpaceTests
         finally { Directory.Delete(dir, true); }
     }
 }
+
+public class PasswordStrengthTests
+{
+    [Theory]
+    [InlineData("lakers1", false, true, false, false)]
+    [InlineData("qzvmfaxw", false, false, false, false)]
+    [InlineData("Qzvm7faxwkTr", true, true, false, false)]
+    [InlineData("qzvmfaxwktrplohbnes", false, false, false, true)]
+    [InlineData("Qz7!vmfaxwkTrplo", true, true, true, true)]
+    [InlineData("città di rovigo 2024", false, true, true, true)] // spaces count as symbols
+    [InlineData("ÀÉÎ", true, false, false, false)]                 // uppercase letters of any alphabet
+    [InlineData("пароль-Пароль", true, false, true, false)]
+    public void Password_strength_tells_which_traits_are_there(string password, bool upper, bool digit, bool symbol, bool longEnough)
+    {
+        var s = PasswordStrength.Of(password);
+        Assert.Equal((upper, digit, symbol, longEnough), (s.HasUppercase, s.HasDigit, s.HasSymbol, s.IsLongEnough));
+        Assert.Equal((upper ? 1 : 0) + (digit ? 1 : 0) + (symbol ? 1 : 0) + (longEnough ? 1 : 0), s.Score);
+    }
+
+    [Fact]
+    public void Password_strength_counts_characters_as_the_user_sees_them()
+    {
+        // 15 emoji are 30 UTF-16 units but 15 characters: long enough, and no shorter string is.
+        Assert.True(PasswordStrength.Of(string.Concat(Enumerable.Repeat("\U0001F600", 15))).IsLongEnough);
+        Assert.False(PasswordStrength.Of(string.Concat(Enumerable.Repeat("\U0001F600", 14))).IsLongEnough);
+        Assert.Equal(MissingTrait.Uppercase | MissingTrait.Digit | MissingTrait.Symbol | MissingTrait.Length, PasswordStrength.Of("").Missing);
+        Assert.Equal(MissingTrait.None, PasswordStrength.Of("Qz7!vmfaxwkTrplo").Missing);
+        Assert.Equal(MissingTrait.Symbol | MissingTrait.Length, PasswordStrength.Of("Qzvm7faxwkTr").Missing);
+    }
+}

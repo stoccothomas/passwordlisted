@@ -318,4 +318,19 @@
     <Setter Property="MinHeight" Value="10"/>
     <Setter Property="CornerRadius" Value="2"/>
   </Style>
+  <!-- Password strength bar under the password field: red, amber, green -->
+  <Style Selector="ProgressBar.strength">
+    <Setter Property="Background" Value="{StaticResource Border2}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="CornerRadius" Value="3"/>
+  </Style>
+  <Style Selector="ProgressBar.strength.weak">
+    <Setter Property="Foreground" Value="{StaticResource FoundIcon}"/>
+  </Style>
+  <Style Selector="ProgressBar.strength.fair">
+    <Setter Property="Foreground" Value="{StaticResource Warn}"/>
+  </Style>
+  <Style Selector="ProgressBar.strength.strong">
+    <Setter Property="Foreground" Value="{StaticResource CleanIcon}"/>
+  </Style>
 </Styles>

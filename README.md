@@ -35,6 +35,9 @@ Have I Been Pwned once, compresses it on your computer, and from then on checks 
 ## Features
 
 - Desktop app for Windows, macOS and Linux ([Avalonia](https://avaloniaui.net/), .NET 10).
+- Advice while you type, in the app: a bar and five boxes (uppercase letters, numbers, symbols,
+  at least 15 characters, not leaked), then what the password still lacks. Worked out on the
+  password alone, offline.
 - Command line for scripts (`passwordlisted check`), sharing the same database.
 - Check of an Active Directory domain (`passwordlisted audit-ntlm`): which accounts have a leaked
   password, without knowing any password. See [Active Directory](#active-directory).

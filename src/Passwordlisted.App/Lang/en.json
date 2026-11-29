@@ -61,8 +61,6 @@
   "Check_Found_Title": "This password is in the leaked lists",
   "Check_Found_Text": "Attackers try it among the first. Change it everywhere you use it, starting with your Wi-Fi and your e-mail.",
   "Check_NotFound_Title": "Not in the leaked lists",
-  "Check_NotFound_Text": "Good sign, but not enough. A short or predictable password can be guessed even if nobody ever stole it: use a long one, at least 15 characters.",
-  "Check_NotFound_Text_Long": "Good sign, but not enough: avoid predictable words and phrases.",
   "Check_NotCovered_Title": "This database is incomplete",
   "Check_NotCovered_Text": "It is a test database that covers only part of the passwords. Download the full database to check this one.",
   "Check_DatabaseLabel": "Pwned Passwords database",
@@ -152,5 +150,18 @@
   "Download_Bar_Paused": "Download paused: {0:N0} passwords so far",
   "Download_Bar_Failed": "Download stopped by an error: {0:N0} passwords so far",
   "Download_Bar_Detail": "{0} · {1} left",
-  "Check_SearchScope": "Searching {0:N0} passwords (database being updated)"
+  "Check_SearchScope": "Searching {0:N0} passwords (database being updated)",
+  "Strength_Uppercase": "Uppercase [A-Z]",
+  "Strength_Digit": "Numbers [0-9]",
+  "Strength_Symbol": "Symbols [!@#]",
+  "Strength_Length": "{0}+ characters",
+  "Strength_NotLeaked": "Not leaked",
+  "Check_NotFound_Missing": "Good sign, but not enough. To make it hard to guess it still needs: {0}.",
+  "Check_NotFound_Strong": "Great password: long, with uppercase letters, numbers and symbols. Use it here only, don't reuse it for other accounts.",
+  "Missing_Uppercase": "uppercase letters",
+  "Missing_Digit": "numbers",
+  "Missing_Symbol": "symbols",
+  "Missing_Length": "at least {0} characters",
+  "Missing_LastJoiner": " and ",
+  "Strength_Bar": "Password strength"
 }

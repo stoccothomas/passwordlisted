@@ -61,8 +61,6 @@
   "Check_Found_Title": "Ova lozinka je na listama procurelih lozinki",
   "Check_Found_Text": "Napadači je pokušavaju među prvima. Promenite je svuda gde je koristite, počevši od Wi-Fi mreže i e-pošte.",
   "Check_NotFound_Title": "Nije na listama procurelih lozinki",
-  "Check_NotFound_Text": "Dobar znak, ali nije dovoljno. Kratka ili predvidljiva lozinka može se pogoditi čak i ako je niko nikada nije ukrao: koristite dugačku, od najmanje 15 znakova.",
-  "Check_NotFound_Text_Long": "Dobar znak, ali nije dovoljno: izbegavajte predvidljive reči i fraze.",
   "Check_NotCovered_Title": "Ova baza podataka nije potpuna",
   "Check_NotCovered_Text": "Ovo je probna baza koja pokriva samo deo lozinki. Preuzmite kompletnu bazu da biste proverili ovu lozinku.",
   "Check_DatabaseLabel": "Baza podataka Pwned Passwords",
@@ -152,5 +150,18 @@
   "Download_Bar_Paused": "Preuzimanje je pauzirano: do sada {0:N0} lozinki",
   "Download_Bar_Failed": "Preuzimanje je zaustavljeno zbog greške: do sada {0:N0} lozinki",
   "Download_Bar_Detail": "{0} · preostalo {1}",
-  "Check_SearchScope": "Pretraga među {0:N0} lozinki (baza se ažurira)"
+  "Check_SearchScope": "Pretraga među {0:N0} lozinki (baza se ažurira)",
+  "Strength_Uppercase": "Velika slova [A-Z]",
+  "Strength_Digit": "Brojevi [0-9]",
+  "Strength_Symbol": "Simboli [!@#]",
+  "Strength_Length": "{0}+ znakova",
+  "Strength_NotLeaked": "Nije procurela",
+  "Check_NotFound_Missing": "Dobar znak, ali nije dovoljno. Da bi bila teška za pogađanje, nedostaju joj: {0}.",
+  "Check_NotFound_Strong": "Odlična lozinka: dugačka je i kombinuje velika slova, brojeve i simbole. Koristite je samo ovde, ne i za druge naloge.",
+  "Missing_Uppercase": "velika slova",
+  "Missing_Digit": "brojevi",
+  "Missing_Symbol": "simboli",
+  "Missing_Length": "najmanje {0} znakova",
+  "Missing_LastJoiner": " i ",
+  "Strength_Bar": "Jačina lozinke"
 }
