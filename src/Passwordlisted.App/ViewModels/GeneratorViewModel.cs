@@ -20,7 +20,8 @@ namespace Passwordlisted.App.ViewModels;
 public enum GeneratedKind { Mixed, NoSymbols, Words }
 
 /// <summary>What the leak check said about the generated passwords.</summary>
-public enum GeneratedLeakState { NotChecked, NotFound, NotYet, Unavailable }
+/// <summary>NotYet: a download is under way. NotCovered: the database (a partial test one) does not cover these passwords.</summary>
+public enum GeneratedLeakState { NotChecked, NotFound, NotYet, NotCovered, Unavailable }
 
 /// <summary>
 /// Three passwords at once, one of each kind: the user copies the one the site accepts, without
@@ -193,6 +194,7 @@ public partial class GeneratorViewModel : ViewModelBase
     {
         GeneratedLeakState.NotFound => "Generator_NotLeaked",
         GeneratedLeakState.NotYet => "Generator_NotYet",
+        GeneratedLeakState.NotCovered => "Generator_NotCovered",
         GeneratedLeakState.Unavailable => "Generator_Unavailable",
         _ => "Generator_NoDatabase",
     }];
@@ -259,7 +261,8 @@ public partial class GeneratorViewModel : ViewModelBase
             {
                 LookupResult.NotFound => _shell.Db.IsDownloading ? GeneratedLeakState.NotYet : GeneratedLeakState.NotFound,
                 LookupResult.Found => GeneratedLeakState.NotChecked, // drawn again
-                _ => GeneratedLeakState.NotYet,
+                LookupResult.NotYetDownloaded => GeneratedLeakState.NotYet,
+                _ => GeneratedLeakState.NotCovered,
             };
         }
         catch (DatabaseUnavailableException)
@@ -317,7 +320,13 @@ public partial class GeneratedPassword(GeneratorViewModel owner, GeneratedKind k
 
     /// <summary>NIST SP 800-63 (2004): uppercase and lowercase letters, digits and symbols, as the check screen judges them.</summary>
     public bool Meets2004 => PasswordStrength.Of(Password).MeetsOldRules;
-    [ObservableProperty] public partial bool Copied { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CopyLabel))]
+    public partial bool Copied { get; set; }
+
+    /// <summary>What a screen reader says for the button: "Copiata" after the copy, as on screen.</summary>
+    public string CopyLabel => Loc.Instance[Copied ? "Generator_Copied" : "Generator_Copy"];
+
     [ObservableProperty] public partial bool ShowOptions { get; set; }
     public GeneratedLeakState State { get; private set; }
 

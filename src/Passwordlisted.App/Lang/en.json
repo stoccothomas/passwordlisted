@@ -221,5 +221,6 @@
   "Generator_WordList_it": "Italian",
   "Generator_WordList_en": "English",
   "Generator_NistTip": "What does it mean? Opens the explanation in the browser",
-  "Generator_WordList_sr": "Serbian"
+  "Generator_WordList_sr": "Serbian",
+  "Generator_NotCovered": "Not checked: the test database does not cover these passwords"
 }

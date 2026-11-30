@@ -221,5 +221,6 @@
   "Generator_WordList_it": "Italijanski",
   "Generator_WordList_en": "Engleski",
   "Generator_NistTip": "Šta to znači? Otvara objašnjenje u pregledaču",
-  "Generator_WordList_sr": "Srpski"
+  "Generator_WordList_sr": "Srpski",
+  "Generator_NotCovered": "Nisu proverene: probna baza ne pokriva ove lozinke"
 }

@@ -71,7 +71,8 @@
             </Button>
           </Grid>
         </Border>
-        <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" MinHeight="52" MinWidth="124" CornerRadius="4" Padding="18,0" FontSize="15" Command="{Binding CopyCommand}">
+        <Button Grid.Column="1" Theme="{StaticResource PrimaryButton}" MinHeight="52" MinWidth="124" CornerRadius="4" Padding="18,0" FontSize="15" Command="{Binding CopyCommand}"
+                AutomationProperties.Name="{Binding CopyLabel}">
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
             <c:StrokeIcon Data="{x:Static c:Icons.Copy}" Stroke="{StaticResource Accent}" Width="17" Height="17" VerticalAlignment="Center" IsVisible="{Binding !Copied}"/>
             <c:StrokeIcon Data="{x:Static c:Icons.Check}" Stroke="{StaticResource Accent}" Width="17" Height="17" VerticalAlignment="Center" IsVisible="{Binding Copied}"/>
