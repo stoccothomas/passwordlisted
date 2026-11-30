@@ -69,10 +69,8 @@
               <TextBlock Text="{l:T Welcome_ImportQuestion}" Classes="small" VerticalAlignment="Center"/>
               <Button Theme="{StaticResource LinkButton}" Content="{l:T Welcome_ImportLink}" Command="{Binding ImportCommand}" VerticalAlignment="Center"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-              <TextBlock Text="{l:T Welcome_NetworkQuestion}" Classes="small" VerticalAlignment="Center"/>
-              <Button Theme="{StaticResource LinkButton}" Content="{l:T Welcome_NetworkLink}" Command="{Binding UseNetworkDatabaseCommand}" VerticalAlignment="Center"/>
-            </StackPanel>
+            <Button Theme="{StaticResource LinkButton}" Content="{l:T Settings_Location_UseNetwork}" Command="{Binding UseNetworkDatabaseCommand}"
+                    HorizontalAlignment="Center"/>
           </StackPanel>
           <StackPanel Spacing="6" Width="360" HorizontalAlignment="Center" IsVisible="{Binding IsCopying}">
             <TextBlock Text="{Binding CopyText}" Classes="small" HorizontalAlignment="Center"/>

@@ -225,7 +225,5 @@
   "Problem_Incomplete": "Il file viene da un download non finito: completa il download sul computer di partenza, poi esportalo.",
   "Problem_DiskFull": "Non c'è abbastanza spazio libero: servono {0} GB.",
   "Problem_Unreadable": "Non riesco a leggere o scrivere il file. Se è in una cartella di rete, controlla che sia raggiungibile. {0}",
-  "Copy_Progress": "Copio il database… {0}%",
-  "Welcome_NetworkQuestion": "È in una cartella di rete?",
-  "Welcome_NetworkLink": "Usalo da lì"
+  "Copy_Progress": "Copio il database… {0}%"
 }

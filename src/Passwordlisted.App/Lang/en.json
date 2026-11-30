@@ -225,7 +225,5 @@
   "Problem_Incomplete": "The file comes from a download that did not finish: complete the download on the original computer, then export it.",
   "Problem_DiskFull": "Not enough free space: {0} GB needed.",
   "Problem_Unreadable": "The file could not be read or written. If it is in a network folder, check that it can be reached. {0}",
-  "Copy_Progress": "Copying the database… {0}%",
-  "Welcome_NetworkQuestion": "Is it in a network folder?",
-  "Welcome_NetworkLink": "Use it from there"
+  "Copy_Progress": "Copying the database… {0}%"
 }

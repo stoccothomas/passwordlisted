@@ -225,7 +225,5 @@
   "Problem_Incomplete": "Datoteka potiče iz preuzimanja koje nije završeno: završite preuzimanje na polaznom računaru, pa je izvezite.",
   "Problem_DiskFull": "Nema dovoljno slobodnog prostora: potrebno je {0} GB.",
   "Problem_Unreadable": "Datoteka ne može da se pročita ili upiše. Ako je u mrežnoj fascikli, proverite da je dostupna. {0}",
-  "Copy_Progress": "Kopiranje baze podataka… {0}%",
-  "Welcome_NetworkQuestion": "Da li je u mrežnoj fascikli?",
-  "Welcome_NetworkLink": "Koristite je odatle"
+  "Copy_Progress": "Kopiranje baze podataka… {0}%"
 }
