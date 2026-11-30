@@ -58,18 +58,29 @@
           <TextBlock Text="{l:T Welcome_Outdated}" IsVisible="{Binding HasOutdatedDatabase}" Classes="body"
                      Foreground="{StaticResource Warn}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="560"/>
           <Button Theme="{StaticResource PrimaryButton}" Height="56" CornerRadius="4" Padding="32,0" FontSize="16" HorizontalAlignment="Center"
-                  Command="{Binding DownloadCommand}">
+                  Command="{Binding DownloadCommand}" IsEnabled="{Binding !IsCopying}">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <c:StrokeIcon Data="{x:Static c:Icons.Download}" Stroke="{Binding $parent[Button].Foreground}" Width="18" Height="18" StrokeThickness="2.2" VerticalAlignment="Center"/>
               <TextBlock Text="{Binding DownloadButtonText}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-            <TextBlock Text="{l:T Welcome_ImportQuestion}" Classes="small" VerticalAlignment="Center"/>
-            <Button Theme="{StaticResource LinkButton}" Content="{l:T Welcome_ImportLink}" Command="{Binding ImportCommand}" VerticalAlignment="Center"/>
+          <StackPanel Spacing="2" HorizontalAlignment="Center" IsEnabled="{Binding !IsCopying}">
+            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+              <TextBlock Text="{l:T Welcome_ImportQuestion}" Classes="small" VerticalAlignment="Center"/>
+              <Button Theme="{StaticResource LinkButton}" Content="{l:T Welcome_ImportLink}" Command="{Binding ImportCommand}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+              <TextBlock Text="{l:T Welcome_NetworkQuestion}" Classes="small" VerticalAlignment="Center"/>
+              <Button Theme="{StaticResource LinkButton}" Content="{l:T Welcome_NetworkLink}" Command="{Binding UseNetworkDatabaseCommand}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="6" Width="360" HorizontalAlignment="Center" IsVisible="{Binding IsCopying}">
+            <TextBlock Text="{Binding CopyText}" Classes="small" HorizontalAlignment="Center"/>
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding CopyProgress}" Height="4"/>
           </StackPanel>
           <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
-                     Foreground="{StaticResource FoundIcon}" FontSize="13" HorizontalAlignment="Center"/>
+                     Foreground="{StaticResource FoundIcon}" FontSize="13" HorizontalAlignment="Center"
+                     TextWrapping="Wrap" TextAlignment="Center" MaxWidth="560"/>
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

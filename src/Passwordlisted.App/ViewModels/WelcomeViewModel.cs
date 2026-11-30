@@ -20,6 +20,15 @@ public partial class WelcomeViewModel : ViewModelBase
     {
         _shell = shell;
         Loc.Instance.LanguageChanged += Refresh;
+        shell.Db.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(DatabaseService.IsBusyCopying) or nameof(DatabaseService.CopyProgress))
+            {
+                OnPropertyChanged(nameof(IsCopying));
+                OnPropertyChanged(nameof(CopyProgress));
+                OnPropertyChanged(nameof(CopyText));
+            }
+        };
     }
 
     [ObservableProperty] public partial string? Error { get; set; }
@@ -64,8 +73,24 @@ public partial class WelcomeViewModel : ViewModelBase
         Error = null;
         var path = await UiServices.PickDatabaseToOpenAsync();
         if (path is null) return;
-        var error = await _shell.Db.ImportAsync(path);
-        if (error is null) _shell.ShowCheck();
-        else Error = DatabaseService.InvalidFileText(path);
+        var check = await _shell.Db.ImportAsync(path);
+        if (check.Ok) _shell.ShowCheck();
+        else Error = DatabaseService.ProblemText(check);
     }
+
+    /// <summary>On a new computer the database may already be in a network share: use it from there, no copy.</summary>
+    [RelayCommand]
+    private async Task UseNetworkDatabaseAsync()
+    {
+        Error = null;
+        var path = await UiServices.PickDatabaseToOpenAsync("Picker_UseExisting");
+        if (path is null) return;
+        var check = _shell.Db.UseExistingDatabase(path, _shell.Settings);
+        if (check.Ok) _shell.ShowCheck();
+        else Error = DatabaseService.ProblemText(check);
+    }
+
+    public bool IsCopying => _shell.Db.IsBusyCopying;
+    public double CopyProgress => _shell.Db.CopyProgress;
+    public string CopyText => Loc.Instance.Format("Copy_Progress", (int)(_shell.Db.CopyProgress * 100));
 }

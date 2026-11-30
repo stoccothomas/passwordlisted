@@ -50,6 +50,8 @@ public partial class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsDownloading));
         OnPropertyChanged(nameof(IsCustomLocation));
         OnPropertyChanged(nameof(IsCopying));
+        OnPropertyChanged(nameof(CopyText));
+        OnPropertyChanged(nameof(CopyProgress));
         OnPropertyChanged(nameof(LocationText));
     }
 
@@ -85,6 +87,9 @@ public partial class SettingsViewModel : ViewModelBase
     public bool IsDownloading => _shell.Db.IsDownloading;
     public bool IsCustomLocation => _shell.Db.IsCustomLocation;
     public bool IsCopying => _shell.Db.IsBusyCopying;
+    /// <summary>"Copying the database… 42%" while an import, export or move runs.</summary>
+    public double CopyProgress => _shell.Db.CopyProgress;
+    public string CopyText => Loc.Instance.Format("Copy_Progress", (int)(_shell.Db.CopyProgress * 100));
     public string LocationText => IsCustomLocation ? Loc.Instance["Settings_Location_Custom"] : Loc.Instance["Settings_Location_Local"];
 
     private void BuildLanguages()
@@ -147,8 +152,8 @@ public partial class SettingsViewModel : ViewModelBase
         Message = null;
         var path = await UiServices.PickDatabaseToOpenAsync();
         if (path is null) return;
-        var error = await _shell.Db.ImportAsync(path);
-        Message = error is null ? Loc.Instance["Import_Done"] : DatabaseService.InvalidFileText(path);
+        var check = await _shell.Db.ImportAsync(path);
+        Message = check.Ok ? Loc.Instance["Import_Done"] : DatabaseService.ProblemText(check);
         OnPropertyChanged(nameof(DatabaseText));
     }
 
@@ -159,8 +164,8 @@ public partial class SettingsViewModel : ViewModelBase
         if (!_shell.Db.HasDatabase) return;
         var path = await UiServices.PickDatabaseToSaveAsync();
         if (path is null) return;
-        await _shell.Db.ExportAsync(path);
-        Message = Loc.Instance["Export_Done"];
+        var check = await _shell.Db.ExportAsync(path);
+        Message = check.Ok ? Loc.Instance["Export_Done"] : DatabaseService.ProblemText(check);
     }
 
     [RelayCommand]
@@ -196,8 +201,8 @@ public partial class SettingsViewModel : ViewModelBase
         LocationMessage = null;
         var path = await UiServices.PickDatabaseToOpenAsync("Picker_UseExisting");
         if (path is null) return;
-        var error = _shell.Db.UseExistingDatabase(path, _shell.Settings);
-        LocationMessage = error is null ? Loc.Instance["Settings_Location_Using"] : DatabaseService.InvalidFileText(path);
+        var check = _shell.Db.UseExistingDatabase(path, _shell.Settings);
+        LocationMessage = check.Ok ? Loc.Instance["Settings_Location_Using"] : DatabaseService.ProblemText(check);
     }
 
     [RelayCommand]
@@ -206,9 +211,8 @@ public partial class SettingsViewModel : ViewModelBase
         LocationMessage = null;
         var folder = await UiServices.PickFolderAsync();
         if (folder is null) return;
-        LocationMessage = Loc.Instance["Settings_Location_Copying"];
-        var error = await _shell.Db.MoveDatabaseToFolderAsync(folder, _shell.Settings);
-        LocationMessage = error is null ? Loc.Instance["Settings_Location_Moved"] : Loc.Instance.Format("Settings_Location_Error", error);
+        var check = await _shell.Db.MoveDatabaseToFolderAsync(folder, _shell.Settings);
+        LocationMessage = check.Ok ? Loc.Instance["Settings_Location_Moved"] : DatabaseService.ProblemText(check);
     }
 
     [RelayCommand]

@@ -57,3 +57,16 @@ if (shell.CurrentPage is SettingsViewModel sv)
     sv.SelectedLanguage = sv.Languages[0]; // back to "as the system", the setting it had (it is saved)
     Loc.Instance.SetLanguage(lang);
 }
+
+// A copy in progress (export, import, move): set the state directly, a real copy of the test database is too quick.
+static void SetCopy(DatabaseService db, bool busy, double progress)
+{
+    typeof(DatabaseService).GetProperty(nameof(DatabaseService.IsBusyCopying))!.SetValue(db, busy);
+    typeof(DatabaseService).GetProperty(nameof(DatabaseService.CopyProgress))!.SetValue(db, progress);
+}
+if (Environment.GetEnvironmentVariable("PASSWORDLISTED_SHOT_COPY") == "1")
+{
+    shell.ShowSettings(); SetCopy(shell.Db, true, 0.42); Shot("6-settings-copying");
+    shell.ShowWelcome(); Shot("6-welcome-copying");
+    SetCopy(shell.Db, false, 0); Shot("6-welcome");
+}

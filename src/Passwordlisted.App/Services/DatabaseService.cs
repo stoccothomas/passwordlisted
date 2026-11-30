@@ -188,75 +188,82 @@ public sealed partial class DatabaseService : ObservableObject
         }, ct);
     }
 
+    /// <summary>Share of the running copy (import, export, move) already done, 0 to 1.</summary>
+    [ObservableProperty] public partial double CopyProgress { get; private set; }
+
     /// <summary>Imports a database file prepared on another computer into the current location.</summary>
-    public async Task<string?> ImportAsync(string path)
+    public Task<DatabaseCheck> ImportAsync(string path) =>
+        RunCopyAsync(path, AppPaths.DatabasePath, Refresh);
+
+    /// <summary>Copies the database for another computer; the copy is checked before it gets its name.</summary>
+    public Task<DatabaseCheck> ExportAsync(string destination) =>
+        RunCopyAsync(AppPaths.DatabasePath, destination, null);
+
+    /// <summary>Uses a database that already exists, typically in a network share.</summary>
+    public DatabaseCheck UseExistingDatabase(string path, AppSettings settings)
     {
-        if (!LeakDatabase.TryValidate(path, out var error)) return error ?? "Invalid file";
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(AppPaths.DatabasePath))!);
-        var tmp = AppPaths.DatabasePath + ".import";
-        await Task.Run(() => File.Copy(path, tmp, overwrite: true));
-        if (!LeakDatabase.TryValidate(tmp, out error))
-        {
-            File.Delete(tmp);
-            return error ?? "Invalid file";
-        }
-        File.Move(tmp, AppPaths.DatabasePath, overwrite: true);
-        Refresh();
-        return null;
-    }
-
-    /// <summary>Why a file chosen by the user cannot be used, in the user's language.</summary>
-    public static string InvalidFileText(string path) =>
-        Loc.Instance[DatabaseFormat.IsSha1Database(path) ? "Database_Outdated" : "Import_Invalid"];
-
-    public Task ExportAsync(string destination) =>
-        Task.Run(() => File.Copy(AppPaths.DatabasePath, destination, overwrite: true));
-
-    /// <summary>Uses a database that already exists, typically in a network share. Returns an error or null.</summary>
-    public string? UseExistingDatabase(string path, AppSettings settings)
-    {
-        if (!LeakDatabase.TryValidate(path, out var error)) return error ?? "Invalid file";
-        SetLocation(path, settings);
-        return null;
+        var check = DatabaseCopy.Diagnose(path);
+        if (check.Ok) SetLocation(path, settings);
+        return check;
     }
 
     /// <summary>
     /// Copies the current database into a folder (typically a network share) and uses it from there.
-    /// The local copy is removed afterwards to free disk space. Returns an error or null.
+    /// The local copy is removed afterwards to free disk space.
     /// </summary>
-    public async Task<string?> MoveDatabaseToFolderAsync(string folder, AppSettings settings)
+    public async Task<DatabaseCheck> MoveDatabaseToFolderAsync(string folder, AppSettings settings)
     {
-        if (Database is null) return "No database";
+        if (Database is null) return new(DatabaseProblem.Unreadable, "No database");
         var source = AppPaths.DatabasePath;
         var target = Path.Combine(folder, "passwords.pwld");
-        if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)) return null;
+        var check = await RunCopyAsync(source, target, null);
+        if (!check.Ok) return check;
+        SetLocation(target, settings);
+        if (!string.Equals(Path.GetFullPath(source), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(Path.GetFullPath(source), Path.GetFullPath(AppPaths.DefaultDatabasePath), StringComparison.OrdinalIgnoreCase))
+        {
+            try { File.Delete(source); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+        return check;
+    }
+
+    private async Task<DatabaseCheck> RunCopyAsync(string source, string target, Action? onSuccess)
+    {
+        if (IsBusyCopying) return new(DatabaseProblem.Unreadable, "A copy is already running");
         IsBusyCopying = true;
+        CopyProgress = 0;
         try
         {
-            var tmp = target + ".copy";
-            await Task.Run(() => File.Copy(source, tmp, overwrite: true));
-            if (!LeakDatabase.TryValidate(tmp, out var error))
+            // Progress<T> posts to the UI thread; reports are thinned to whole percents.
+            var last = -1;
+            var progress = new Progress<double>(p =>
             {
-                File.Delete(tmp);
-                return error ?? "Copy failed";
-            }
-            File.Move(tmp, target, overwrite: true);
-            SetLocation(target, settings);
-            if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(AppPaths.DefaultDatabasePath), StringComparison.OrdinalIgnoreCase))
-            {
-                try { File.Delete(source); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            }
-            return null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return ex.Message;
+                var pct = (int)(p * 100);
+                if (pct == last) return;
+                last = pct;
+                CopyProgress = p;
+            });
+            var check = await Task.Run(() => DatabaseCopy.CopyAsync(source, target, progress));
+            if (check.Ok) onSuccess?.Invoke();
+            return check;
         }
         finally
         {
             IsBusyCopying = false;
         }
     }
+
+    /// <summary>Why a database could not be used or copied, in the user's language.</summary>
+    public static string ProblemText(DatabaseCheck check) => check.Problem switch
+    {
+        DatabaseProblem.None => "",
+        DatabaseProblem.Truncated => Loc.Instance["Problem_Truncated"],
+        DatabaseProblem.Incomplete => Loc.Instance["Problem_Incomplete"],
+        DatabaseProblem.Outdated => Loc.Instance["Database_Outdated"],
+        DatabaseProblem.NotADatabase => Loc.Instance["Import_Invalid"],
+        DatabaseProblem.DiskFull => Loc.Instance.Format("Problem_DiskFull", (check.RequiredBytes / 1e9).ToString("0.#")),
+        _ => Loc.Instance.Format("Problem_Unreadable", check.Detail ?? ""),
+    };
 
     /// <summary>Back to the database in this computer's data folder.</summary>
     public void UseLocalDatabase(AppSettings settings) => SetLocation(null, settings);

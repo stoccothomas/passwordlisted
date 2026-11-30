@@ -60,11 +60,15 @@
               <!-- While a download runs or is paused, its own bar has the controls: no second download from here. -->
               <WrapPanel ItemSpacing="10" LineSpacing="10" IsVisible="{Binding !IsDownloading}">
                 <Button Theme="{StaticResource PrimaryButton}" MinHeight="44" FontSize="14" Padding="16,0" Command="{Binding CheckUpdatesCommand}"
-                        Content="{l:T Settings_CheckUpdates}" IsVisible="{Binding HasDatabase}"/>
-                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding RedownloadCommand}" Content="{l:T Settings_Redownload}"/>
-                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ImportCommand}" Content="{l:T Settings_Import}"/>
-                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}" Content="{l:T Settings_Export}" IsVisible="{Binding HasDatabase}"/>
+                        Content="{l:T Settings_CheckUpdates}" IsVisible="{Binding HasDatabase}" IsEnabled="{Binding !IsCopying}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding RedownloadCommand}" Content="{l:T Settings_Redownload}" IsEnabled="{Binding !IsCopying}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ImportCommand}" Content="{l:T Settings_Import}" IsEnabled="{Binding !IsCopying}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}" Content="{l:T Settings_Export}" IsVisible="{Binding HasDatabase}" IsEnabled="{Binding !IsCopying}"/>
               </WrapPanel>
+              <StackPanel Spacing="6" IsVisible="{Binding IsCopying}">
+                <TextBlock Text="{Binding CopyText}" FontSize="13" Foreground="{StaticResource Text2}"/>
+                <ProgressBar Minimum="0" Maximum="1" Value="{Binding CopyProgress}" Height="4"/>
+              </StackPanel>
               <TextBlock Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"
                          FontSize="13" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
             </StackPanel>
@@ -79,12 +83,16 @@
               </StackPanel>
               <!-- The database cannot change place in the middle of a download. -->
               <WrapPanel ItemSpacing="10" LineSpacing="10" IsVisible="{Binding !IsDownloading}">
-                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding UseNetworkDatabaseCommand}" Content="{l:T Settings_Location_UseNetwork}"/>
+                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding UseNetworkDatabaseCommand}" Content="{l:T Settings_Location_UseNetwork}" IsEnabled="{Binding !IsCopying}"/>
                 <Button Theme="{StaticResource SecondaryButton}" Command="{Binding MoveToFolderCommand}" Content="{l:T Settings_Location_MoveTo}"
                         IsVisible="{Binding HasDatabase}" IsEnabled="{Binding !IsCopying}"/>
                 <Button Theme="{StaticResource SecondaryButton}" Command="{Binding UseLocalDatabaseCommand}" Content="{l:T Settings_Location_UseLocal}"
                         IsVisible="{Binding IsCustomLocation}"/>
               </WrapPanel>
+              <StackPanel Spacing="6" IsVisible="{Binding IsCopying}">
+                <TextBlock Text="{Binding CopyText}" FontSize="13" Foreground="{StaticResource Text2}"/>
+                <ProgressBar Minimum="0" Maximum="1" Value="{Binding CopyProgress}" Height="4"/>
+              </StackPanel>
               <TextBlock Text="{Binding LocationMessage}" IsVisible="{Binding LocationMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
                          FontSize="13" Foreground="{StaticResource AccentSoft}" TextWrapping="Wrap"/>
             </StackPanel>

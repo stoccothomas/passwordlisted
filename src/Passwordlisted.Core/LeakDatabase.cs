@@ -125,7 +125,7 @@ public sealed class LeakDatabase : IDisposable
         return blob;
     }
 
-    private void VerifyIndex()
+    internal void VerifyIndex()
     {
         Span<byte> buf = stackalloc byte[8];
         ReadExactly(buf, Header.IndexOffset);
