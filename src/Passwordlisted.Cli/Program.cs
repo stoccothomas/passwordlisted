@@ -1,5 +1,5 @@
 // Passwordlisted - offline password leak checker
-// Original project by Stocco Thomas, TECH.TEAM Informatica
+// Original project by TECH.TEAM Informatica - Stocco Thomas
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 //
 // Command line for scripts. Passwords are read from standard input (one per line) or typed at a
@@ -17,7 +17,7 @@ internal static class Cli
 
     private const string Help = """
         Passwordlisted - offline password leak checker
-        Original project by Stocco Thomas, TECH.TEAM Informatica. GPLv3.
+        Original project by TECH.TEAM Informatica - Stocco Thomas. GPLv3.
         Data: Pwned Passwords by Have I Been Pwned (CC BY 4.0).
 
         USAGE

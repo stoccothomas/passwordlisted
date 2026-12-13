@@ -5,7 +5,7 @@
 **Controllo offline delle password trapelate.** Scopri se una password è nelle liste di password
 rubate, senza mandarla a nessuno.
 
-*Progetto originale di Stocco Thomas, TECH.TEAM Informatica.*
+*Progetto originale di TECH.TEAM Informatica - Stocco Thomas.*
 
 ## Perché
 
@@ -184,3 +184,7 @@ filtrata con [Morph-it!](https://docs.sslmit.unibo.it/doku.php?id=resources:morp
 [src/Passwordlisted.App/Words/README.md](src/Passwordlisted.App/Words/README.md).
 
 Documentazione completa in inglese: [README.md](README.md).
+
+## Assistenza
+
+Passwordlisted è realizzato da TECH.TEAM Informatica - Stocco Thomas. TECH.TEAM Informatica dà l'assistenza ufficiale in Italia, a pagamento, e coordina i partner che danno assistenza nei loro paesi.
