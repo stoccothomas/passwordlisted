@@ -1,5 +1,5 @@
 <!-- Passwordlisted logo (same drawing as Assets/passwordlisted.svg):
-     password dots, then an unplugged plug. Original project by TECH.TEAM Informatica - Stocco Thomas. -->
+     password dots, then an unplugged plug. Original project by Thomas Stocco. -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Passwordlisted.App.Controls.LogoMark">

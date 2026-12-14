@@ -1,5 +1,5 @@
 // Passwordlisted - offline password leak checker
-// Original project by TECH.TEAM Informatica - Stocco Thomas
+// Original project by Thomas Stocco
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms, see LICENSE-ADDITIONAL-TERMS.md)
 //
 // Advanced search, a program of its own: tries every password a pattern describes and lists those in the
@@ -18,7 +18,7 @@ internal static class Search
 
     private const string Help = """
         passwordlisted-search - Passwordlisted advanced search
-        Original project by TECH.TEAM Informatica - Stocco Thomas. GPLv3.
+        Original project by Thomas Stocco. GPLv3.
         Data: Pwned Passwords by Have I Been Pwned (CC BY 4.0).
 
         Do you make variants of the same password (juventus1, juventus2024!, Juventus99...)?

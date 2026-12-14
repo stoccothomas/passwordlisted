@@ -5,7 +5,7 @@
 **Controllo offline delle password trapelate.** Scopri se una password è nelle liste di password
 rubate, senza mandarla a nessuno.
 
-*Progetto originale di TECH.TEAM Informatica - Stocco Thomas.*
+*Progetto originale di Thomas Stocco.*
 
 ## Perché
 
@@ -24,7 +24,7 @@ sulle vostre password.
 L'ho voluto open source perché possiate avere il pieno controllo di quello che fa l'applicazione.
 Gratuito perché la sicurezza non deve essere appannaggio di pochi.
 
-*Stocco Thomas*
+*Thomas Stocco*
 
 ## In breve
 
@@ -185,6 +185,6 @@ filtrata con [Morph-it!](https://docs.sslmit.unibo.it/doku.php?id=resources:morp
 
 Documentazione completa in inglese: [README.md](README.md).
 
-## Assistenza
+## Garanzia e assistenza
 
-Passwordlisted è realizzato da TECH.TEAM Informatica - Stocco Thomas. TECH.TEAM Informatica dà l'assistenza ufficiale in Italia, a pagamento, e coordina i partner che danno assistenza nei loro paesi.
+Passwordlisted è un progetto personale di Thomas Stocco, dato gratuitamente e così com'è, senza alcuna garanzia (sezioni 15 e 16 della GPL). Nessuno ne dà assistenza ufficiale. Le segnalazioni di errori sono benvenute come issue su GitHub.

@@ -9,11 +9,11 @@ Passwordlisted downloads the [Pwned Passwords](https://haveibeenpwned.com/Passwo
 Have I Been Pwned once, compresses it on your computer, and from then on checks passwords
 **entirely offline**. Unplug the network and it still works: that is the whole point.
 
-*Original project by TECH.TEAM Informatica - Stocco Thomas.*
+*Original project by Thomas Stocco.*
 
 ## Why
 
-*From the author, Stocco Thomas:*
+*From the author, Thomas Stocco:*
 
 > The people behind Have I Been Pwned have done wonderful work. But typing a password into a
 > website to check it teaches the world a bad lesson.
@@ -324,15 +324,15 @@ For development, `PASSWORDLISTED_DEV_BUCKETS=8192` downloads only the first 8 19
 50 MB) and `PASSWORDLISTED_DATA=/some/folder` keeps the data away from your real database.
 `tools/Passwordlisted.Screenshots` renders every screen to PNG without opening a window.
 
-## Support
+## Warranty and support
 
-Passwordlisted is made by TECH.TEAM Informatica - Stocco Thomas. TECH.TEAM Informatica gives the official paid support in Italy and manages the partners who give support in their countries.
+Passwordlisted is a personal project by Thomas Stocco, given free of charge and as is, without any warranty (sections 15 and 16 of the GPL). Nobody gives official support for it. Bug reports are welcome as GitHub issues.
 
 ## Licence
 
 GNU GPL v3 or later, with an additional attribution term (section 7b): see `LICENSE` and
 `LICENSE-ADDITIONAL-TERMS.md`. In short: use it, study it, change it, share it, as long as the code
-stays open and *"Original project by TECH.TEAM Informatica - Stocco Thomas"* stays visible.
+stays open and *"Original project by Thomas Stocco"* stays visible.
 
 Password data: [Pwned Passwords](https://haveibeenpwned.com/Passwords) by Have I Been Pwned,
 licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
