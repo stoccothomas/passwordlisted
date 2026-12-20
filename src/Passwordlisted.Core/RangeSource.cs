@@ -30,13 +30,14 @@ public sealed class PwnedPasswordsRangeSource : IRangeSource, IDisposable
     private readonly HttpClient _http;
     private readonly bool _ownsClient;
 
-    public PwnedPasswordsRangeSource(HttpClient? http = null)
+    /// <param name="userAgent">How the program that asks names itself, as Have I Been Pwned requires ("Name/1.0 (+site)").</param>
+    public PwnedPasswordsRangeSource(HttpClient? http = null, string? userAgent = null)
     {
         _ownsClient = http is null;
-        _http = http ?? CreateClient();
+        _http = http ?? CreateClient(userAgent);
     }
 
-    public static HttpClient CreateClient()
+    public static HttpClient CreateClient(string? userAgent = null)
     {
         var handler = new SocketsHttpHandler
         {
@@ -45,7 +46,7 @@ public sealed class PwnedPasswordsRangeSource : IRangeSource, IDisposable
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
         };
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Passwordlisted/0.1 (+https://github.com/stoccothomas/passwordlisted)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent ?? "Passwordlisted/0.1 (+https://github.com/stoccothomas/passwordlisted)");
         return client;
     }
 
